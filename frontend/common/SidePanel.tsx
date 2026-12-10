@@ -34,6 +34,7 @@ import type {
 import type { Owner } from '@/types/owners';
 import type { TagAuthor } from '@/types/tags';
 import type { GlossaryActivity } from '@/types/terms';
+import { useI18n } from '@/i18n/useI18n';
 
 export const SIDE_PANEL_WIDTH = '280px';
 
@@ -61,7 +62,7 @@ const ownerOption = (owner: Owner): ComposerOwnerOption => ({
 
 /**
  * Owner and tags for a detail page, on the left or the right.
- * Pass `activity` for Last Modified. Created By is only for a row a person
+ * Pass `activity` for t('common.lastModified'). t('common.createdBy') is only for a row a person
  * can insert, such as a SQL attribute.
  */
 export const entitySidePanel = ({
@@ -82,7 +83,7 @@ export const entitySidePanel = ({
 			? [
 					{
 						kind: 'activity' as const,
-						title: 'Created By',
+						title: 'common.createdBy',
 						author: activity?.created_by_user ?? null,
 						date: activity?.created ?? null,
 					},
@@ -92,7 +93,7 @@ export const entitySidePanel = ({
 			? [
 					{
 						kind: 'activity' as const,
-						title: 'Last Modified',
+						title: 'common.lastModified',
 						author: activity.modified_by_user ?? null,
 						date: activity.modified ?? null,
 					},
@@ -173,26 +174,30 @@ const PanelBlock = ({
 	);
 };
 
-const CalendarIcon = () => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="1.5"
-		aria-hidden="true"
-		className="h-4 w-4 shrink-0 text-secondary"
-	>
-		<path
-			strokeLinecap="round"
-			strokeLinejoin="round"
-			d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
-		/>
-	</svg>
-);
+const CalendarIcon = () => {
+	return (
+		<svg
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="1.5"
+			aria-hidden="true"
+			className="h-4 w-4 shrink-0 text-secondary"
+		>
+			<path
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
+			/>
+		</svg>
+	);
+};
 
 const ActivityBody = ({ bulk }: { bulk: SidePanelActivity }) => {
+	const { t } = useI18n();
 	const name = bulk.author?.name || bulk.author?.email || '';
-	const neverModified = bulk.title === 'Last Modified' && name === '' && bulk.date == null;
+	const neverModified =
+		bulk.title === t('common.lastModified') && name === '' && bulk.date == null;
 	if (neverModified) {
 		return <p className="text-sm text-secondary">—</p>;
 	}
@@ -215,7 +220,7 @@ const ActivityBody = ({ bulk }: { bulk: SidePanelActivity }) => {
 			{bulk.date != null && (
 				<span className="flex items-center gap-2 text-sm text-body">
 					<CalendarIcon />
-					{formatDate(bulk.date, 'MMM DD, YYYY')}
+					{formatDate(bulk.date, 'YYYY-MM-DD')}
 				</span>
 			)}
 		</div>
@@ -274,6 +279,7 @@ const TagEditor = ({
 	section: ComposerEntityTagsSection;
 	onChange: (id: string, value: string[]) => void;
 }) => {
+	const { t } = useI18n();
 	const [tags, setTags] = useState<ComposerTagChip[]>(() => [...section.tags].sort(byName));
 	const assigned = new Set(tags.map((tag) => tag.id));
 	const unassigned = section.options.filter((tag) => !assigned.has(tag.id));
@@ -290,35 +296,39 @@ const TagEditor = ({
 		<>
 			<div className="mb-2 flex justify-end">
 				<PopoverMenu
-					items={unassigned.map((tag) => ({
-						label: tag.name,
-						onClick: () => apply([...tags, tag].sort(byName)),
-					}))}
+					items={unassigned.map((tag) => {
+						return {
+							label: tag.name,
+							onClick: () => apply([...tags, tag].sort(byName)),
+						};
+					})}
 					header={
 						unassigned.length === 0 ? (
 							<p className="px-3 py-1.5 text-xs text-secondary">
 								{section.options.length === 0
-									? 'No tags exist yet'
-									: 'Every tag is already applied'}
+									? t('common.noTagsExistYet')
+									: t('common.everyTagIsAlreadyApplied')}
 							</p>
 						) : undefined
 					}
-					trigger={({ toggle }) => (
-						<Button
-							theme={ButtonTheme.Soft}
-							size={Size.SMALL}
-							type="button"
-							onClick={toggle}
-							iconPosition="left"
-						>
-							<Icon name={IconName.Plus} className="h-3.5 w-3.5" />
-							Add Tag
-						</Button>
-					)}
+					trigger={({ toggle }) => {
+						return (
+							<Button
+								theme={ButtonTheme.Soft}
+								size={Size.SMALL}
+								type="button"
+								onClick={toggle}
+								iconPosition="left"
+							>
+								<Icon name={IconName.Plus} className="h-3.5 w-3.5" />
+								{t('common.addTag')}
+							</Button>
+						);
+					}}
 				/>
 			</div>
 			{tags.length === 0 ? (
-				<p className="text-sm text-secondary">No Tags Added</p>
+				<p className="text-sm text-secondary">{t('common.noTagsAdded')}</p>
 			) : (
 				<ul className="flex w-full min-w-0 flex-wrap gap-1.5">
 					{tags.map((tag) => (
@@ -336,9 +346,10 @@ const TagEditor = ({
 };
 
 const TagList = ({ tags }: { tags: ComposerTagChip[] }) => {
+	const { t } = useI18n();
 	const catalog = useContext(CatalogPanelContext);
 	if (tags.length === 0) {
-		return <p className="text-sm text-secondary">No Tags Added</p>;
+		return <p className="text-sm text-secondary">{t('common.noTagsAdded')}</p>;
 	}
 	return (
 		<ul className={`flex w-full min-w-0 flex-wrap ${catalog ? 'gap-2' : 'gap-1.5'}`}>
@@ -370,6 +381,7 @@ const CatalogTagsEditor = ({
 	section: ComposerEntityTagsSection;
 	onChange: (id: string, value: string[]) => void;
 }) => {
+	const { t } = useI18n();
 	const queryClient = useQueryClient();
 	const { track: trackCreation, session, saving } = useContext(CatalogTagCreationContext);
 	// The field opens the picker too, by pressing the plus button the picker hangs from.
@@ -408,9 +420,9 @@ const CatalogTagsEditor = ({
 
 	const createTag = async (name: string, started: number): Promise<{ error?: string }> => {
 		const response = await tagsApi.create({ name });
-		if (response.error) return { error: response.message ?? 'Failed to create the tag.' };
+		if (response.error) return { error: response.message ?? t('common.failedToCreateTheTag') };
 		const tag = response.data;
-		if (tag == null) return { error: 'Failed to create the tag.' };
+		if (tag == null) return { error: t('common.failedToCreateTheTag') };
 		const chip = { id: tag.id, name: tag.name, created: tag.created };
 		// Into the shared vocabulary, so every other picker and the tag settings know of it.
 		await addTagToVocabulary(queryClient, chip);
@@ -454,7 +466,7 @@ const CatalogTagsEditor = ({
 				ref={fieldRef}
 				role="button"
 				tabIndex={0}
-				aria-label="Add tags"
+				aria-label={t('common.addTags')}
 				aria-disabled={saving || undefined}
 				onClick={() => {
 					if (!saving) plusRef.current?.click();
@@ -468,7 +480,9 @@ const CatalogTagsEditor = ({
 				className="cursor-pointer rounded-b-[7px] border border-dashed border-[var(--color-text-edit)] bg-[var(--color-surface-text-edit)] p-5"
 			>
 				{tags.length === 0 ? (
-					<p className="text-sm text-[#5a5e64] dark:text-[#b8b8c1]">Add Tags</p>
+					<p className="text-sm text-[#5a5e64] dark:text-[#b8b8c1]">
+						{t('common.addTags')}
+					</p>
 				) : (
 					<ul className="flex w-full min-w-0 flex-wrap gap-2">
 						{tags.map((tag) => (

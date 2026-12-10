@@ -7,9 +7,9 @@ import { StatBox } from '@/components/dataPage/CatalogListParts';
 import type { TermStatValues } from '@/types/termsListing';
 
 const STATS: { key: keyof TermStatValues; label: string; icon: IconName }[] = [
-	{ key: 'columnAttributes', label: 'Column Attributes', icon: IconName.Attributes },
-	{ key: 'sqlAttributes', label: 'SQL Attributes', icon: IconName.Attributes },
-	{ key: 'relatedTerms', label: 'Related Terms', icon: IconName.Terms },
+	{ key: 'columnAttributes', label: 'termsPage.columnAttributes', icon: IconName.Attributes },
+	{ key: 'sqlAttributes', label: 'termsPage.sqlAttributes', icon: IconName.Attributes },
+	{ key: 'relatedTerms', label: 'termsPage.relatedTerms', icon: IconName.Terms },
 ];
 
 /**

@@ -18,10 +18,11 @@ import {
 	type ConnectionFieldKey,
 } from '@/enums/connection';
 import type { Connection, ConnectionInput, ConnectionParams } from '@/types/connection';
+import { useI18n } from '@/i18n/useI18n';
 
-const TYPE_STEP = 'Select Connector';
+const TYPE_STEP = 'connectionsPage.selectConnector';
 const CONNECT_STEP = 'Connect';
-const SCHEMA_STEP = 'Select Schemas';
+const SCHEMA_STEP = 'connectionsPage.selectSchemas';
 
 /**
  * Connectors whose backend honours a `schemas` ingestion allowlist and returns a
@@ -92,6 +93,7 @@ export const ConnectionModal = ({
 	onConfirm,
 	onCancel,
 }: ConnectionModalProps) => {
+	const { t } = useI18n();
 	const editing = connection != null;
 
 	const [loading, setLoading] = useState(false);
@@ -144,10 +146,9 @@ export const ConnectionModal = ({
 		);
 	}, [connection]);
 
-	const readOnlyKeys = useMemo<ReadonlySet<ConnectionFieldKey>>(
-		() => (editing ? new Set<ConnectionFieldKey>(['database']) : new Set()),
-		[editing],
-	);
+	const readOnlyKeys = useMemo<ReadonlySet<ConnectionFieldKey>>(() => {
+		return editing ? new Set<ConnectionFieldKey>(['database']) : new Set();
+	}, [editing]);
 
 	const supportsSchemaSelection = SCHEMA_SELECTION_TYPES.has(connectionType);
 
@@ -268,18 +269,18 @@ export const ConnectionModal = ({
 
 		if ('error' in res && res.error) {
 			setIsConnectionTested(false);
-			setAlert(res.message ?? 'Connection test failed.');
+			setAlert(res.message ?? 'connectionsPage.connectionTestFailed');
 			return;
 		}
 
 		if (!('success' in res)) {
 			setIsConnectionTested(false);
-			setAlert('Connection test failed.');
+			setAlert(t('connectionsPage.connectionTestFailed'));
 			return;
 		}
 
 		setIsConnectionTested(true);
-		setTestSuccessMessage('Connection successful.');
+		setTestSuccessMessage('connectionsPage.connectionSuccessful');
 		// The test response carries the connection's schemas — feed the picker.
 		setAvailableSchemas(res.schemas);
 		setAlert(null);
@@ -332,7 +333,7 @@ export const ConnectionModal = ({
 				return (
 					<div className="flex flex-col gap-2">
 						<p className="px-2 text-xs text-secondary">
-							Leave empty to ingest all schemas.
+							{t('connectionsPage.leaveEmptyToIngestAllSchemas')}
 						</p>
 						<ConnectionSelectDataStep
 							availableDatabases={availableSchemas}
@@ -348,13 +349,13 @@ export const ConnectionModal = ({
 
 	const footerActions: StepperFooterAction[] = useMemo(() => {
 		if (onTypeStep) {
-			return [{ label: 'Cancel', onClick: onCancel, variant: 'outline' }];
+			return [{ label: 'connectionsPage.cancel', onClick: onCancel, variant: 'outline' }];
 		}
 
 		const actions: StepperFooterAction[] = [
 			activeStep === 0
-				? { label: 'Cancel', onClick: onCancel, variant: 'outline' }
-				: { label: 'Back', onClick: handleBack, variant: 'outline' },
+				? { label: 'connectionsPage.cancel', onClick: onCancel, variant: 'outline' }
+				: { label: 'connectionsPage.back', onClick: handleBack, variant: 'outline' },
 		];
 
 		const isLastStep = activeStep === steps.length - 1;
@@ -364,14 +365,19 @@ export const ConnectionModal = ({
 		actions.push(
 			isLastStep
 				? {
-						label: editing ? 'Save' : 'Create',
+						label: editing ? 'connectionsPage.save' : 'connectionsPage.create',
 						onClick: () => {
 							void handleSubmit();
 						},
 						disabled: blocked,
 						loading,
 					}
-				: { label: 'Next', onClick: handleNext, disabled: blocked, loading },
+				: {
+						label: 'connectionsPage.next',
+						onClick: handleNext,
+						disabled: blocked,
+						loading,
+					},
 		);
 
 		return actions;
@@ -394,7 +400,9 @@ export const ConnectionModal = ({
 		<ModalWithSteps
 			open={open}
 			onClose={onCancel}
-			title={editing ? `Edit ${connection.database_name}` : 'Create New Connection'}
+			title={
+				editing ? `Edit ${connection.database_name}` : 'connectionsPage.createNewConnection'
+			}
 			steps={steps}
 			activeStep={activeStep}
 			onActiveStepChange={setActiveStep}

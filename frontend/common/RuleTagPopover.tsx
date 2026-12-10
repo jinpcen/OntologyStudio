@@ -21,6 +21,7 @@ import { SkeletonVariant } from '@/enums/skeleton';
 import { addTagToVocabulary, tagQueries } from '@/lib/queries/tags';
 import type { RuleTagDraft } from '@/types/rules';
 import type { TagChip } from '@/types/tags';
+import { useI18n } from '@/i18n/useI18n';
 
 export type RuleTagPopoverProps = {
 	/** How many items the rule would tag. */
@@ -97,6 +98,7 @@ const RuleTagForm = ({
 	onNavigate,
 	onDone,
 }: RuleTagFormProps) => {
+	const { t } = useI18n();
 	const queryClient = useQueryClient();
 	const [selected, setSelected] = useState<TagChip[]>([]);
 	const [search, setSearch] = useState('');
@@ -144,7 +146,7 @@ const RuleTagForm = ({
 		setCreating(false);
 
 		if (response.error) {
-			setWriteError(response.message ?? 'Failed to create tag.');
+			setWriteError(response.message ?? t('common.failedToCreateTag'));
 			return;
 		}
 		const created = response.data;
@@ -187,7 +189,9 @@ const RuleTagForm = ({
 					name={IconName.Lightning}
 					className="h-4 w-4 shrink-0 self-center text-body"
 				/>
-				<h3 className="text-sm font-semibold text-heading">Create a New Rule Based Tag</h3>
+				<h3 className="text-sm font-semibold text-heading">
+					{t('common.createANewRuleBasedTag')}
+				</h3>
 				<span className="text-xs text-secondary">
 					({itemsToTagLabel(itemsCount, matchedCount)})
 				</span>
@@ -199,29 +203,30 @@ const RuleTagForm = ({
 						htmlFor="rule-name"
 						className="mb-1.5 block text-sm font-semibold text-heading"
 					>
-						Rule Name
+						{t('common.ruleName')}
 					</label>
 					<input
 						id="rule-name"
 						type="text"
 						value={name}
 						onChange={(event) => setName(event.target.value)}
-						placeholder="Name This Rule and Save It!"
+						placeholder={t('common.nameThisRuleAndSaveIt')}
 						autoFocus
 						// Same frame and height as the search field below it, so the two
 						// controls in this panel read as one set.
 						className="h-9 w-full rounded-lg border border-zinc-200 bg-surface-default px-3 py-2 text-sm text-body outline-none transition-colors placeholder:text-secondary focus:border-action focus:ring-2 focus:ring-action/30 dark:border-zinc-700 dark:bg-zinc-900"
 					/>
 					<p className="mt-1.5 text-xs text-secondary">
-						Every item this search matches is labelled with these tags, and so is every
-						item that matches it later.
+						{t(
+							'RuleTagPopover.tsx.everyItemThisSearchMatchesIsLabelledWithTheseTagsAndSoIsEver',
+						)}
 					</p>
 				</div>
 
 				<div>
 					<p className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-heading">
 						<Icon name={IconName.Tag} className="h-6 w-6 shrink-0 text-secondary" />
-						Add Tag/s…
+						{t('common.addTagS')}
 					</p>
 
 					{selected.length > 0 ? (
@@ -245,8 +250,8 @@ const RuleTagForm = ({
 						<InputsSearch
 							value={search}
 							onChange={setSearch}
-							placeholder="Select or Search to Add a Tag…"
-							aria-label="Search tags"
+							placeholder={t('common.selectOrSearchToAddATag')}
+							aria-label={t('common.searchTags')}
 							className="w-full"
 						/>
 						{/* Fixed rather than fitted: the panel hangs off its trigger, so a
@@ -264,22 +269,24 @@ const RuleTagForm = ({
 											className={`h-[26px] ${width}`}
 										/>
 									))}
-									<span className="sr-only">Loading tags</span>
+									<span className="sr-only">{t('common.loadingTags')}</span>
 								</div>
 							) : matches.length > 0 ? (
 								<ul className="flex flex-wrap gap-2">
-									{matches.map((tag) => (
-										<li key={tag.id}>
-											<Label
-												label={tag.name}
-												onClick={() =>
-													setSelected((prev) =>
-														[...prev, tag].sort(byName),
-													)
-												}
-											/>
-										</li>
-									))}
+									{matches.map((tag) => {
+										return (
+											<li key={tag.id}>
+												<Label
+													label={tag.name}
+													onClick={() =>
+														setSelected((prev) =>
+															[...prev, tag].sort(byName),
+														)
+													}
+												/>
+											</li>
+										);
+									})}
 								</ul>
 							) : offerCreate ? (
 								<button
@@ -296,10 +303,10 @@ const RuleTagForm = ({
 							) : (
 								<p className="px-2 text-xs text-secondary">
 									{options.length === 0
-										? 'No tags exist yet'
+										? t('common.noTagsExistYet')
 										: unselected.length === 0
-											? 'Every tag is already selected'
-											: 'No tag matches this search'}
+											? t('common.everyTagIsAlreadySelected')
+											: t('common.noTagMatchesThisSearch')}
 								</p>
 							)}
 						</div>
@@ -320,7 +327,7 @@ const RuleTagForm = ({
 					className="inline-flex items-center gap-1.5 text-xs text-secondary no-underline transition-colors hover:text-action-fill dark:hover:text-action-fill-hover"
 				>
 					<Icon name={IconName.Tag} className="h-6 w-6 shrink-0" />
-					Manage Rule Based Tags
+					{t('common.manageRuleBasedTags')}
 					<Icon name={IconName.Link} className="h-3.5 w-3.5 shrink-0" />
 				</Link>
 				<Button
@@ -333,7 +340,7 @@ const RuleTagForm = ({
 						void handleApply();
 					}}
 				>
-					{saving ? 'Applying…' : 'Apply'}
+					{saving ? t('common.applying') : t('common.apply')}
 				</Button>
 			</div>
 		</>
@@ -353,31 +360,34 @@ export const RuleTagPopover = ({
 	onSubmit,
 	onNavigate,
 	onOpenChange,
-}: RuleTagPopoverProps) => (
-	<Popover
-		onOpenChange={onOpenChange}
-		panelClassName="w-[480px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-8rem)] overflow-y-auto"
-		trigger={({ toggle }) => (
-			<Button
-				theme={ButtonTheme.Secondary}
-				size={Size.REGULAR}
-				type="button"
-				onClick={toggle}
-				iconPosition="left"
-			>
-				<Icon name={IconName.Lightning} className="h-4 w-4" />
-				Create a Ruled Tag
-			</Button>
-		)}
-	>
-		{({ close }) => (
-			<RuleTagForm
-				itemsCount={itemsCount}
-				matchedCount={matchedCount}
-				onSubmit={onSubmit}
-				onNavigate={onNavigate}
-				onDone={close}
-			/>
-		)}
-	</Popover>
-);
+}: RuleTagPopoverProps) => {
+	const { t } = useI18n();
+	return (
+		<Popover
+			onOpenChange={onOpenChange}
+			panelClassName="w-[480px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-8rem)] overflow-y-auto"
+			trigger={({ toggle }) => (
+				<Button
+					theme={ButtonTheme.Secondary}
+					size={Size.REGULAR}
+					type="button"
+					onClick={toggle}
+					iconPosition="left"
+				>
+					<Icon name={IconName.Lightning} className="h-4 w-4" />
+					{t('common.createARuledTag')}
+				</Button>
+			)}
+		>
+			{({ close }) => (
+				<RuleTagForm
+					itemsCount={itemsCount}
+					matchedCount={matchedCount}
+					onSubmit={onSubmit}
+					onNavigate={onNavigate}
+					onDone={close}
+				/>
+			)}
+		</Popover>
+	);
+};

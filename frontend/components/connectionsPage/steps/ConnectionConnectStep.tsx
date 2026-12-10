@@ -15,6 +15,7 @@ import {
 	type ConnectionFieldKey,
 	type ConnectionType,
 } from '@/enums/connection';
+import { useI18n } from '@/i18n/useI18n';
 
 const EMPTY_KEYS: ReadonlySet<ConnectionFieldKey> = new Set();
 
@@ -45,10 +46,11 @@ export const ConnectionConnectStep = ({
 	testDisabled = false,
 	testingConnection = false,
 }: ConnectionConnectStepProps) => {
+	const { t } = useI18n();
 	if (loading) {
 		return (
 			<div className="flex flex-1 items-center justify-center">
-				<ProductSpinner aria-label="Loading connection" />
+				<ProductSpinner aria-label={t('connectionsPage.loadingConnection')} />
 			</div>
 		);
 	}
@@ -61,7 +63,8 @@ export const ConnectionConnectStep = ({
 	return (
 		<div className="flex flex-1 flex-col gap-4 p-2">
 			<p className="text-sm text-body dark:text-secondary">
-				Connect to {connectionDisplayName[connectionType]}
+				{t('connectionsPage.connectTo')}
+				{connectionDisplayName[connectionType]}
 			</p>
 			<div className="flex w-full flex-col gap-3">
 				{fields.map((field) => {
@@ -209,7 +212,7 @@ export const ConnectionConnectStep = ({
 							)}
 							{keepsCurrent && (
 								<span className="text-xs text-secondary">
-									Leave empty to keep the stored value.
+									{t('connectionsPage.leaveEmptyToKeepTheStoredValue')}
 								</span>
 							)}
 							{field.hint != null && (
@@ -228,7 +231,9 @@ export const ConnectionConnectStep = ({
 						onClick={onTestConnection}
 						disabled={testButtonDisabled}
 					>
-						{testingConnection ? 'Test Connection…' : 'Test Connection'}
+						{testingConnection
+							? t('connectionsPage.testConnection')
+							: t('connectionsPage.testConnection')}
 					</Button>
 				)}
 				{testSuccessMessage != null && (

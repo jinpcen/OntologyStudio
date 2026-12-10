@@ -28,6 +28,7 @@ import { invalidateZoneList, patchZoneList, zoneQueries } from '@/lib/queries/zo
 import type { Zone, ZoneCreated, ZoneUpdateInput } from '@/types/zones';
 import { useSession } from '@/auth/auth-client';
 import { Role } from '@/enums/auth';
+import { useI18n } from '@/i18n/useI18n';
 
 const ZONE_COLORS: readonly ColorOption[] = [
 	{ value: '#0ea5e9', label: 'Sky', colorClass: 'bg-sky-500' },
@@ -170,74 +171,80 @@ const ZoneCard = ({
 	onEdit: (zone: Zone) => void;
 	onDelete: (zone: Zone) => void;
 	onToggleEnabled: (zone: Zone) => void;
-}) => (
-	<div
-		className={`rounded-lg border border-zinc-200/90 bg-surface-default/90 p-4 shadow-sm ring-1 ring-zinc-950/[0.04] transition-opacity dark:border-zinc-700/90 dark:bg-zinc-950/50 dark:ring-surface-default/[0.06] ${zone.enabled ? '' : 'opacity-60'}`}
-		style={{ borderTop: `4px solid ${zone.color ?? DEFAULT_ZONE_COLOR}` }}
-	>
-		<div className="flex items-start justify-between gap-4">
-			<div className="min-w-0">
-				<div className="flex items-center gap-2">
-					<Text as="h2" text={zone.name} variant={TextVariant.Heading} />
-					{!zone.enabled ? (
-						<span className="shrink-0 rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-semibold text-body uppercase dark:bg-zinc-700">
-							Disabled
-						</span>
+}) => {
+	const { t } = useI18n();
+	return (
+		<div
+			className={`rounded-lg border border-zinc-200/90 bg-surface-default/90 p-4 shadow-sm ring-1 ring-zinc-950/[0.04] transition-opacity dark:border-zinc-700/90 dark:bg-zinc-950/50 dark:ring-surface-default/[0.06] ${zone.enabled ? '' : 'opacity-60'}`}
+			style={{ borderTop: `4px solid ${zone.color ?? DEFAULT_ZONE_COLOR}` }}
+		>
+			<div className="flex items-start justify-between gap-4">
+				<div className="min-w-0">
+					<div className="flex items-center gap-2">
+						<Text as="h2" text={zone.name} variant={TextVariant.Heading} />
+						{!zone.enabled ? (
+							<span className="shrink-0 rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-semibold text-body uppercase dark:bg-zinc-700">
+								{t('settings.disabled')}
+							</span>
+						) : null}
+					</div>
+					<p className="mt-1 text-xs text-secondary">{zone.label}</p>
+				</div>
+				<div className="flex shrink-0 items-start gap-2">
+					{isAdmin ? (
+						<Toggle
+							checked={zone.enabled}
+							aria-label={
+								zone.enabled ? `Disable ${zone.name}` : `Enable ${zone.name}`
+							}
+							disabled={toggling}
+							onChange={() => onToggleEnabled(zone)}
+						/>
 					) : null}
-				</div>
-				<p className="mt-1 text-xs text-secondary">{zone.label}</p>
-			</div>
-			<div className="flex shrink-0 items-start gap-2">
-				{isAdmin ? (
-					<Toggle
-						checked={zone.enabled}
-						aria-label={zone.enabled ? `Disable ${zone.name}` : `Enable ${zone.name}`}
-						disabled={toggling}
-						onChange={() => onToggleEnabled(zone)}
-					/>
-				) : null}
-				<div className="relative">
-					<PopoverMenu
-						items={[
-							{
-								label: 'Edit',
-								icon: <Icon name={IconName.Pencil} className="h-3.5 w-3.5" />,
-								onClick: () => onEdit(zone),
-							},
-							{
-								label: 'Delete',
-								icon: <Icon name={IconName.Trash} className="h-3.5 w-3.5" />,
-								onClick: () => onDelete(zone),
-								danger: true,
-							},
-						]}
-						trigger={({ toggle }) => (
-							<Button
-								theme={ButtonTheme.IconNeutral}
-								size={Size.SMALL}
-								iconOnly
-								type="button"
-								onClick={toggle}
-								aria-label="Zone actions"
-							>
-								<Icon name={IconName.DotsVertical} className="h-4 w-4" />
-							</Button>
-						)}
-					/>
+					<div className="relative">
+						<PopoverMenu
+							items={[
+								{
+									label: t('settings.edit'),
+									icon: <Icon name={IconName.Pencil} className="h-3.5 w-3.5" />,
+									onClick: () => onEdit(zone),
+								},
+								{
+									label: 'Delete',
+									icon: <Icon name={IconName.Trash} className="h-3.5 w-3.5" />,
+									onClick: () => onDelete(zone),
+									danger: true,
+								},
+							]}
+							trigger={({ toggle }) => (
+								<Button
+									theme={ButtonTheme.IconNeutral}
+									size={Size.SMALL}
+									iconOnly
+									type="button"
+									onClick={toggle}
+									aria-label={t('settings.zoneActions')}
+								>
+									<Icon name={IconName.DotsVertical} className="h-4 w-4" />
+								</Button>
+							)}
+						/>
+					</div>
 				</div>
 			</div>
+			<p className="mt-3 text-sm text-body">
+				{zone.description?.trim() ? zone.description : t('settings.noDescription')}
+			</p>
 		</div>
-		<p className="mt-3 text-sm text-body">
-			{zone.description?.trim() ? zone.description : 'No description'}
-		</p>
-	</div>
-);
+	);
+};
 
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
 
 export default function ZonesSettingsPage() {
+	const { t } = useI18n();
 	const { data: session } = useSession();
 	const currentUserId = session?.user?.id ?? '';
 	const isAdmin = session?.user?.role === Role.Admin;
@@ -378,7 +385,7 @@ export default function ZonesSettingsPage() {
 		setTreeLoading(true);
 		const response = await datasources.getDBs();
 		if (response.error) {
-			setTreeError(response.message ?? 'Failed to load catalog data.');
+			setTreeError(response.message ?? t('settings.failedToLoadCatalogData'));
 			setTreeDatabases([]);
 			setTreeLoading(false);
 			return [];
@@ -456,7 +463,7 @@ export default function ZonesSettingsPage() {
 		if (modalMode === 'edit' && editingZoneId != null && !editItemsHydrated) {
 			const detailResponse = await zonesApi.getById(editingZoneId, currentUserId);
 			if (detailResponse.error) {
-				setSubmitError(detailResponse.message ?? 'Failed to load zone items.');
+				setSubmitError(detailResponse.message ?? t('settings.failedToLoadZoneItems'));
 			} else {
 				const itemIds = detailResponse.data?.items.map((item) => item.id) ?? [];
 				effectiveSelectedItems = new Set(itemIds);
@@ -501,7 +508,7 @@ export default function ZonesSettingsPage() {
 
 			if (response.error) {
 				setSubmitting(false);
-				setSubmitError(response.message ?? 'Failed to create zone.');
+				setSubmitError(response.message ?? t('settings.failedToCreateZone'));
 				return;
 			}
 
@@ -555,7 +562,7 @@ export default function ZonesSettingsPage() {
 		setSubmitting(false);
 
 		if (response && response.error) {
-			setSubmitError(response.message ?? 'Failed to update zone.');
+			setSubmitError(response.message ?? t('settings.failedToUpdateZone'));
 			return;
 		}
 
@@ -598,7 +605,7 @@ export default function ZonesSettingsPage() {
 		setDeletingZone(false);
 
 		if (response.error) {
-			setDeleteError(response.message ?? 'Failed to delete zone.');
+			setDeleteError(response.message ?? t('settings.failedToDeleteZone'));
 			return;
 		}
 
@@ -622,7 +629,7 @@ export default function ZonesSettingsPage() {
 			await patchZones((prev) =>
 				prev.map((z) => (z.id === zone.id ? { ...z, enabled: zone.enabled } : z)),
 			);
-			setToggleError(response.message ?? 'Failed to update zone status.');
+			setToggleError(response.message ?? t('settings.failedToUpdateZoneStatus'));
 		}
 	};
 
@@ -630,7 +637,7 @@ export default function ZonesSettingsPage() {
 		<main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[linear-gradient(180deg,rgba(255,255,255,1)_0%,rgba(250,250,250,0.6)_100%)] px-7 py-6 sm:px-10 sm:py-7 dark:bg-[linear-gradient(180deg,rgba(9,9,11,1)_0%,rgba(24,24,27,0.5)_100%)]">
 			<div className="w-full space-y-5">
 				<div className="flex items-center gap-3">
-					<h1 className="text-base font-semibold text-heading">Zones</h1>
+					<h1 className="text-base font-semibold text-heading">{t('settings.zones')}</h1>
 					<div className="ml-auto">
 						<Button
 							theme={ButtonTheme.Primary}
@@ -641,7 +648,7 @@ export default function ZonesSettingsPage() {
 							shadow
 						>
 							<Icon name={IconName.Plus} className="h-4 w-4" />
-							Create New Zone
+							{t('settings.createNewZone')}
 						</Button>
 					</div>
 				</div>
@@ -662,7 +669,7 @@ export default function ZonesSettingsPage() {
 					<div
 						className="grid grid-cols-1 gap-4 lg:grid-cols-2"
 						role="status"
-						aria-label="Loading zones"
+						aria-label={t('settings.loadingZones')}
 					>
 						{Array.from({ length: 4 }).map((_, index) => (
 							<SkeletonCard key={index} rows={3} />
@@ -690,7 +697,7 @@ export default function ZonesSettingsPage() {
 					<EmptyState
 						variant={EmptyStateVariant.Inline}
 						icon={IconName.Key}
-						title="No Zones Found"
+						title={t('settings.noZonesFound')}
 						className="rounded-lg border border-dashed border-zinc-200 bg-surface-default/70 dark:border-zinc-700 dark:bg-zinc-900/30"
 					/>
 				)}
@@ -698,8 +705,8 @@ export default function ZonesSettingsPage() {
 			<ModalWithSteps
 				open={modalOpen}
 				onClose={closeZoneModal}
-				title={modalMode === 'edit' ? 'Edit Zone' : 'Create New Zone'}
-				steps={['Info', 'Data to Connect']}
+				title={modalMode === 'edit' ? t('settings.editZone') : t('settings.createNewZone')}
+				steps={[t('settings.info'), t('settings.dataToConnect')]}
 				activeStep={activeStep}
 				onActiveStepChange={(step) => setActiveStep(step)}
 				disabledSteps={activeStep === 0 ? [1] : []}
@@ -709,7 +716,7 @@ export default function ZonesSettingsPage() {
 					activeStep === 0
 						? [
 								{
-									label: 'Next',
+									label: t('settings.next'),
 									onClick: () => {
 										void goToDataStep();
 									},
@@ -719,13 +726,13 @@ export default function ZonesSettingsPage() {
 						: modalMode === 'create'
 							? [
 									{
-										label: 'Back',
+										label: t('settings.back'),
 										onClick: () => setActiveStep(0),
 										variant: 'outline' as const,
 										disabled: submitting,
 									},
 									{
-										label: 'Create Zone',
+										label: t('settings.createZone'),
 										onClick: () => {
 											void handleSubmit();
 										},
@@ -735,13 +742,13 @@ export default function ZonesSettingsPage() {
 								]
 							: [
 									{
-										label: 'Back',
+										label: t('settings.back'),
 										onClick: () => setActiveStep(0),
 										variant: 'outline' as const,
 										disabled: submitting,
 									},
 									{
-										label: 'Save Changes',
+										label: t('settings.saveChanges'),
 										onClick: () => {
 											void handleSubmit();
 										},
@@ -756,18 +763,18 @@ export default function ZonesSettingsPage() {
 						<div className="flex items-end gap-3">
 							<div className="flex-1">
 								<label className="mb-1.5 block text-sm font-semibold text-heading">
-									Name <span className="text-error-text">*</span>
+									{t('settings.name')} <span className="text-error-text">*</span>
 								</label>
 								<input
 									type="text"
 									value={name}
 									onChange={(e) => setName(e.target.value)}
-									placeholder="Zone Name"
+									placeholder={t('settings.zoneName')}
 									className={`w-full rounded-lg border bg-surface-default px-3 py-2 text-sm text-body outline-none transition-colors placeholder:text-secondary dark:bg-zinc-900 ${nameExists ? 'border-error focus:border-error focus:ring-2 focus:ring-error/30 dark:border-error dark:focus:border-error dark:focus:ring-error/30' : 'border-zinc-200 focus:border-action focus:ring-2 focus:ring-action/30 dark:border-zinc-700'}`}
 								/>
 								{nameExists ? (
 									<p className="mt-1 text-xs text-error-text">
-										A zone with this name already exists
+										{t('settings.aZoneWithThisNameAlreadyExists')}
 									</p>
 								) : null}
 							</div>
@@ -780,12 +787,12 @@ export default function ZonesSettingsPage() {
 						</div>
 						<div>
 							<label className="mb-1.5 block text-sm font-semibold text-heading">
-								Description
+								{t('settings.description')}
 							</label>
 							<textarea
 								value={description}
 								onChange={(e) => setDescription(e.target.value)}
-								placeholder="Optional Description"
+								placeholder={t('settings.optionalDescription')}
 								rows={3}
 								className="w-full resize-y rounded-lg border border-zinc-200 bg-surface-default px-3 py-2 text-sm text-body outline-none transition-colors placeholder:text-secondary focus:border-action focus:ring-2 focus:ring-action/30 dark:border-zinc-700 dark:bg-zinc-900"
 							/>
@@ -793,12 +800,14 @@ export default function ZonesSettingsPage() {
 					</>
 				) : (
 					<div className="space-y-3">
-						<p className="text-sm text-body">Choose data to connect for this zone.</p>
+						<p className="text-sm text-body">
+							{t('settings.chooseDataToConnectForThisZone')}
+						</p>
 						{treeLoading ? (
 							<div
 								className="min-h-[220px] py-4"
 								role="status"
-								aria-label="Loading data tree"
+								aria-label={t('settings.loadingDataTree')}
 							>
 								<SkeletonRows rows={7} />
 							</div>
@@ -817,8 +826,8 @@ export default function ZonesSettingsPage() {
 			</ModalWithSteps>
 			<ConfirmModal
 				open={confirmDeleteZone !== null}
-				title="Delete Zone"
-				message="Are you sure you want to delete this zone? This action cannot be undone."
+				title={t('settings.deleteZone')}
+				message={t('settings.areYouSureYouWantToDeleteThisZoneThisActionCannotBeUndone')}
 				onConfirm={handleConfirmZoneDelete}
 				onCancel={handleCancelZoneDelete}
 				confirming={deletingZone}

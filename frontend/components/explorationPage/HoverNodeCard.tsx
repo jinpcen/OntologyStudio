@@ -9,6 +9,7 @@ import { catalogNodeInfo } from '@/components/dataPage/catalog-node-utils';
 import { ExplorationLayer } from '@/enums/exploration';
 import type { ExplorationNode } from '@/types/exploration';
 import { ZonesRow } from '@/common/SinglePageComposer';
+import { useI18n } from '@/i18n/useI18n';
 
 type HoverNodeCardProps = {
 	node: ExplorationNode;
@@ -18,6 +19,7 @@ type HoverNodeCardProps = {
 
 /** Read-only preview card that follows the cursor while hovering a graph node. */
 export const HoverNodeCard = ({ node, x, y }: HoverNodeCardProps) => {
+	const { t } = useI18n();
 	const isSemantic = node.layer === ExplorationLayer.Semantic;
 
 	return (
@@ -44,7 +46,7 @@ export const HoverNodeCard = ({ node, x, y }: HoverNodeCardProps) => {
 						<h2 className="truncate text-sm font-semibold text-heading">{node.name}</h2>
 						<span className="shrink-0 text-xs capitalize text-secondary">
 							{node.layer === ExplorationLayer.Semantic
-								? 'Term'
+								? t('explorationPage.term')
 								: catalogNodeInfo[node.nodeType].title}
 						</span>
 					</div>
@@ -59,7 +61,7 @@ export const HoverNodeCard = ({ node, x, y }: HoverNodeCardProps) => {
 						</p>
 					)}
 					<p className="mt-1 line-clamp-2 text-xs text-secondary">
-						{node.description || 'No Description'}
+						{node.description || t('explorationPage.noDescription')}
 					</p>
 				</div>
 			</div>
@@ -67,10 +69,13 @@ export const HoverNodeCard = ({ node, x, y }: HoverNodeCardProps) => {
 			{node.layer === ExplorationLayer.Data ? (
 				<dl className="mt-3 grid grid-cols-2 overflow-hidden rounded-md border border-zinc-200 text-xs dark:border-zinc-700">
 					{[
-						{ label: 'Columns', value: node.columnsCount },
-						{ label: 'SQL Queries', value: node.sqlCount },
-						{ label: 'Terms', value: node.termsCount },
-						{ label: 'Related Tables', value: node.relationshipCount },
+						{ label: t('explorationPage.columns'), value: node.columnsCount },
+						{ label: t('explorationPage.sqlQueries'), value: node.sqlCount },
+						{ label: t('explorationPage.terms'), value: node.termsCount },
+						{
+							label: t('explorationPage.relatedTables'),
+							value: node.relationshipCount,
+						},
 					].map((item, index) => (
 						<div
 							key={item.label}
@@ -88,9 +93,15 @@ export const HoverNodeCard = ({ node, x, y }: HoverNodeCardProps) => {
 			) : (
 				<dl className="mt-3 grid grid-cols-3 overflow-hidden rounded-md border border-zinc-200 text-xs dark:border-zinc-700">
 					{[
-						{ label: 'Related Terms', value: node.relationshipCount },
-						{ label: 'Attribute Columns', value: node.columnAttributesCount },
-						{ label: 'SQL Attributes', value: node.sqlAttributesCount },
+						{ label: t('explorationPage.relatedTerms'), value: node.relationshipCount },
+						{
+							label: t('explorationPage.attributeColumns'),
+							value: node.columnAttributesCount,
+						},
+						{
+							label: t('explorationPage.sqlAttributes'),
+							value: node.sqlAttributesCount,
+						},
 					].map((item, index) => (
 						<div
 							key={item.label}

@@ -37,6 +37,7 @@ import {
 	LinkRow,
 	CARD_SURFACE,
 } from './CatalogListParts';
+import { useI18n } from '@/i18n/useI18n';
 
 /** The design's date format for a schema's Added. */
 const addedOrNa = (value: string | null | undefined): string =>
@@ -45,16 +46,19 @@ const addedOrNa = (value: string | null | undefined): string =>
 const schemaPath = (databaseId: string, schema: Schema): string =>
 	catalogPathFromFocusId(`${databaseId}|${schema.id}`);
 
-const SchemaStats = ({ schema }: { schema: Schema }) => (
-	<div className="grid grid-cols-2 gap-3">
-		<StatBox icon={IconName.Table} label="Tables">
-			{schema.tables_count ?? 0}
-		</StatBox>
-		<StatBox icon={IconName.Date} label="Added">
-			{addedOrNa(schema.created)}
-		</StatBox>
-	</div>
-);
+const SchemaStats = ({ schema }: { schema: Schema }) => {
+	const { t } = useI18n();
+	return (
+		<div className="grid grid-cols-2 gap-3">
+			<StatBox icon={IconName.Table} label={t('dataPage.tables')}>
+				{schema.tables_count ?? 0}
+			</StatBox>
+			<StatBox icon={IconName.Date} label={t('dataPage.added')}>
+				{addedOrNa(schema.created)}
+			</StatBox>
+		</div>
+	);
+};
 
 /** One schema as a card: its name and owner, then how many tables it holds. */
 const SchemaCard = ({ databaseId, schema, owners, disabled = false }: SchemaCardProps) => {
@@ -97,6 +101,7 @@ const SchemaCard = ({ databaseId, schema, owners, disabled = false }: SchemaCard
 
 /** One schema in edit mode: the description and owner can change. */
 const SchemaEditCard = ({ schema, owners, draft, onChange, disabled }: SchemaEditCardProps) => {
+	const { t } = useI18n();
 	const ownerId = draft.owner_id !== undefined ? draft.owner_id : schema.owner_id;
 	const description = draft.description ?? schema.description ?? '';
 	return (
@@ -130,7 +135,7 @@ const SchemaEditCard = ({ schema, owners, draft, onChange, disabled }: SchemaEdi
 					readOnly={disabled}
 					onChange={(event) => onChange({ description: event.target.value })}
 					rows={Math.max(1, description.split('\n').length)}
-					placeholder="Add a description"
+					placeholder={t('dataPage.addADescription')}
 					aria-label={`Description of ${schema.schema_name}`}
 					className="block w-full resize-none bg-transparent text-sm text-[#2b3036] outline-none placeholder:text-[#5a5e64] dark:text-[#f0f0f3] dark:placeholder:text-[#b8b8c1]"
 				/>
@@ -141,81 +146,92 @@ const SchemaEditCard = ({ schema, owners, draft, onChange, disabled }: SchemaEdi
 };
 
 /** The list layout: one row per schema, same fields as the card. */
-const SchemaList = ({ databaseId, schemas, owners, edit }: SchemaListProps) => (
-	<div className={TABLE_FRAME}>
-		<table className="w-full border-collapse text-sm">
-			<thead>
-				<tr>
-					<th className={`${TABLE_HEADER_CELL} w-px text-center`}>Type</th>
-					<th className={TABLE_HEADER_CELL}>Name</th>
-					<th className={`${TABLE_HEADER_CELL} w-px`}>Owner</th>
-					<th className={`${TABLE_HEADER_CELL} w-px`}>Tables</th>
-					<th className={`${TABLE_HEADER_CELL} w-px`}>Added</th>
-				</tr>
-			</thead>
-			<tbody>
-				{schemas.map((schema) => (
-					<LinkRow
-						key={schema.id}
-						href={schemaPath(databaseId, schema)}
-						disabled={edit != null}
-					>
-						<td className={`${TABLE_CELL} whitespace-nowrap`}>
-							<Icon name={IconName.Schema} className="mx-auto h-6 w-6" aria-hidden />
-							<span className="sr-only">Schema</span>
-						</td>
-						<td className={TABLE_CELL}>
-							{edit != null ? (
-								<span className="block truncate">{schema.schema_name}</span>
-							) : (
-								<Link
-									href={schemaPath(databaseId, schema)}
-									className="block truncate"
-								>
-									{schema.schema_name}
-								</Link>
-							)}
-						</td>
-						<td className={`${TABLE_CELL} whitespace-nowrap`}>
-							{edit?.canEdit(schema) ? (
-								<OwnersSelect
-									owners={ownerChoices(
-										owners,
-										OwnerPermission.catalog,
-										schema.owner_id,
+const SchemaList = ({ databaseId, schemas, owners, edit }: SchemaListProps) => {
+	const { t } = useI18n();
+	return (
+		<div className={TABLE_FRAME}>
+			<table className="w-full border-collapse text-sm">
+				<thead>
+					<tr>
+						<th className={`${TABLE_HEADER_CELL} w-px text-center`}>
+							{t('dataPage.type')}
+						</th>
+						<th className={TABLE_HEADER_CELL}>{t('dataPage.name')}</th>
+						<th className={`${TABLE_HEADER_CELL} w-px`}>{t('dataPage.owner')}</th>
+						<th className={`${TABLE_HEADER_CELL} w-px`}>{t('dataPage.tables')}</th>
+						<th className={`${TABLE_HEADER_CELL} w-px`}>{t('dataPage.added')}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{schemas.map((schema) => {
+						return (
+							<LinkRow
+								key={schema.id}
+								href={schemaPath(databaseId, schema)}
+								disabled={edit != null}
+							>
+								<td className={`${TABLE_CELL} whitespace-nowrap`}>
+									<Icon
+										name={IconName.Schema}
+										className="mx-auto h-6 w-6"
+										aria-hidden
+									/>
+									<span className="sr-only">{t('dataPage.schema')}</span>
+								</td>
+								<td className={TABLE_CELL}>
+									{edit != null ? (
+										<span className="block truncate">{schema.schema_name}</span>
+									) : (
+										<Link
+											href={schemaPath(databaseId, schema)}
+											className="block truncate"
+										>
+											{schema.schema_name}
+										</Link>
 									)}
-									value={
-										(edit.drafts[schema.id]?.owner_id !== undefined
-											? edit.drafts[schema.id]?.owner_id
-											: schema.owner_id) ?? ''
-									}
-									onChange={(next) =>
-										edit.onChange(schema, {
-											owner_id: next === '' ? null : next,
-										})
-									}
-									disabled={edit.disabled}
-									variant="cell"
-								/>
-							) : (
-								<OwnerLabel
-									owner={findOwner(owners, schema.owner_id)}
-									inheritColor
-								/>
-							)}
-						</td>
-						<td className={`${TABLE_CELL} whitespace-nowrap`}>
-							{schema.tables_count ?? 0}
-						</td>
-						<td className={`${TABLE_CELL} whitespace-nowrap`}>
-							{addedOrNa(schema.created)}
-						</td>
-					</LinkRow>
-				))}
-			</tbody>
-		</table>
-	</div>
-);
+								</td>
+								<td className={`${TABLE_CELL} whitespace-nowrap`}>
+									{edit?.canEdit(schema) ? (
+										<OwnersSelect
+											owners={ownerChoices(
+												owners,
+												OwnerPermission.catalog,
+												schema.owner_id,
+											)}
+											value={
+												(edit.drafts[schema.id]?.owner_id !== undefined
+													? edit.drafts[schema.id]?.owner_id
+													: schema.owner_id) ?? ''
+											}
+											onChange={(next) =>
+												edit.onChange(schema, {
+													owner_id: next === '' ? null : next,
+												})
+											}
+											disabled={edit.disabled}
+											variant="cell"
+										/>
+									) : (
+										<OwnerLabel
+											owner={findOwner(owners, schema.owner_id)}
+											inheritColor
+										/>
+									)}
+								</td>
+								<td className={`${TABLE_CELL} whitespace-nowrap`}>
+									{schema.tables_count ?? 0}
+								</td>
+								<td className={`${TABLE_CELL} whitespace-nowrap`}>
+									{addedOrNa(schema.created)}
+								</td>
+							</LinkRow>
+						);
+					})}
+				</tbody>
+			</table>
+		</div>
+	);
+};
 
 /** A database's page: its schemas as cards or a list, with a toolbar. */
 export const DatabaseSchemas = ({
@@ -224,6 +240,7 @@ export const DatabaseSchemas = ({
 	onSaveSchema,
 	canEditSchema,
 }: DatabaseSchemasProps) => {
+	const { t } = useI18n();
 	const [query, setQuery] = useState('');
 	const [view, setView] = useCatalogView();
 	// The tree loads a database's schemas lazily; read them here when it has not.
@@ -296,7 +313,7 @@ export const DatabaseSchemas = ({
 		for (const id of dirtyIds) {
 			const result = await onSaveSchema(id, drafts[id]);
 			if (result.error) {
-				failure = result.message ?? 'Failed to save changes';
+				failure = result.message ?? t('dataPage.failedToSaveChanges');
 				break;
 			}
 			done[id] = drafts[id];
@@ -351,7 +368,7 @@ export const DatabaseSchemas = ({
 				</p>
 			) : null}
 			{loading ? (
-				<div role="status" aria-label="Loading schemas">
+				<div role="status" aria-label={t('dataPage.loadingSchemas')}>
 					<SkeletonCard rows={3} />
 				</div>
 			) : failed ? (
@@ -365,7 +382,7 @@ export const DatabaseSchemas = ({
 						onClick={retry}
 						className="inline-flex h-9 items-center rounded-lg border border-[#76b900] px-4 text-[#76b900] transition-colors hover:border-transparent hover:bg-[var(--color-action-fill-hover)] hover:text-white dark:border-[#8ad21a] dark:text-[#8ad21a] dark:hover:bg-[var(--color-action-fill-hover)] dark:hover:text-[#202026]"
 					>
-						Retry
+						{t('dataPage.retry')}
 					</button>
 				</div>
 			) : visible.length === 0 ? (

@@ -56,6 +56,7 @@ import {
 	CARD_SURFACE,
 	TagsRow,
 } from './CatalogListParts';
+import { useI18n } from '@/i18n/useI18n';
 
 const certificationOf = (table: Table): CertificationStatus =>
 	table.description_certified === true
@@ -77,6 +78,7 @@ const TagCreationContext = createContext<TagCreationContextValue>({
 
 /** The pencil beside a table's tags: opens the tag picker, which edits the card's draft. */
 const TableTagsEditor = ({ tableId, tags, onChange, disabled }: TableTagsEditorProps) => {
+	const { t } = useI18n();
 	const queryClient = useQueryClient();
 	const { track: trackCreation, session, addTag } = useContext(TagCreationContext);
 	const { data: vocabulary = [] } = useQuery(tagQueries.vocabulary());
@@ -95,9 +97,10 @@ const TableTagsEditor = ({ tableId, tags, onChange, disabled }: TableTagsEditorP
 		// by then (a search can hide its table), which does not end the session.
 		const started = session();
 		const response = await tagsApi.create({ name });
-		if (response.error) return { error: response.message ?? 'Failed to create the tag.' };
+		if (response.error)
+			return { error: response.message ?? t('dataPage.failedToCreateTheTag') };
 		const tag = response.data;
-		if (tag == null) return { error: 'Failed to create the tag.' };
+		if (tag == null) return { error: t('dataPage.failedToCreateTheTag') };
 		const chip = { id: tag.id, name: tag.name, created: tag.created };
 		await addTagToVocabulary(queryClient, chip);
 		// The tag exists either way; it is only put on the table in a session still open.
@@ -133,51 +136,63 @@ const TableTagsEditor = ({ tableId, tags, onChange, disabled }: TableTagsEditorP
 };
 
 /** One table as a card: name, certification, tags and owner, then its columns and terms. */
-const TableCard = ({ href, table, owners, blockNavigation = false }: TableCardProps) => (
-	<Link
-		href={href}
-		onClick={blockNavigation ? (event) => event.preventDefault() : undefined}
-		aria-disabled={blockNavigation || undefined}
-		className={`${CARD_SURFACE} flex flex-col gap-2 p-5`}
-		data-testid={`table-card-${table.name}`}
-	>
-		<div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-			<div className="flex min-w-40 flex-1 items-center gap-1">
-				<Icon
-					name={IconName.Table}
-					className="h-6 w-6 shrink-0 text-[#171b20] dark:text-white"
-				/>
-				<span className="truncate text-xl leading-5 font-semibold text-[#171b20] dark:text-white">
-					{table.name}
-				</span>
-				<CertificationBadge status={certificationOf(table)} iconOnly focusable={false} />
-				<span className="sr-only">
-					{table.description_certified === true ? 'Certified' : 'Not certified'}
-				</span>
+const TableCard = ({ href, table, owners, blockNavigation = false }: TableCardProps) => {
+	const { t } = useI18n();
+	return (
+		<Link
+			href={href}
+			onClick={blockNavigation ? (event) => event.preventDefault() : undefined}
+			aria-disabled={blockNavigation || undefined}
+			className={`${CARD_SURFACE} flex flex-col gap-2 p-5`}
+			data-testid={`table-card-${table.name}`}
+		>
+			<div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+				<div className="flex min-w-40 flex-1 items-center gap-1">
+					<Icon
+						name={IconName.Table}
+						className="h-6 w-6 shrink-0 text-[#171b20] dark:text-white"
+					/>
+					<span className="truncate text-xl leading-5 font-semibold text-[#171b20] dark:text-white">
+						{table.name}
+					</span>
+					<CertificationBadge
+						status={certificationOf(table)}
+						iconOnly
+						focusable={false}
+					/>
+					<span className="sr-only">
+						{table.description_certified === true
+							? t('dataPage.certified')
+							: t('dataPage.notCertified')}
+					</span>
+				</div>
+				<div className="flex flex-wrap items-center gap-3">
+					<TagsRow tags={table.tags ?? []} />
+					<span className="text-sm text-[#2b3036] dark:text-[#f0f0f3]">
+						<OwnerLabel owner={findOwner(owners, table.owner_id)} inheritColor />
+					</span>
+				</div>
 			</div>
-			<div className="flex flex-wrap items-center gap-3">
-				<TagsRow tags={table.tags ?? []} />
-				<span className="text-sm text-[#2b3036] dark:text-[#f0f0f3]">
-					<OwnerLabel owner={findOwner(owners, table.owner_id)} inheritColor />
-				</span>
+			{table.description ? (
+				<p className="py-1 text-sm text-[#2b3036] dark:text-[#f0f0f3]">
+					{table.description}
+				</p>
+			) : null}
+			<div className="flex items-center gap-2">
+				<StatBox icon={IconName.Column} label={t('dataPage.columns')}>
+					{table.columns_count ?? 0}
+				</StatBox>
+				<StatBox icon={IconName.Terms} label={t('dataPage.terms')}>
+					{table.terms_count ?? 0}
+				</StatBox>
 			</div>
-		</div>
-		{table.description ? (
-			<p className="py-1 text-sm text-[#2b3036] dark:text-[#f0f0f3]">{table.description}</p>
-		) : null}
-		<div className="flex items-center gap-2">
-			<StatBox icon={IconName.Column} label="Columns">
-				{table.columns_count ?? 0}
-			</StatBox>
-			<StatBox icon={IconName.Terms} label="Terms">
-				{table.terms_count ?? 0}
-			</StatBox>
-		</div>
-	</Link>
-);
+		</Link>
+	);
+};
 
 /** One table in edit mode: the description and owner can change. */
 const TableEditCard = ({ table, owners, draft, onChange, disabled }: TableEditCardProps) => {
+	const { t } = useI18n();
 	const ownerId = draft.owner_id !== undefined ? draft.owner_id : table.owner_id;
 	const description = draft.description ?? table.description ?? '';
 	const tags = draft.tags ?? table.tags ?? [];
@@ -197,7 +212,9 @@ const TableEditCard = ({ table, owners, draft, onChange, disabled }: TableEditCa
 					</span>
 					<CertificationBadge status={certificationOf(table)} iconOnly decorative />
 					<span className="sr-only">
-						{table.description_certified === true ? 'Certified' : 'Not certified'}
+						{table.description_certified === true
+							? t('dataPage.certified')
+							: t('dataPage.notCertified')}
 					</span>
 				</div>
 				<div className="flex flex-wrap items-center gap-3">
@@ -229,16 +246,16 @@ const TableEditCard = ({ table, owners, draft, onChange, disabled }: TableEditCa
 					readOnly={disabled}
 					onChange={(event) => onChange({ description: event.target.value })}
 					rows={Math.max(1, description.split('\n').length)}
-					placeholder="Add a description"
+					placeholder={t('dataPage.addADescription')}
 					aria-label={`Description of ${table.name}`}
 					className="block w-full resize-none bg-transparent text-sm text-[#2b3036] outline-none placeholder:text-[#5a5e64] dark:text-[#f0f0f3] dark:placeholder:text-[#b8b8c1]"
 				/>
 			</div>
 			<div className="flex items-center gap-2">
-				<StatBox icon={IconName.Column} label="Columns">
+				<StatBox icon={IconName.Column} label={t('dataPage.columns')}>
 					{table.columns_count ?? 0}
 				</StatBox>
-				<StatBox icon={IconName.Terms} label="Terms">
+				<StatBox icon={IconName.Terms} label={t('dataPage.terms')}>
 					{table.terms_count ?? 0}
 				</StatBox>
 			</div>
@@ -247,93 +264,110 @@ const TableEditCard = ({ table, owners, draft, onChange, disabled }: TableEditCa
 };
 
 /** The list layout: one row per table. */
-const TableList = ({ databaseId, schemaId, tables, owners, edit }: TableListProps) => (
-	<div className={TABLE_FRAME}>
-		<table className="w-full border-collapse text-sm">
-			<thead>
-				<tr>
-					<th className={`${TABLE_HEADER_CELL} w-px text-center`}>Type</th>
-					{/* Tags take what the other columns leave, and give way with "…"; Name is always in full. */}
-					<th className={`${TABLE_HEADER_CELL} w-px`}>Name</th>
-					<th className={`${TABLE_HEADER_CELL} w-full`}>Tags</th>
-					<th className={`${TABLE_HEADER_CELL} w-px`}>Owner</th>
-					<th className={`${TABLE_HEADER_CELL} w-px text-center`}>Certification</th>
-					<th className={`${TABLE_HEADER_CELL} w-px text-center`}>Columns</th>
-				</tr>
-			</thead>
-			<tbody>
-				{tables.map((table) => (
-					<LinkRow
-						key={table.id}
-						href={tablePath(databaseId, schemaId, table)}
-						disabled={edit != null}
-					>
-						<td className={TABLE_CELL}>
-							<Icon name={IconName.Table} className="mx-auto h-6 w-6" aria-hidden />
-							<span className="sr-only">Table</span>
-						</td>
-						{/* The name is always shown in full. */}
-						<td className={`${TABLE_CELL} whitespace-nowrap`}>
-							{edit != null ? (
-								<span>{table.name}</span>
-							) : (
-								<Link href={tablePath(databaseId, schemaId, table)}>
-									{table.name}
-								</Link>
-							)}
-						</td>
-						<td className={`${TABLE_CELL} max-w-0 whitespace-nowrap`}>
-							<TagOverflow tags={(table.tags ?? []).map((tag) => tag.name)} />
-						</td>
-						<td className={`${TABLE_CELL} whitespace-nowrap`}>
-							{edit?.canEdit(table) ? (
-								<OwnersSelect
-									owners={ownerChoices(
-										owners,
-										OwnerPermission.catalog,
-										table.owner_id,
+const TableList = ({ databaseId, schemaId, tables, owners, edit }: TableListProps) => {
+	const { t } = useI18n();
+	return (
+		<div className={TABLE_FRAME}>
+			<table className="w-full border-collapse text-sm">
+				<thead>
+					<tr>
+						<th className={`${TABLE_HEADER_CELL} w-px text-center`}>
+							{t('dataPage.type')}
+						</th>
+						{/* Tags take what the other columns leave, and give way with "…"; Name is always in full. */}
+						<th className={`${TABLE_HEADER_CELL} w-px`}>{t('dataPage.name')}</th>
+						<th className={`${TABLE_HEADER_CELL} w-full`}>{t('dataPage.tags')}</th>
+						<th className={`${TABLE_HEADER_CELL} w-px`}>{t('dataPage.owner')}</th>
+						<th className={`${TABLE_HEADER_CELL} w-px text-center`}>
+							{t('dataPage.certification')}
+						</th>
+						<th className={`${TABLE_HEADER_CELL} w-px text-center`}>
+							{t('dataPage.columns')}
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					{tables.map((table) => {
+						return (
+							<LinkRow
+								key={table.id}
+								href={tablePath(databaseId, schemaId, table)}
+								disabled={edit != null}
+							>
+								<td className={TABLE_CELL}>
+									<Icon
+										name={IconName.Table}
+										className="mx-auto h-6 w-6"
+										aria-hidden
+									/>
+									<span className="sr-only">{t('dataPage.table')}</span>
+								</td>
+								{/* The name is always shown in full. */}
+								<td className={`${TABLE_CELL} whitespace-nowrap`}>
+									{edit != null ? (
+										<span>{table.name}</span>
+									) : (
+										<Link href={tablePath(databaseId, schemaId, table)}>
+											{table.name}
+										</Link>
 									)}
-									value={
-										(edit.drafts[table.id]?.owner_id !== undefined
-											? edit.drafts[table.id]?.owner_id
-											: table.owner_id) ?? ''
-									}
-									onChange={(next) =>
-										edit.onChange(table, {
-											owner_id: next === '' ? null : next,
-										})
-									}
-									disabled={edit.disabled}
-									variant="cell"
-								/>
-							) : (
-								<OwnerLabel
-									owner={findOwner(owners, table.owner_id)}
-									inheritColor
-								/>
-							)}
-						</td>
-						<td className={TABLE_CELL}>
-							<div className="flex items-center justify-center">
-								<CertificationBadge
-									status={certificationOf(table)}
-									iconOnly
-									decorative
-								/>
-								<span className="sr-only">
-									{table.description_certified === true
-										? 'Certified'
-										: 'Not certified'}
-								</span>
-							</div>
-						</td>
-						<td className={`${TABLE_CELL} text-center`}>{table.columns_count ?? 0}</td>
-					</LinkRow>
-				))}
-			</tbody>
-		</table>
-	</div>
-);
+								</td>
+								<td className={`${TABLE_CELL} max-w-0 whitespace-nowrap`}>
+									<TagOverflow tags={(table.tags ?? []).map((tag) => tag.name)} />
+								</td>
+								<td className={`${TABLE_CELL} whitespace-nowrap`}>
+									{edit?.canEdit(table) ? (
+										<OwnersSelect
+											owners={ownerChoices(
+												owners,
+												OwnerPermission.catalog,
+												table.owner_id,
+											)}
+											value={
+												(edit.drafts[table.id]?.owner_id !== undefined
+													? edit.drafts[table.id]?.owner_id
+													: table.owner_id) ?? ''
+											}
+											onChange={(next) =>
+												edit.onChange(table, {
+													owner_id: next === '' ? null : next,
+												})
+											}
+											disabled={edit.disabled}
+											variant="cell"
+										/>
+									) : (
+										<OwnerLabel
+											owner={findOwner(owners, table.owner_id)}
+											inheritColor
+										/>
+									)}
+								</td>
+								<td className={TABLE_CELL}>
+									<div className="flex items-center justify-center">
+										<CertificationBadge
+											status={certificationOf(table)}
+											iconOnly
+											decorative
+										/>
+										<span className="sr-only">
+											{table.description_certified === true
+												? t('dataPage.certified')
+												: t('dataPage.notCertified')}
+										</span>
+									</div>
+								</td>
+								<td className={`${TABLE_CELL} text-center`}>
+									{table.columns_count ?? 0}
+								</td>
+							</LinkRow>
+						);
+					})}
+				</tbody>
+			</table>
+		</div>
+	);
+};
 
 /** A schema's page: its tables as cards or a list, with a toolbar. */
 export const SchemaTables = ({
@@ -343,6 +377,7 @@ export const SchemaTables = ({
 	onSaveTable,
 	canEditTable,
 }: SchemaTablesProps) => {
+	const { t } = useI18n();
 	const [query, setQuery] = useState('');
 	const [view, setView] = useCatalogView();
 	// The tree loads a schema's tables lazily; read them here when it has not. A
@@ -459,7 +494,7 @@ export const SchemaTables = ({
 			if (table == null) continue;
 			const result = await onSaveTable(table, drafts[id]);
 			if (result.error) {
-				failure = result.message ?? 'Failed to save changes';
+				failure = result.message ?? t('dataPage.failedToSaveChanges');
 				const left = partialTableEdit(result);
 				if (left != null) partial[id] = left;
 				break;
@@ -508,7 +543,7 @@ export const SchemaTables = ({
 					</p>
 				) : null}
 				{loading ? (
-					<div role="status" aria-label="Loading tables">
+					<div role="status" aria-label={t('dataPage.loadingTables')}>
 						<SkeletonCard rows={3} />
 					</div>
 				) : failed ? (
@@ -522,7 +557,7 @@ export const SchemaTables = ({
 							onClick={retry}
 							className="inline-flex h-9 items-center rounded-lg border border-[#76b900] px-4 text-[#76b900] transition-colors hover:border-transparent hover:bg-[var(--color-action-fill-hover)] hover:text-white dark:border-[#8ad21a] dark:text-[#8ad21a] dark:hover:bg-[var(--color-action-fill-hover)] dark:hover:text-[#202026]"
 						>
-							Retry
+							{t('dataPage.retry')}
 						</button>
 					</div>
 				) : visible.length === 0 ? (

@@ -7,9 +7,11 @@ import { useMemo, type FC } from 'react';
 import { DynamicTable } from '@/components/chatPage/DynamicTable';
 import type { ParsedTable } from '@/lib/parseSqlResponse';
 import type { ChartSpec } from './types';
+import { useI18n } from '@/i18n/useI18n';
 
 /** The chart's exact underlying rows, shown by the "Show data" toggle. */
 export const ChartDataTable: FC<{ spec: ChartSpec; id?: string }> = ({ spec, id }) => {
+	const { t } = useI18n();
 	const table = useMemo<ParsedTable>(() => {
 		const columns = [spec.x.key, ...spec.series.map((s) => s.key)];
 		const rawHeaders = [
@@ -43,8 +45,15 @@ export const ChartDataTable: FC<{ spec: ChartSpec; id?: string }> = ({ spec, id 
 	}, [spec]);
 
 	return (
-		<div className="mt-3" role="region" aria-label="Chart data" id={id}>
-			<div className="mb-1 text-xs font-semibold text-secondary">Query results</div>
+		<div
+			className="mt-3"
+			role="region"
+			aria-label={t('ResultChart.resultchartChartdata')}
+			id={id}
+		>
+			<div className="mb-1 text-xs font-semibold text-secondary">
+				{t('ResultChart.resultchartQueryresults')}
+			</div>
 			<DynamicTable table={table} />
 		</div>
 	);

@@ -10,6 +10,7 @@ import { Button } from '@/common/Button';
 import { Spinner } from '@/common/Spinner';
 import { Size, ButtonTheme } from '@/enums/button';
 import { ToastVariant } from '@/enums/toast';
+import { useI18n } from '@/i18n/useI18n';
 
 type ToastProps = {
 	open: boolean;
@@ -96,6 +97,7 @@ export const Toast = ({
 	variant = ToastVariant.Error,
 	onClose,
 }: ToastProps) => {
+	const { t } = useI18n();
 	const mounted = useSyncExternalStore(
 		subscribeHydration,
 		getHydratedSnapshot,
@@ -124,7 +126,7 @@ export const Toast = ({
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label="Dismiss notification"
+					aria-label={t('common.dismissNotification')}
 				>
 					<svg
 						viewBox="0 0 24 24"

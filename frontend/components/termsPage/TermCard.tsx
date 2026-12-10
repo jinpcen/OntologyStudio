@@ -16,6 +16,7 @@ import type { Term } from '@/types/terms';
 import type { TermStatValues } from '@/types/termsListing';
 
 import { TermStats } from './TermStats';
+import { useI18n } from '@/i18n/useI18n';
 
 type TermCardProps = {
 	term: Term;
@@ -30,6 +31,7 @@ type TermCardProps = {
  * Attributes stat boxes, the same ones the Data cards use.
  */
 export const TermCard = ({ term, owners, stats, onClick }: TermCardProps) => {
+	const { t } = useI18n();
 	return (
 		<li
 			role="button"
@@ -58,7 +60,7 @@ export const TermCard = ({ term, owners, stats, onClick }: TermCardProps) => {
 					<Text as="p" text={term.description} lines={3} variant={TextVariant.Body} />
 				) : (
 					<p className="text-sm italic text-[#5a5e64] dark:text-zinc-500">
-						No Description Available
+						{t('termsPage.noDescriptionAvailable')}
 					</p>
 				)}
 			</div>

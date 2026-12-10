@@ -51,10 +51,10 @@ export const searchObjectTypeFromHit = (
 
 export const SEARCH_TYPE_LABEL: Record<SearchObjectType, string> = {
 	[SearchObjectType.Term]: 'Term',
-	[SearchObjectType.Attribute]: 'Column Attribute',
-	[SearchObjectType.SqlAttribute]: 'SQL Attribute',
+	[SearchObjectType.Attribute]: 'common.columnAttribute',
+	[SearchObjectType.SqlAttribute]: 'common.sqlAttribute',
 	[SearchObjectType.Analysis]: 'Analysis',
-	[SearchObjectType.PqlAnalysis]: 'PQL Analysis',
+	[SearchObjectType.PqlAnalysis]: 'common.pqlAnalysis',
 	[SearchObjectType.Db]: 'Database',
 	[SearchObjectType.Schema]: 'Schema',
 	[SearchObjectType.Table]: 'Table',
@@ -65,10 +65,10 @@ export const SEARCH_TYPE_LABEL: Record<SearchObjectType, string> = {
 
 export const SEARCH_TYPE_TAB_LABEL: Record<SearchObjectType, string> = {
 	[SearchObjectType.Term]: 'Terms',
-	[SearchObjectType.Attribute]: 'Column Attributes',
-	[SearchObjectType.SqlAttribute]: 'SQL Attributes',
+	[SearchObjectType.Attribute]: 'common.columnAttributes',
+	[SearchObjectType.SqlAttribute]: 'common.sqlAttributes',
 	[SearchObjectType.Analysis]: 'Analyses',
-	[SearchObjectType.PqlAnalysis]: 'PQL Analyses',
+	[SearchObjectType.PqlAnalysis]: 'common.pqlAnalyses',
 	[SearchObjectType.Db]: 'Databases',
 	[SearchObjectType.Schema]: 'Schemas',
 	[SearchObjectType.Table]: 'Tables',

@@ -15,7 +15,7 @@ type NoResultsProps = {
  * separate SVGs, because CSS-animated SVGs only animate when loaded as an image.
  */
 export const NoResults = ({
-	message = 'We’re sorry, no results found',
+	message = 'EmptyState.weReSorryNoResultsFound',
 	className = '',
 }: NoResultsProps) => (
 	<div

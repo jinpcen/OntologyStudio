@@ -7,6 +7,7 @@
 import { type ReactNode } from 'react';
 import { BackPanelLayout } from '@/common/BackPanelLayout';
 import { SettingsNav } from '@/components/settings/SettingsNav';
+import { useI18n } from '@/i18n/useI18n';
 
 type SettingsPanelLayoutProps = {
 	children: ReactNode;
@@ -17,13 +18,16 @@ type SettingsPanelLayoutProps = {
 export const SettingsPanelLayout = ({
 	children,
 	connectionsEnvManaged,
-}: SettingsPanelLayoutProps) => (
-	<BackPanelLayout
-		panelAriaLabel="Settings sections"
-		expandAriaLabel="Expand settings menu"
-		collapseAriaLabel="Collapse settings menu"
-		panel={<SettingsNav connectionsEnvManaged={connectionsEnvManaged} />}
-	>
-		{children}
-	</BackPanelLayout>
-);
+}: SettingsPanelLayoutProps) => {
+	const { t } = useI18n();
+	return (
+		<BackPanelLayout
+			panelAriaLabel={t('settings.settingsSections')}
+			expandAriaLabel={t('settings.expandSettingsMenu')}
+			collapseAriaLabel={t('settings.collapseSettingsMenu')}
+			panel={<SettingsNav connectionsEnvManaged={connectionsEnvManaged} />}
+		>
+			{children}
+		</BackPanelLayout>
+	);
+};

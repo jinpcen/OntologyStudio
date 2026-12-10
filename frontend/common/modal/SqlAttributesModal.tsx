@@ -19,6 +19,7 @@ import { SqlBlock } from '@/common/SqlBlock';
 import { Text } from '@/common/Text';
 import { TextVariant } from '@/enums/text';
 import { Modal } from './Modal';
+import { useI18n } from '@/i18n/useI18n';
 
 /** Minimal Term reference — decoupled from any specific page's node/row shape. */
 export type SqlAttributesModalTerm = {
@@ -34,10 +35,11 @@ type SqlAttributesModalProps = {
 // The caller constrains the width; `Text` clips to one line and
 // reveals the full text in a popover on hover.
 const TruncatedDescription = ({ text }: { text: string | null }) => {
+	const { t } = useI18n();
 	const value = text?.trim() ?? '';
 
 	if (value === '') {
-		return <span className="italic text-secondary">No Description</span>;
+		return <span className="italic text-secondary">{t('modal.noDescription')}</span>;
 	}
 
 	return <Text text={value} />;
@@ -45,6 +47,7 @@ const TruncatedDescription = ({ text }: { text: string | null }) => {
 
 /** Generic modal listing a Term's SQL Attributes. Reusable from any page that has a term id. */
 export const SqlAttributesModal = ({ term, onClose }: SqlAttributesModalProps) => {
+	const { t } = useI18n();
 	const termId = term?.id ?? null;
 
 	const fetchPage = useCallback(
@@ -52,7 +55,7 @@ export const SqlAttributesModal = ({ term, onClose }: SqlAttributesModalProps) =
 			if (termId == null) return { items: [], total: 0 };
 			const response = await termsApi.getSqlAttributes(termId, { skip, limit });
 			if (response.error) {
-				return { error: response.message ?? 'Failed to load SQL attributes' };
+				return { error: response.message ?? t('modal.failedToLoadSqlAttributes') };
 			}
 			return { items: response.data ?? [], total: response.total ?? 0 };
 		},
@@ -87,7 +90,7 @@ export const SqlAttributesModal = ({ term, onClose }: SqlAttributesModalProps) =
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label="Close SQL attributes"
+					aria-label={t('modal.closeSqlAttributes')}
 				>
 					<Icon name={IconName.Close} className="h-4 w-4" />
 				</Button>
@@ -103,13 +106,16 @@ export const SqlAttributesModal = ({ term, onClose }: SqlAttributesModalProps) =
 				error={attributes.length > 0 ? error : null}
 			>
 				{loading ? (
-					<div role="status" aria-label="Loading SQL attributes">
+					<div role="status" aria-label={t('modal.loadingSqlAttributes')}>
 						<SkeletonSqlBlocks withHeading />
 					</div>
 				) : error != null && attributes.length === 0 ? (
 					<p className="text-sm text-error-text">{error}</p>
 				) : attributes.length === 0 ? (
-					<EmptyState variant={EmptyStateVariant.Inline} title="No SQL Attributes" />
+					<EmptyState
+						variant={EmptyStateVariant.Inline}
+						title={t('modal.noSqlAttributes')}
+					/>
 				) : (
 					<ul className="space-y-4">
 						{attributes.map((attr) => (

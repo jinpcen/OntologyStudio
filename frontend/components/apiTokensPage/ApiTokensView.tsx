@@ -18,6 +18,7 @@ import { ButtonTheme, Size } from '@/enums/button';
 import { EmptyStateVariant } from '@/enums/emptyState';
 import { ToastVariant } from '@/enums/toast';
 import type { TableColumn } from '@/types/table';
+import { useI18n } from '@/i18n/useI18n';
 
 // `undefined` days = never expires, which is what an unattended script wants.
 const EXPIRY_OPTIONS: { label: string; days?: number }[] = [
@@ -39,6 +40,7 @@ const isExpired = (token: ApiToken): boolean =>
  * refetched — the list can only ever show the leading characters.
  */
 export const ApiTokensView = () => {
+	const { t } = useI18n();
 	const [tokens, setTokens] = useState<ApiToken[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -56,7 +58,7 @@ export const ApiTokensView = () => {
 
 	const applyList = useCallback((res: ResponseWithError<ApiToken[]>) => {
 		if (res.error) {
-			setError(res.message ?? 'Failed to load API tokens.');
+			setError(res.message ?? t('apiTokensPage.failedToLoadApiTokens'));
 			return;
 		}
 		setError(null);
@@ -87,7 +89,7 @@ export const ApiTokensView = () => {
 	const handleCreate = async () => {
 		const trimmed = name.trim();
 		if (!trimmed) {
-			setCreateError('Give the token a name so you can recognise it later.');
+			setCreateError(t('apiTokensPage.giveTheTokenANameSoYouCanRecogniseItLater'));
 			return;
 		}
 
@@ -97,7 +99,7 @@ export const ApiTokensView = () => {
 		setCreating(false);
 
 		if (res.error) {
-			setCreateError(res.message ?? 'Failed to create the token.');
+			setCreateError(res.message ?? t('apiTokensPage.failedToCreateTheToken'));
 			return;
 		}
 
@@ -114,7 +116,7 @@ export const ApiTokensView = () => {
 		setRevokeBusy(false);
 
 		if (res.error) {
-			setRevokeError(res.message ?? 'Failed to revoke the token.');
+			setRevokeError(res.message ?? t('apiTokensPage.failedToRevokeTheToken'));
 			return;
 		}
 
@@ -125,11 +127,15 @@ export const ApiTokensView = () => {
 	const columns: TableColumn<ApiToken>[] = [
 		{
 			key: 'name',
-			header: 'Name',
+			header: t('apiTokensPage.name'),
 			truncate: true,
-			cell: (token) => (
-				<span className="font-semibold text-heading">{token.name ?? 'Unnamed'}</span>
-			),
+			cell: (token) => {
+				return (
+					<span className="font-semibold text-heading">
+						{token.name ?? t('apiTokensPage.unnamed')}
+					</span>
+				);
+			},
 		},
 		{
 			key: 'start',
@@ -144,25 +150,26 @@ export const ApiTokensView = () => {
 		},
 		{
 			key: 'created_at',
-			header: 'Created',
+			header: t('apiTokensPage.created'),
 			width: 'w-32',
 			nowrap: true,
 			cell: (token) => formatDate(token.created_at),
 		},
 		{
 			key: 'last_request',
-			header: 'Last Used',
+			header: t('apiTokensPage.lastUsed'),
 			width: 'w-32',
 			nowrap: true,
-			cell: (token) => (token.last_request ? formatDate(token.last_request) : 'Never'),
+			cell: (token) =>
+				token.last_request ? formatDate(token.last_request) : t('apiTokensPage.never'),
 		},
 		{
 			key: 'expires_at',
-			header: 'Expires',
+			header: t('apiTokensPage.expires'),
 			width: 'w-32',
 			nowrap: true,
 			cell: (token) => {
-				if (!token.expires_at) return 'Never';
+				if (!token.expires_at) return t('apiTokensPage.never');
 				return (
 					<span className={isExpired(token) ? 'text-error-text' : undefined}>
 						{formatDate(token.expires_at)}
@@ -172,7 +179,7 @@ export const ApiTokensView = () => {
 		},
 		{
 			key: 'actions',
-			header: <span className="sr-only">Actions</span>,
+			header: <span className="sr-only">{t('apiTokensPage.actions')}</span>,
 			width: 'w-16',
 			nowrap: true,
 			cell: (token) => (
@@ -197,15 +204,18 @@ export const ApiTokensView = () => {
 			<div className="w-full max-w-4xl space-y-5">
 				<div className="flex items-start justify-between gap-4">
 					<div className="min-w-0">
-						<h1 className="text-base font-semibold text-heading">API Tokens</h1>
+						<h1 className="text-base font-semibold text-heading">
+							{t('apiTokensPage.apiTokens')}
+						</h1>
 						<p className="mt-1 text-xs text-secondary">
-							Call the Auto Ontology API from scripts without signing in. A token acts
-							as you — it can do exactly what your account can, and nothing more.
+							{t(
+								'apiTokensPage.callTheAutoOntologyApiFromScriptsWithoutSigningInATokenActsA',
+							)}
 						</p>
 					</div>
 					<Button theme={ButtonTheme.Primary} size={Size.SMALL} onClick={openCreate}>
 						<Icon name={IconName.Plus} className="mr-1.5 h-4 w-4" />
-						New Token
+						{t('apiTokensPage.newToken')}
 					</Button>
 				</div>
 
@@ -214,12 +224,13 @@ export const ApiTokensView = () => {
 						<div className="flex items-start justify-between gap-3">
 							<div className="min-w-0">
 								<h2 className="text-sm font-semibold text-heading">
-									Copy your token now
+									{t('apiTokensPage.copyYourTokenNow')}
 								</h2>
 								<p className="mt-1 text-xs text-body dark:text-secondary">
-									Auto Ontology stores only a hash of it, so this is the one and
-									only time it can be shown. Send it as the <code>x-api-key</code>{' '}
-									header.
+									{t(
+										'apiTokensPage.autoOntologyStoresOnlyAHashOfItSoThisIsTheOneAndOnlyTimeItCa',
+									)}
+									<code>x-api-key</code> header.
 								</p>
 							</div>
 							<Button
@@ -227,7 +238,7 @@ export const ApiTokensView = () => {
 								size={Size.SMALL}
 								onClick={() => setFreshToken(null)}
 							>
-								Done
+								{t('apiTokensPage.done')}
 							</Button>
 						</div>
 						<div className="group mt-3 flex items-center gap-2 rounded-md bg-zinc-900 px-3 py-2 dark:bg-zinc-950">
@@ -239,13 +250,17 @@ export const ApiTokensView = () => {
 					</div>
 				) : null}
 
-				{loading ? <p className="text-sm text-secondary">Loading…</p> : null}
+				{loading ? (
+					<p className="text-sm text-secondary">{t('apiTokensPage.loading')}</p>
+				) : null}
 
 				{!loading && tokens.length === 0 ? (
 					<EmptyState
 						icon={IconName.Key}
-						title="No API Tokens Yet"
-						description="Create one to authenticate scripts and scheduled jobs against the Auto Ontology API."
+						title={t('apiTokensPage.noApiTokensYet')}
+						description={t(
+							'apiTokensPage.createOneToAuthenticateScriptsAndScheduledJobsAgainstTheAuto',
+						)}
 						variant={EmptyStateVariant.Dashed}
 					/>
 				) : null}
@@ -261,10 +276,14 @@ export const ApiTokensView = () => {
 				className="w-full max-w-md"
 			>
 				<div className="space-y-4 p-5">
-					<h2 className="text-sm font-semibold text-heading">New API token</h2>
+					<h2 className="text-sm font-semibold text-heading">
+						{t('apiTokensPage.newApiToken')}
+					</h2>
 
 					<label className="block space-y-1.5">
-						<span className="text-xs font-semibold text-body">Name</span>
+						<span className="text-xs font-semibold text-body">
+							{t('apiTokensPage.name')}
+						</span>
 						<input
 							className={inputClassName}
 							value={name}
@@ -275,7 +294,9 @@ export const ApiTokensView = () => {
 					</label>
 
 					<label className="block space-y-1.5">
-						<span className="text-xs font-semibold text-body">Expires</span>
+						<span className="text-xs font-semibold text-body">
+							{t('apiTokensPage.expires')}
+						</span>
 						<select
 							className={inputClassName}
 							value={expiryIndex}
@@ -297,7 +318,7 @@ export const ApiTokensView = () => {
 							size={Size.SMALL}
 							onClick={() => setCreateOpen(false)}
 						>
-							Cancel
+							{t('apiTokensPage.cancel')}
 						</Button>
 						<Button
 							theme={ButtonTheme.Primary}
@@ -307,7 +328,9 @@ export const ApiTokensView = () => {
 								void handleCreate();
 							}}
 						>
-							{creating ? 'Creating…' : 'Create token'}
+							{creating
+								? t('apiTokensPage.creating')
+								: t('apiTokensPage.createToken')}
 						</Button>
 					</div>
 				</div>
@@ -315,14 +338,15 @@ export const ApiTokensView = () => {
 
 			<ConfirmModal
 				open={revoking !== null}
-				title="Revoke Token"
+				title={t('apiTokensPage.revokeToken')}
 				message={
 					<>
-						Any script using <strong>{revoking?.name ?? 'this token'}</strong> will stop
-						working immediately. This cannot be undone.
+						{t('apiTokensPage.anyScriptUsing')}{' '}
+						<strong>{revoking?.name ?? 'this token'}</strong> will stop working
+						immediately. This cannot be undone.
 					</>
 				}
-				confirmLabel="Revoke"
+				confirmLabel={t('apiTokensPage.revoke')}
 				confirming={revokeBusy}
 				error={revokeError}
 				onConfirm={handleRevoke}

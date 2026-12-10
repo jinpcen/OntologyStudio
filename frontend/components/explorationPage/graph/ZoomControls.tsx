@@ -8,12 +8,14 @@ import { useEffect, useState } from 'react';
 import type { GraphController } from '@/components/explorationPage/graph/GraphCanvas';
 import { Button } from '@/common/Button';
 import { Size, ButtonTheme } from '@/enums/button';
+import { useI18n } from '@/i18n/useI18n';
 
 type ZoomControlsProps = {
 	controller: GraphController | null;
 };
 
 export const ZoomControls = ({ controller }: ZoomControlsProps) => {
+	const { t } = useI18n();
 	const [zoom, setZoom] = useState(1);
 
 	useEffect(() => {
@@ -61,7 +63,7 @@ export const ZoomControls = ({ controller }: ZoomControlsProps) => {
 					iconOnly
 					type="button"
 					onClick={zoomOut}
-					aria-label="Zoom out"
+					aria-label={t('explorationPage.zoomOut')}
 				>
 					−
 				</Button>
@@ -74,7 +76,7 @@ export const ZoomControls = ({ controller }: ZoomControlsProps) => {
 					iconOnly
 					type="button"
 					onClick={zoomIn}
-					aria-label="Zoom in"
+					aria-label={t('explorationPage.zoomIn')}
 				>
 					+
 				</Button>
@@ -86,8 +88,8 @@ export const ZoomControls = ({ controller }: ZoomControlsProps) => {
 					iconOnly
 					type="button"
 					onClick={resetView}
-					aria-label="Reset View to Initial Position"
-					title="Reset View to Initial Position"
+					aria-label={t('explorationPage.resetViewToInitialPosition')}
+					title={t('explorationPage.resetViewToInitialPosition')}
 				>
 					<svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor">
 						<path

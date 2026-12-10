@@ -12,6 +12,7 @@ import { Button } from '@/common/Button';
 import { Icon, IconName } from '@/common/icons';
 import { Size, ButtonTheme } from '@/enums/button';
 import { InvitationKind } from '@/enums/invitation';
+import { useI18n } from '@/i18n/useI18n';
 
 const inputClass =
 	'w-full rounded-md border border-zinc-200 bg-surface-default px-3 py-2 text-sm text-body outline-none transition-colors placeholder:text-secondary focus:border-action focus:ring-2 focus:ring-action/30 dark:border-zinc-700 dark:bg-zinc-900';
@@ -26,6 +27,7 @@ type InviteSetPasswordProps = {
 };
 
 export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps) => {
+	const { t } = useI18n();
 	const router = useRouter();
 	const [password, setPassword] = useState('');
 	const [confirm, setConfirm] = useState('');
@@ -36,7 +38,7 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 	const handleSubmit = async (event: React.FormEvent) => {
 		event.preventDefault();
 		if (password !== confirm) {
-			setError('Passwords do not match.');
+			setError(t('invite.passwordsDoNotMatch'));
 			return;
 		}
 		if (password.length < MIN_PASSWORD_LENGTH) {
@@ -52,7 +54,7 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 		setError(null);
 		const accepted = await invitationsApi.accept(token, password);
 		if (accepted.error) {
-			setError(accepted.message ?? 'Could not accept the invitation.');
+			setError(accepted.message ?? t('invite.couldNotAcceptTheInvitation'));
 			setSubmitting(false);
 			return;
 		}
@@ -73,14 +75,16 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 			<div className="flex w-full max-w-sm flex-col items-center gap-6">
 				<div className="flex items-center gap-2">
 					<Icon name={IconName.NvidiaLogo} className="h-6 w-6" />
-					<span className="text-xl font-semibold text-heading">Auto Ontology</span>
+					<span className="text-xl font-semibold text-heading">
+						{t('invite.autoOntology')}
+					</span>
 				</div>
 				{savedWithoutSession ? (
 					<div className="flex w-full flex-col gap-4">
 						<p className="text-sm text-body">
 							{kind === InvitationKind.Reset
-								? 'Password updated. Sign in to continue.'
-								: 'Account created. Sign in to continue.'}
+								? t('invite.passwordUpdatedSignInToContinue')
+								: t('invite.accountCreatedSignInToContinue')}
 						</p>
 						<Button
 							theme={ButtonTheme.Primary}
@@ -88,7 +92,7 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 							type="button"
 							onClick={() => router.push('/login')}
 						>
-							Sign in
+							{t('invite.signIn')}
 						</Button>
 					</div>
 				) : (
@@ -98,8 +102,8 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 					>
 						<p className="text-xs text-secondary">
 							{kind === InvitationKind.Reset
-								? 'Set a new password for '
-								: 'Set a password for '}
+								? t('invite.setANewPasswordFor')
+								: t('invite.setAPasswordFor')}
 							<span className="font-semibold text-body">{email}</span>
 							{kind === InvitationKind.Reset ? '.' : ' to finish joining.'}
 						</p>
@@ -108,7 +112,7 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 								htmlFor="invite-email"
 								className="text-xs font-semibold text-body dark:text-secondary"
 							>
-								Email
+								{t('invite.email')}
 							</label>
 							<input
 								id="invite-email"
@@ -123,7 +127,7 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 								htmlFor="invite-password"
 								className="text-xs font-semibold text-body dark:text-secondary"
 							>
-								Password
+								{t('invite.password')}
 							</label>
 							<input
 								id="invite-password"
@@ -142,7 +146,7 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 								htmlFor="invite-password-confirm"
 								className="text-xs font-semibold text-body dark:text-secondary"
 							>
-								Confirm password
+								{t('invite.confirmPassword')}
 							</label>
 							<input
 								id="invite-password-confirm"
@@ -164,10 +168,10 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 							disabled={submitting}
 						>
 							{submitting
-								? 'Saving…'
+								? t('invite.saving')
 								: kind === InvitationKind.Reset
-									? 'Save password'
-									: 'Create password'}
+									? t('invite.savePassword')
+									: t('invite.createPassword')}
 						</Button>
 					</form>
 				)}

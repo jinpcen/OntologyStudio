@@ -6,24 +6,28 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useI18n } from '@/i18n/useI18n';
 
-type NavItem = { label: string; href: string };
+type NavItem = { labelKey: string; href: string };
 
-const CONNECTIONS_NAV_ITEM: NavItem = { label: 'Connections', href: '/settings/connections' };
-const ZONES_NAV_ITEM: NavItem = { label: 'Zones', href: '/settings/zones' };
-const TAGS_NAV_ITEM: NavItem = { label: 'Tags', href: '/settings/tags' };
-const RULES_NAV_ITEM: NavItem = { label: 'Rules', href: '/settings/rules' };
+const CONNECTIONS_NAV_ITEM: NavItem = {
+	labelKey: 'nav.connections',
+	href: '/settings/connections',
+};
+const ZONES_NAV_ITEM: NavItem = { labelKey: 'nav.zones', href: '/settings/zones' };
+const TAGS_NAV_ITEM: NavItem = { labelKey: 'nav.tags', href: '/settings/tags' };
+const RULES_NAV_ITEM: NavItem = { labelKey: 'nav.rules', href: '/settings/rules' };
 const SEMANTIC_INPUT_NAV_ITEM: NavItem = {
-	label: 'Semantic Input',
+	labelKey: 'nav.semanticInput',
 	href: '/settings/semantic-input',
 };
-const USERS_NAV_ITEM: NavItem = { label: 'Users', href: '/settings/users' };
-const SSO_NAV_ITEM: NavItem = { label: 'Single Sign-On', href: '/settings/sso' };
+const USERS_NAV_ITEM: NavItem = { labelKey: 'nav.users', href: '/settings/users' };
+const SSO_NAV_ITEM: NavItem = { labelKey: 'nav.singleSignOn', href: '/settings/sso' };
 const IMPORT_EXPORT_NAV_ITEM: NavItem = {
-	label: 'Import / Export',
+	labelKey: 'nav.importExport',
 	href: '/settings/import-export',
 };
-const MANAGEMENT_NAV_ITEM: NavItem = { label: 'Management', href: '/settings/management' };
+const MANAGEMENT_NAV_ITEM: NavItem = { labelKey: 'nav.management', href: '/settings/management' };
 
 function rowClassName(selected: boolean) {
 	return `flex min-h-9 items-center rounded-lg px-3 text-sm no-underline transition-colors ${
@@ -46,6 +50,7 @@ export type SettingsNavProps = {
 // The whole Settings section is admin-only (gated in app/settings/layout.tsx),
 // so no per-item role checks are needed here.
 export const SettingsNav = ({ connectionsEnvManaged }: SettingsNavProps) => {
+	const { t } = useI18n();
 	const pathname = usePathname();
 
 	const items: NavItem[] = [];
@@ -64,13 +69,13 @@ export const SettingsNav = ({ connectionsEnvManaged }: SettingsNavProps) => {
 	return (
 		<nav
 			className="flex min-h-0 flex-1 flex-col gap-y-1 overflow-y-auto px-3 py-2 sm:px-4"
-			aria-label="Settings sections"
+			aria-label={t('settings.settingsSections')}
 		>
 			{items.map((item) => {
 				const selected = pathname === item.href || pathname.startsWith(`${item.href}/`);
 				return (
 					<Link key={item.href} href={item.href} className={rowClassName(selected)}>
-						{item.label}
+						{t(item.labelKey)}
 					</Link>
 				);
 			})}

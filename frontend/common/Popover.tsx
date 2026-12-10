@@ -7,6 +7,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PopoverAlign } from '@/enums/popover';
+import { useI18n } from '@/i18n/useI18n';
 
 const DEFAULT_SURFACE =
 	'rounded-lg border border-zinc-200 bg-[var(--color-menu-surface)] shadow-lg dark:border-[#3a3a43]';
@@ -98,6 +99,7 @@ export const Popover = ({
 	ignorePress,
 	onOpenChange,
 }: PopoverProps) => {
+	const { t } = useI18n();
 	// Coordinates are captured together with the open state so the panel never
 	// paints a frame at a previous trigger's position.
 	const [position, setPosition] = useState<PanelPosition | null>(null);

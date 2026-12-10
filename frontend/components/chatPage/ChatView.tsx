@@ -20,8 +20,10 @@ import { ChatSidebar } from './ChatSidebar';
 import { MessageList } from './MessageList';
 import { ChatInput } from './ChatInput';
 import { SemanticNotReady } from './SemanticNotReady';
+import { useI18n } from '@/i18n/useI18n';
 
 export const ChatView = () => {
+	const { t } = useI18n();
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
@@ -67,12 +69,14 @@ export const ChatView = () => {
 		try {
 			const summaries = await conversationsApi.list();
 			setConversations(
-				summaries.map((s: ConversationSummary) => ({
-					id: s.id,
-					title: s.title || 'New conversation',
-					messages: [],
-					createdAt: new Date(s.created_at).getTime(),
-				})),
+				summaries.map((s: ConversationSummary) => {
+					return {
+						id: s.id,
+						title: s.title || t('chatPage.newConversation'),
+						messages: [],
+						createdAt: new Date(s.created_at).getTime(),
+					};
+				}),
 			);
 		} catch {
 			// ignore fetch errors
@@ -215,7 +219,7 @@ export const ChatView = () => {
 			let convId = activeConvId;
 			if (!convId) {
 				try {
-					const title = text.slice(0, 50) || 'New conversation';
+					const title = text.slice(0, 50) || t('chatPage.newConversation');
 					const created = await conversationsApi.create(title);
 					convId = created.id;
 					loadedFocusRef.current = convId;
@@ -248,7 +252,7 @@ export const ChatView = () => {
 			<main className="flex min-w-0 flex-1 flex-col">
 				{semanticReady == null ? (
 					<div className="flex flex-1 items-center justify-center">
-						<ProductSpinner aria-label="Checking semantic layer" />
+						<ProductSpinner aria-label={t('chatPage.checkingSemanticLayer')} />
 					</div>
 				) : !semanticReady ? (
 					<SemanticNotReady />

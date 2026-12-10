@@ -4,9 +4,11 @@
 
 import type { Metadata } from 'next';
 import { requireUser } from '@/auth/auth-guards';
+import { getT } from '@/i18n/server';
 
-export const metadata: Metadata = {
-	title: 'Chat',
+export const generateMetadata = async (): Promise<Metadata> => {
+	const t = await getT();
+	return { title: t('nav.chat') };
 };
 
 export default async function ChatLayout({ children }: { children: React.ReactNode }) {

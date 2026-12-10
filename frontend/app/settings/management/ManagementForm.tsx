@@ -15,6 +15,7 @@ import { ToastVariant } from '@/enums/toast';
 import { FEATURE_FLAG_DETAILS, type FeatureFlagKey } from '@/lib/featureFlags';
 import { SemanticCompilationPanel } from './SemanticCompilationPanel';
 import { SqlQueryTimeoutCard } from './SqlQueryTimeoutCard';
+import { useI18n } from '@/i18n/useI18n';
 
 const PAGE_HINT =
 	"Turn features on or off for the whole instance. A change is saved immediately and overrides the deployment's environment and defaults.";
@@ -41,7 +42,7 @@ const FLAG_GROUPS = (Object.keys(FEATURE_FLAG_DETAILS) as FeatureFlagKey[])
 	}, []);
 
 // Rendered above the Semantic Compilation section; every other group follows it.
-const CATALOG_INGEST_GROUP = 'Catalog Ingest';
+const CATALOG_INGEST_GROUP = 'settings.catalogIngest';
 const GROUPS_BEFORE_COMPILATION = FLAG_GROUPS.filter(
 	(group) => group.name === CATALOG_INGEST_GROUP,
 );
@@ -56,6 +57,7 @@ export const ManagementForm = ({
 	initialTimeoutSeconds: number;
 	hasDatabases: boolean;
 }) => {
+	const { t } = useI18n();
 	// Seeded from the server (see page.tsx) so the correct state renders on first
 	// paint; updated optimistically and rolled back if the save fails.
 	const router = useRouter();
@@ -147,7 +149,7 @@ export const ManagementForm = ({
 			<div className="mx-auto max-w-4xl">
 				<div className="mb-12 flex items-center gap-2">
 					<h1 className="text-xl font-semibold text-heading dark:text-zinc-100">
-						Management
+						{t('settings.management')}
 					</h1>
 					<Tooltip
 						slotContent={PAGE_HINT}
@@ -170,12 +172,12 @@ export const ManagementForm = ({
 
 					<section>
 						<h2 className="mb-1 text-base font-semibold text-heading dark:text-zinc-100">
-							Semantic Compilation
+							{t('settings.semanticCompilation')}
 						</h2>
 						<p className="mb-3 text-xs text-secondary">
-							When enabled, the ingestion service compiles the semantic layer for
-							every connected database on startup and once every 24 hours. Enabling it
-							also triggers a compilation run immediately.
+							{t(
+								'settings.whenEnabledTheIngestionServiceCompilesTheSemanticLayerForEve',
+							)}
 						</p>
 						<SemanticCompilationPanel
 							enabled={flags[SEMANTIC_COMPILATION_KEY]}
@@ -187,17 +189,17 @@ export const ManagementForm = ({
 							<div className="flex items-center justify-between rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-700">
 								<div className="flex flex-col pr-4">
 									<span className="text-sm font-medium text-heading dark:text-zinc-100">
-										Enable Semantic Compilation
+										{t('settings.enableSemanticCompilation')}
 									</span>
 									<span className="text-xs text-secondary">
 										{flags[SEMANTIC_COMPILATION_KEY]
-											? 'Running on the 24h schedule.'
-											: 'Currently off.'}
+											? 'settings.runningOnThe24hSchedule'
+											: 'settings.currentlyOff'}
 									</span>
 								</div>
 								<Toggle
 									checked={flags[SEMANTIC_COMPILATION_KEY]}
-									aria-label="Enable Semantic Compilation"
+									aria-label={t('settings.enableSemanticCompilation')}
 									disabled={saving.has(SEMANTIC_COMPILATION_KEY)}
 									onChange={() => handleToggle(SEMANTIC_COMPILATION_KEY)}
 								/>
@@ -209,7 +211,7 @@ export const ManagementForm = ({
 
 					<section>
 						<h2 className="mb-2 text-base font-semibold text-heading dark:text-zinc-100">
-							Agent
+							{t('settings.agent')}
 						</h2>
 						<div className="flex flex-col gap-3">
 							{AGENT_FLAGS.map(renderFlagCard)}

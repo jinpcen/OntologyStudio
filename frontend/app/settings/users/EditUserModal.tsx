@@ -10,6 +10,7 @@ import { Modal } from '@/common/modal';
 import { Role } from '@/enums/auth';
 import { Size, ButtonTheme } from '@/enums/button';
 import type { UpdateUserInput, User } from '@/types/auth';
+import { useI18n } from '@/i18n/useI18n';
 
 const inputClass =
 	'w-full rounded-lg border border-zinc-200 bg-surface-default px-3 py-2 text-sm text-heading outline-none focus:border-action focus:ring-1 focus:ring-action disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-secondary dark:border-zinc-700 dark:bg-zinc-900 dark:disabled:bg-zinc-800';
@@ -31,6 +32,7 @@ export const EditUserModal = ({
 	onClose,
 	onEdit,
 }: EditUserModalProps) => {
+	const { t } = useI18n();
 	const [name, setName] = useState(user.name);
 	const [role, setRole] = useState<Role>(user.role);
 
@@ -43,11 +45,11 @@ export const EditUserModal = ({
 					onEdit({ name: name.trim(), role });
 				}}
 			>
-				<h2 className="text-sm font-semibold text-heading">Edit user</h2>
+				<h2 className="text-sm font-semibold text-heading">{t('settings.editUser')}</h2>
 				<p className="text-xs text-secondary">{user.email}</p>
 
 				<label className="block space-y-1.5" htmlFor="edit-user-name">
-					<span className="text-xs font-semibold text-body">Name</span>
+					<span className="text-xs font-semibold text-body">{t('settings.name')}</span>
 					<input
 						id="edit-user-name"
 						className={inputClass}
@@ -60,7 +62,7 @@ export const EditUserModal = ({
 				</label>
 
 				<label className="block space-y-1.5" htmlFor="edit-user-role">
-					<span className="text-xs font-semibold text-body">Role</span>
+					<span className="text-xs font-semibold text-body">{t('settings.role')}</span>
 					<select
 						id="edit-user-role"
 						className={inputClass}
@@ -70,8 +72,8 @@ export const EditUserModal = ({
 							setRole(event.target.value === Role.Admin ? Role.Admin : Role.Viewer)
 						}
 					>
-						<option value={Role.Viewer}>Viewer</option>
-						<option value={Role.Admin}>Admin</option>
+						<option value={Role.Viewer}>{t('settings.viewer')}</option>
+						<option value={Role.Admin}>{t('settings.admin')}</option>
 					</select>
 				</label>
 
@@ -88,7 +90,7 @@ export const EditUserModal = ({
 						disabled={submitting}
 						onClick={onClose}
 					>
-						Cancel
+						{t('settings.cancel')}
 					</Button>
 					<Button
 						theme={ButtonTheme.Primary}
@@ -96,7 +98,7 @@ export const EditUserModal = ({
 						type="submit"
 						disabled={submitting || !name.trim()}
 					>
-						{submitting ? 'Saving…' : 'Save'}
+						{submitting ? t('settings.saving') : t('settings.save')}
 					</Button>
 				</div>
 			</form>

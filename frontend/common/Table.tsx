@@ -16,6 +16,7 @@ import { EmptyState } from '@/common/EmptyState';
 import { Text } from '@/common/Text';
 import { EmptyStateVariant } from '@/enums/emptyState';
 import type { TableColumn, TableProps } from '@/types/table';
+import { useI18n } from '@/i18n/useI18n';
 
 const DEFAULT_CONTAINER =
 	'overflow-hidden rounded-2xl border border-zinc-200 bg-surface-default shadow-sm dark:border-zinc-800 dark:bg-zinc-900';
@@ -127,55 +128,60 @@ export const Table = <T,>({
 				</tr>
 			</thead>
 			<tbody className={bodyClassName ?? DEFAULT_TBODY}>
-				{rows.map((row, index) => (
-					<tr
-						key={rowKey(row, index)}
-						className={interactiveRowClassName}
-						onClick={
-							onRowClick
-								? (e) => {
-										// A modified click asks for another tab or
-										// window, which a scripted navigation cannot
-										// give — so it is left to a link in the row
-										// rather than answered in this one.
-										if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-										onRowClick(row, index);
-									}
-								: undefined
-						}
-						onKeyDown={
-							rowIsButton
-								? (e) => {
-										// Only the row's own keystrokes. Enter and Space
-										// belong to whatever is focused, so a nested
-										// control — an action menu, a link in a cell —
-										// would otherwise have its activation swallowed
-										// by `preventDefault` and navigate the row
-										// instead.
-										if (e.target !== e.currentTarget) return;
-										if (e.key === 'Enter' || e.key === ' ') {
-											e.preventDefault();
+				{rows.map((row, index) => {
+					return (
+						<tr
+							key={rowKey(row, index)}
+							className={interactiveRowClassName}
+							onClick={
+								onRowClick
+									? (e) => {
+											// A modified click asks for another tab or
+											// window, which a scripted navigation cannot
+											// give — so it is left to a link in the row
+											// rather than answered in this one.
+											if (e.metaKey || e.ctrlKey || e.shiftKey) return;
 											onRowClick(row, index);
 										}
-									}
-								: undefined
-						}
-						role={rowIsButton ? 'button' : undefined}
-						tabIndex={rowIsButton ? 0 : undefined}
-					>
-						{columns.map((column) => (
-							<td key={column.key} className={bodyCellClasses(column, cellClassName)}>
-								{column.truncate ? (
-									<Text text={column.title?.(row)} focusable>
-										{column.cell(row)}
-									</Text>
-								) : (
-									column.cell(row)
-								)}
-							</td>
-						))}
-					</tr>
-				))}
+									: undefined
+							}
+							onKeyDown={
+								rowIsButton
+									? (e) => {
+											// Only the row's own keystrokes. Enter and Space
+											// belong to whatever is focused, so a nested
+											// control — an action menu, a link in a cell —
+											// would otherwise have its activation swallowed
+											// by `preventDefault` and navigate the row
+											// instead.
+											if (e.target !== e.currentTarget) return;
+											if (e.key === 'Enter' || e.key === ' ') {
+												e.preventDefault();
+												onRowClick(row, index);
+											}
+										}
+									: undefined
+							}
+							role={rowIsButton ? 'button' : undefined}
+							tabIndex={rowIsButton ? 0 : undefined}
+						>
+							{columns.map((column) => (
+								<td
+									key={column.key}
+									className={bodyCellClasses(column, cellClassName)}
+								>
+									{column.truncate ? (
+										<Text text={column.title?.(row)} focusable>
+											{column.cell(row)}
+										</Text>
+									) : (
+										column.cell(row)
+									)}
+								</td>
+							))}
+						</tr>
+					);
+				})}
 			</tbody>
 		</table>
 	);

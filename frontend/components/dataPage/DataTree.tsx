@@ -23,6 +23,7 @@ import {
 	mergeSchemasIntoDatabase,
 	mergeTablesIntoSchema,
 } from '@/lib/data/datasource-tree-merge';
+import { useI18n } from '@/i18n/useI18n';
 
 function scheduleTreeDataNotify(
 	onTreeDataUpdated: ((dbs: Database[]) => void) | undefined,
@@ -194,10 +195,11 @@ const TreeIcon = ({ icon, title }: { icon: IconName; title?: string }) => {
 
 /** Placeholder for a branch whose children are still being read. */
 const TreeSkeletonRow = ({ depth }: { depth: number }) => {
+	const { t } = useI18n();
 	return (
 		<div
 			role="status"
-			aria-label="Loading"
+			aria-label={t('dataPage.loading')}
 			className={`flex h-8 items-center gap-1 py-0.5 ${indentClass(depth)}`}
 		>
 			<span className="size-6 shrink-0" aria-hidden />
@@ -444,6 +446,7 @@ const SchemaBlock = ({
 	onLoadColumns: (tableCompoundId: string) => Promise<void>;
 	onLoadTables: (schemaCompoundId: string) => Promise<void>;
 }) => {
+	const { t } = useI18n();
 	const router = useRouter();
 	const schemaFocusPath = `${databaseId}|${schema.id}`;
 	const schemaLoadRef = schemaFocusPath;
@@ -625,6 +628,7 @@ const AllDataBlock = ({
 	hasDatabases: boolean;
 	children: ReactNode;
 }) => {
+	const { t } = useI18n();
 	const router = useRouter();
 	// Every catalog node is below the root, so any focus keeps it open.
 	const [open, setOpen] = useOpenBranch(ALL_DATA_NODE_ID, selectedId != null, selectedId, true);
@@ -640,7 +644,7 @@ const AllDataBlock = ({
 				open={open}
 				onToggle={() => setOpen((o) => !o)}
 				hasChildren={hasDatabases}
-				name="All Data"
+				name={t('dataPage.allData')}
 				selected={selectedId == null}
 				onActivate={activate}
 			/>
@@ -656,6 +660,7 @@ export function DataTree({
 	className = '',
 	onTreeDataUpdated,
 }: DataTreeProps) {
+	const { t } = useI18n();
 	const [databases, setDatabases] = useState<Database[]>(initialDatabases);
 	const catalogFpRef = useRef('');
 
@@ -715,7 +720,7 @@ export function DataTree({
 		// rows scroll up to the header instead of being cut off above it.
 		<nav
 			className={`flex min-h-0 flex-1 flex-col gap-y-1 overflow-y-auto px-5 pt-4 pb-4 ${className}`}
-			aria-label="Datasource tree"
+			aria-label={t('dataPage.datasourceTree')}
 		>
 			<AllDataBlock
 				selectedId={selectedId}

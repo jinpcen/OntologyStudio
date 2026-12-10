@@ -19,6 +19,7 @@ import { Text } from '@/common/Text';
 import { TextVariant } from '@/enums/text';
 import { usePagination } from '@/hooks/usePagination';
 import { Modal } from './Modal';
+import { useI18n } from '@/i18n/useI18n';
 
 /** Minimal Term reference — decoupled from any specific page's node/row shape. */
 export type ColumnAttributesModalTerm = {
@@ -33,6 +34,7 @@ type ColumnAttributesModalProps = {
 
 /** Generic modal listing a Term's attribute Columns. Reusable from any page that has a term id. */
 export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalProps) => {
+	const { t } = useI18n();
 	const termId = term?.id ?? null;
 	const [attributes, setAttributes] = useState<ColumnAttribute[]>([]);
 	const [total, setTotal] = useState(0);
@@ -56,7 +58,7 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'Failed to load attribute columns');
+				setError(response.message ?? t('modal.failedToLoadAttributeColumns'));
 			} else {
 				setAttributes(response.data ?? []);
 				setTotal(response.total ?? 0);
@@ -73,7 +75,7 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 	const columns: TableColumn<ColumnAttribute>[] = [
 		{
 			key: 'name',
-			header: 'Attribute Name',
+			header: t('modal.attributeName'),
 			cell: (row) => row.name,
 			title: (row) => row.name,
 			truncate: true,
@@ -81,14 +83,14 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 		},
 		{
 			key: 'description',
-			header: 'Description',
+			header: t('modal.description'),
 			cell: (row) => row.description || '—',
 			title: (row) => row.description ?? '',
 			truncate: true,
 		},
 		{
 			key: 'sample_values',
-			header: 'Sample Values',
+			header: t('modal.sampleValues'),
 			width: 'w-56',
 			cell: (row) => <LabelList values={row.sample_values ?? []} />,
 		},
@@ -109,14 +111,14 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label="Close attribute columns"
+					aria-label={t('modal.closeAttributeColumns')}
 				>
 					<Icon name={IconName.Close} className="h-4 w-4" />
 				</Button>
 			</header>
 			<div className="max-h-[70dvh] overflow-y-auto p-5">
 				{loading ? (
-					<div role="status" aria-label="Loading attribute columns">
+					<div role="status" aria-label={t('modal.loadingAttributeColumns')}>
 						<SkeletonTable columns={columns.length} rows={pageRowCount} />
 					</div>
 				) : error != null ? (
@@ -128,7 +130,7 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 						rowKey={(row) => row.id}
 						pagination={pagination}
 						containerClassName="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700"
-						emptyMessage="No Attribute Columns"
+						emptyMessage={t('modal.noAttributeColumns')}
 					/>
 				)}
 			</div>

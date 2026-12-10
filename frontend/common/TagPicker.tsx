@@ -10,6 +10,7 @@ import { InputsSearch } from '@/common/InputsSearch';
 import { Popover } from '@/common/Popover';
 import { Text } from '@/common/Text';
 import type { TagChip } from '@/types/tags';
+import { useI18n } from '@/i18n/useI18n';
 
 type TagPickerProps = {
 	/** The tags the object is to end up with, which the menu's header shows. */
@@ -57,6 +58,7 @@ export const TagPicker = ({
 	ignorePress,
 	disabled = false,
 }: TagPickerProps) => {
+	const { t } = useI18n();
 	const [query, setQuery] = useState('');
 	const [error, setError] = useState<string | null>(null);
 	const [creating, setCreating] = useState(false);
@@ -94,164 +96,171 @@ export const TagPicker = ({
 			restoreFocus
 			placement="auto"
 			ignorePress={ignorePress}
-			trigger={({ open, toggle }) => (
-				<button
-					ref={triggerRef}
-					type="button"
-					disabled={disabled}
-					onClick={toggle}
-					aria-label={triggerKind === 'edit' ? 'Edit tags' : 'Add tags'}
-					aria-haspopup="dialog"
-					aria-expanded={open}
-					className="inline-flex h-6 w-6 items-center justify-center rounded text-[#2b3036] transition-colors hover:bg-[#f1f8e5] hover:text-[#76b900] dark:text-[#f0f0f3] dark:hover:bg-[#8ad21a]/12 dark:hover:text-[#8ad21a]"
-				>
-					<Icon
-						name={triggerKind === 'edit' ? IconName.Edit : IconName.AddPlusSmall}
-						className="h-6 w-6"
-					/>
-				</button>
-			)}
+			trigger={({ open, toggle }) => {
+				return (
+					<button
+						ref={triggerRef}
+						type="button"
+						disabled={disabled}
+						onClick={toggle}
+						aria-label={
+							triggerKind === 'edit' ? t('common.editTags') : t('common.addTags')
+						}
+						aria-haspopup="dialog"
+						aria-expanded={open}
+						className="inline-flex h-6 w-6 items-center justify-center rounded text-[#2b3036] transition-colors hover:bg-[#f1f8e5] hover:text-[#76b900] dark:text-[#f0f0f3] dark:hover:bg-[#8ad21a]/12 dark:hover:text-[#8ad21a]"
+					>
+						<Icon
+							name={triggerKind === 'edit' ? IconName.Edit : IconName.AddPlusSmall}
+							className="h-6 w-6"
+						/>
+					</button>
+				);
+			}}
 			surfaceClassName="rounded-lg bg-[var(--color-menu-surface)] shadow-menu"
 			panelClassName="w-[406px] max-w-[calc(100vw-32px)] overflow-hidden"
 		>
-			{() => (
-				<div
-					role="dialog"
-					aria-label="Add tags"
-					className="flex max-h-[min(560px,calc(100vh-32px))] flex-col"
-				>
-					{/* The picked tags: two rows and the padding above and below them, scrolling inside
-					    when there are more, with the scroll bar always showing. Just the label while empty. */}
+			{() => {
+				return (
 					<div
-						className={`flex shrink-0 flex-wrap border-b border-[#e9eaea] bg-[#f4f4f5] text-sm text-[#171b20] dark:border-[#3a3a43] dark:bg-[#27272e] dark:text-[#f0f0f3] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#d3d4d6] dark:[&::-webkit-scrollbar-thumb]:bg-[#52525c] ${
-							selected.length === 0
-								? 'h-11 items-center px-3 py-1'
-								: 'h-[72px] content-start gap-1 overflow-y-auto px-4 py-2.5'
-						}`}
+						role="dialog"
+						aria-label={t('common.addTags')}
+						className="flex max-h-[min(560px,calc(100vh-32px))] flex-col"
 					>
-						{selected.length === 0 ? (
-							<span className="flex items-center gap-1">
-								<Icon name={IconName.Tag} className="h-6 w-6 shrink-0" />
-								Add Tag/s...
-							</span>
-						) : (
-							selected.map((tag) => (
-								// "AO-IL Tags" with the "Close X small" icon on the right: the whole chip is
-								// the button that takes the tag off, filled on hover.
-								<button
-									key={tag.id}
-									type="button"
-									aria-label={`Remove ${tag.name}`}
-									onClick={() => onRemove(tag)}
-									className={`${PILL} cursor-pointer gap-0 pr-0 transition-colors hover:bg-[#4f8a00] hover:text-white dark:hover:bg-[#8ad21a] dark:hover:text-[#18181b]`}
-								>
-									<Text text={tag.name} />
-									<Icon
-										name={IconName.CloseXSmall}
-										className="h-6 w-6 shrink-0"
-									/>
-								</button>
-							))
-						)}
-					</div>
-					<div className="border-b border-[#e9eaea] px-3 py-2 dark:border-[#3a3a43]">
-						<InputsSearch
-							value={query}
-							onChange={(next) => {
-								setQuery(next);
-								setError(null);
-							}}
-							placeholder="Select or Search to Add a Tag..."
-							onKeyDown={(event) => {
-								// Enter does what the create row below does, when it is offered.
-								// Enter that confirms an IME candidate is not a request to create.
-								if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
-								event.preventDefault();
-								if (offerCreate) void create();
-							}}
-							className="w-full dark:!border-[#3a3a43] dark:!bg-[var(--color-menu-surface)]"
-							autoFocus
-						/>
-					</div>
-					{/* Only the options scroll, so the search box and Manage Tags stay reachable. */}
-					<div className="min-h-0 flex-1 overflow-y-auto py-1.5">
-						{left.map((tag) => (
-							<div key={tag.id} className="flex items-center px-4 py-1">
-								<button
-									type="button"
-									onClick={() => onAdd(tag)}
-									className={`${PILL} cursor-pointer transition-colors hover:bg-[#4f8a00] hover:text-white dark:hover:bg-[#8ad21a] dark:hover:text-[#18181b]`}
-								>
-									<Text text={`+ ${tag.name}`} />
-								</button>
-							</div>
-						))}
-						{offerCreate ? (
-							<button
-								type="button"
-								disabled={creating}
-								onClick={() => void create()}
-								className="flex w-full items-center gap-1 bg-[var(--color-surface-text-edit)] px-3 dark:bg-[#232a35] py-1 text-left text-sm text-[#3172c6] transition-colors enabled:hover:text-[#0a95ff] disabled:text-[#8d9096] dark:text-[#589bf2] dark:enabled:hover:text-[#80bfff] dark:disabled:text-[#8a8a94]"
-							>
-								<Icon name={IconName.AddPlus} className="h-6 w-6 shrink-0" />
-								<span className="min-w-0 truncate">
-									{query.trim()} (Create Tag- Max. 25 Characters)
-								</span>
-							</button>
-						) : null}
-						{left.length === 0 && !offerCreate ? (
-							// The animated "Empty Tag" placeholder, with the text under it. Its animation is CSS inside
-							// the SVG, so it plays only when loaded as an image.
-							<div className="flex flex-col items-center gap-2 px-4 py-6 text-center text-xs leading-[18px] text-[#5a5e64] dark:text-[#b8b8c1]">
-								{/* Plain <img>s: static, fixed-size design illustrations. */}
-								{/* eslint-disable-next-line @next/next/no-img-element */}
-								<img
-									src="/empty-state/tags-light.svg"
-									alt=""
-									aria-hidden
-									width={135}
-									height={122}
-									className="dark:hidden"
-								/>
-								{/* eslint-disable-next-line @next/next/no-img-element */}
-								<img
-									src="/empty-state/tags-dark.svg"
-									alt=""
-									aria-hidden
-									width={135}
-									height={122}
-									className="hidden dark:block"
-								/>
-								<p>
-									{options.length === 0
-										? 'No tags were created.'
-										: 'No additional tags were created.'}
-									<br />
-									Create a new tag in the field above.
-								</p>
-							</div>
-						) : null}
-					</div>
-					{error != null ? (
-						<p
-							role="alert"
-							className="px-3 pb-2 text-sm text-[#d92b48] dark:text-[#fb6262]"
+						{/* The picked tags: two rows and the padding above and below them, scrolling inside
+					    when there are more, with the scroll bar always showing. Just the label while empty. */}
+						<div
+							className={`flex shrink-0 flex-wrap border-b border-[#e9eaea] bg-[#f4f4f5] text-sm text-[#171b20] dark:border-[#3a3a43] dark:bg-[#27272e] dark:text-[#f0f0f3] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#d3d4d6] dark:[&::-webkit-scrollbar-thumb]:bg-[#52525c] ${
+								selected.length === 0
+									? 'h-11 items-center px-3 py-1'
+									: 'h-[72px] content-start gap-1 overflow-y-auto px-4 py-2.5'
+							}`}
 						>
-							{error}
-						</p>
-					) : null}
-					<a
-						href="/settings/tags"
-						target="_blank"
-						rel="noopener noreferrer"
-						className="flex items-center gap-1 border-t border-[#e9eaea] px-3 py-2 text-sm text-[#3172c6] transition-colors hover:bg-[var(--color-surface-text-edit)] hover:text-[#0a95ff] dark:border-[#3a3a43] dark:hover:bg-[#232a35] dark:text-[#589bf2] dark:hover:text-[#80bfff]"
-					>
-						<Icon name={IconName.Tag} className="h-6 w-6 shrink-0" />
-						Manage Tags
-						<Icon name={IconName.GoToLink} className="h-6 w-6 shrink-0" />
-					</a>
-				</div>
-			)}
+							{selected.length === 0 ? (
+								<span className="flex items-center gap-1">
+									<Icon name={IconName.Tag} className="h-6 w-6 shrink-0" />
+									{t('common.addTagS')}
+								</span>
+							) : (
+								selected.map((tag) => (
+									// "AO-IL Tags" with the "Close X small" icon on the right: the whole chip is
+									// the button that takes the tag off, filled on hover.
+									<button
+										key={tag.id}
+										type="button"
+										aria-label={`Remove ${tag.name}`}
+										onClick={() => onRemove(tag)}
+										className={`${PILL} cursor-pointer gap-0 pr-0 transition-colors hover:bg-[#4f8a00] hover:text-white dark:hover:bg-[#8ad21a] dark:hover:text-[#18181b]`}
+									>
+										<Text text={tag.name} />
+										<Icon
+											name={IconName.CloseXSmall}
+											className="h-6 w-6 shrink-0"
+										/>
+									</button>
+								))
+							)}
+						</div>
+						<div className="border-b border-[#e9eaea] px-3 py-2 dark:border-[#3a3a43]">
+							<InputsSearch
+								value={query}
+								onChange={(next) => {
+									setQuery(next);
+									setError(null);
+								}}
+								placeholder={t('common.selectOrSearchToAddATag')}
+								onKeyDown={(event) => {
+									// Enter does what the create row below does, when it is offered.
+									// Enter that confirms an IME candidate is not a request to create.
+									if (event.key !== 'Enter' || event.nativeEvent.isComposing)
+										return;
+									event.preventDefault();
+									if (offerCreate) void create();
+								}}
+								className="w-full dark:!border-[#3a3a43] dark:!bg-[var(--color-menu-surface)]"
+								autoFocus
+							/>
+						</div>
+						{/* Only the options scroll, so the search box and Manage Tags stay reachable. */}
+						<div className="min-h-0 flex-1 overflow-y-auto py-1.5">
+							{left.map((tag) => (
+								<div key={tag.id} className="flex items-center px-4 py-1">
+									<button
+										type="button"
+										onClick={() => onAdd(tag)}
+										className={`${PILL} cursor-pointer transition-colors hover:bg-[#4f8a00] hover:text-white dark:hover:bg-[#8ad21a] dark:hover:text-[#18181b]`}
+									>
+										<Text text={`+ ${tag.name}`} />
+									</button>
+								</div>
+							))}
+							{offerCreate ? (
+								<button
+									type="button"
+									disabled={creating}
+									onClick={() => void create()}
+									className="flex w-full items-center gap-1 bg-[var(--color-surface-text-edit)] px-3 dark:bg-[#232a35] py-1 text-left text-sm text-[#3172c6] transition-colors enabled:hover:text-[#0a95ff] disabled:text-[#8d9096] dark:text-[#589bf2] dark:enabled:hover:text-[#80bfff] dark:disabled:text-[#8a8a94]"
+								>
+									<Icon name={IconName.AddPlus} className="h-6 w-6 shrink-0" />
+									<span className="min-w-0 truncate">
+										{query.trim()} (Create Tag- Max. 25 Characters)
+									</span>
+								</button>
+							) : null}
+							{left.length === 0 && !offerCreate ? (
+								// The animated "Empty Tag" placeholder, with the text under it. Its animation is CSS inside
+								// the SVG, so it plays only when loaded as an image.
+								<div className="flex flex-col items-center gap-2 px-4 py-6 text-center text-xs leading-[18px] text-[#5a5e64] dark:text-[#b8b8c1]">
+									{/* Plain <img>s: static, fixed-size design illustrations. */}
+									{/* eslint-disable-next-line @next/next/no-img-element */}
+									<img
+										src="/empty-state/tags-light.svg"
+										alt=""
+										aria-hidden
+										width={135}
+										height={122}
+										className="dark:hidden"
+									/>
+									{/* eslint-disable-next-line @next/next/no-img-element */}
+									<img
+										src="/empty-state/tags-dark.svg"
+										alt=""
+										aria-hidden
+										width={135}
+										height={122}
+										className="hidden dark:block"
+									/>
+									<p>
+										{options.length === 0
+											? t('common.noTagsWereCreated')
+											: t('common.noAdditionalTagsWereCreated')}
+										<br />
+										{t('common.createANewTagInTheFieldAbove')}
+									</p>
+								</div>
+							) : null}
+						</div>
+						{error != null ? (
+							<p
+								role="alert"
+								className="px-3 pb-2 text-sm text-[#d92b48] dark:text-[#fb6262]"
+							>
+								{error}
+							</p>
+						) : null}
+						<a
+							href="/settings/tags"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="flex items-center gap-1 border-t border-[#e9eaea] px-3 py-2 text-sm text-[#3172c6] transition-colors hover:bg-[var(--color-surface-text-edit)] hover:text-[#0a95ff] dark:border-[#3a3a43] dark:hover:bg-[#232a35] dark:text-[#589bf2] dark:hover:text-[#80bfff]"
+						>
+							<Icon name={IconName.Tag} className="h-6 w-6 shrink-0" />
+							{t('common.manageTags')}
+							<Icon name={IconName.GoToLink} className="h-6 w-6 shrink-0" />
+						</a>
+					</div>
+				);
+			}}
 		</Popover>
 	);
 };

@@ -9,6 +9,7 @@ import { Button } from '@/common/Button';
 import { Icon, IconName } from '@/common/icons';
 import { Spinner } from '@/common/Spinner';
 import { ButtonTheme, Size } from '@/enums/button';
+import { useI18n } from '@/i18n/useI18n';
 
 export type FileUploadProps = {
 	/** Currently selected file, or `null` when the zone is empty. */
@@ -38,13 +39,14 @@ export const FileUpload = ({
 	accept,
 	disabled: disabledProp = false,
 	uploading = false,
-	label = 'Click to upload',
+	label = 'FileUpload.clickToUpload',
 	description,
 	validate,
 	onError,
-	'aria-label': ariaLabel = 'Upload a file',
+	'aria-label': ariaLabel = 'FileUpload.uploadAFile',
 	className = '',
 }: FileUploadProps) => {
+	const { t } = useI18n();
 	const disabled = disabledProp || uploading;
 	const [isDragOver, setIsDragOver] = useState(false);
 	const fileInputRef = useRef<HTMLInputElement>(null);
@@ -105,7 +107,7 @@ export const FileUpload = ({
 			onDrop={handleDrop}
 			aria-disabled={disabled || undefined}
 			aria-busy={uploading || undefined}
-			aria-label={ariaLabel}
+			aria-label={t(ariaLabel)}
 			className={`flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors focus-visible:ring-2 focus-visible:ring-action/40 focus-visible:outline-none ${
 				disabled
 					? `cursor-default border-zinc-200 dark:border-zinc-800 ${uploading ? '' : 'opacity-60'}`
@@ -117,7 +119,7 @@ export const FileUpload = ({
 			} ${className}`}
 		>
 			{uploading ? (
-				<Spinner aria-label="Uploading" />
+				<Spinner aria-label={t('FileUpload.uploading')} />
 			) : (
 				<Icon name={IconName.Upload} className="h-6 w-6 text-secondary" />
 			)}
@@ -134,7 +136,7 @@ export const FileUpload = ({
 							event.stopPropagation();
 							handleClear();
 						}}
-						aria-label="Remove selected file"
+						aria-label={t('FileUpload.removeSelectedFile')}
 					>
 						<Icon name={IconName.Close} className="h-3.5 w-3.5" />
 					</Button>
@@ -143,7 +145,7 @@ export const FileUpload = ({
 				<>
 					<p className="text-sm text-body">
 						<span className="font-semibold text-action-fill dark:text-action">
-							{label}
+							{t(label)}
 						</span>{' '}
 						or drag and drop
 					</p>

@@ -19,6 +19,7 @@ import { formatDate } from '@/common/date';
 import { usePagination } from '@/hooks/usePagination';
 import type { ConversationAnalytics } from '@/types/analytics';
 import type { TableColumn } from '@/types/table';
+import { useI18n } from '@/i18n/useI18n';
 
 const CSV_HEADERS = ['Timestamp', 'User', 'Source', 'Question', 'Reasoning', 'SQL'];
 const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
@@ -77,6 +78,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 ];
 
 export const AnalyticsView = () => {
+	const { t } = useI18n();
 	const [rows, setRows] = useState<ConversationAnalytics[]>([]);
 	const [total, setTotal] = useState(0);
 	const [loading, setLoading] = useState(true);
@@ -98,7 +100,7 @@ export const AnalyticsView = () => {
 				// The page already on screen is left alone: dropping the total
 				// would collapse the pager to page one and send the request for
 				// it, so a single failed request would cost two.
-				setError(res.message ?? 'Failed to load analytics');
+				setError(res.message ?? t('analyticsPage.failedToLoadAnalytics'));
 			} else {
 				setError(null);
 				setRows(res.data ?? []);
@@ -148,7 +150,7 @@ export const AnalyticsView = () => {
 		const res = await analyticsApi.list();
 		setDownloading(false);
 		if (res.error) {
-			setDownloadError(res.message ?? 'Failed to download analytics');
+			setDownloadError(res.message ?? t('analyticsPage.failedToDownloadAnalytics'));
 			return;
 		}
 		downloadRows(res.data ?? []);
@@ -158,7 +160,9 @@ export const AnalyticsView = () => {
 		<div className="flex h-full w-full flex-col bg-surface-default dark:bg-[#0b0b0d]">
 			<header className="flex items-center gap-3 border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
 				<Icon name={IconName.ChartLine} className="h-5 w-5 text-body" />
-				<h1 className="text-xl font-semibold text-heading">Analytics</h1>
+				<h1 className="text-xl font-semibold text-heading">
+					{t('analyticsPage.analytics')}
+				</h1>
 				<div className="ml-auto">
 					<Button
 						theme={ButtonTheme.Primary}
@@ -168,14 +172,16 @@ export const AnalyticsView = () => {
 						disabled={total === 0 || downloading}
 						shadow
 					>
-						{downloading ? 'Preparing download…' : 'Download'}
+						{downloading
+							? t('analyticsPage.preparingDownload')
+							: t('analyticsPage.download')}
 					</Button>
 				</div>
 			</header>
 
 			<div className="flex-1 overflow-y-auto px-6 py-6">
 				{loading && (
-					<div role="status" aria-label="Loading analytics">
+					<div role="status" aria-label={t('analyticsPage.loadingAnalytics')}>
 						<SkeletonTable columns={6} rows={10} />
 					</div>
 				)}
@@ -183,8 +189,10 @@ export const AnalyticsView = () => {
 				{!loading && error == null && total === 0 && (
 					<EmptyState
 						icon={IconName.ChartLine}
-						title="No Analytics Recorded Yet"
-						description="Analytics are captured automatically when you send messages in a conversation."
+						title={t('analyticsPage.noAnalyticsRecordedYet')}
+						description={t(
+							'analyticsPage.analyticsAreCapturedAutomaticallyWhenYouSendMessagesInAConve',
+						)}
 					/>
 				)}
 
@@ -201,7 +209,7 @@ export const AnalyticsView = () => {
 			<Toast
 				open={error !== null}
 				message={error ?? ''}
-				title="Couldn't load analytics"
+				title={t('analyticsPage.couldnTLoadAnalytics')}
 				variant={ToastVariant.Error}
 				onClose={() => setError(null)}
 			/>
@@ -209,7 +217,7 @@ export const AnalyticsView = () => {
 			<Toast
 				open={downloadError !== null}
 				message={downloadError ?? ''}
-				title="Couldn't download analytics"
+				title={t('analyticsPage.couldnTDownloadAnalytics')}
 				variant={ToastVariant.Error}
 				onClose={() => setDownloadError(null)}
 			/>

@@ -8,6 +8,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Button } from '@/common/Button';
 import { Size, ButtonTheme } from '@/enums/button';
 import { Modal } from './Modal';
+import { useI18n } from '@/i18n/useI18n';
 
 type Tone = 'danger' | 'default';
 
@@ -29,8 +30,8 @@ export const ConfirmModal = ({
 	open,
 	title,
 	message,
-	confirmLabel = 'Delete',
-	cancelLabel = 'Cancel',
+	confirmLabel = 'common.delete',
+	cancelLabel = 'modal.cancel',
 	onConfirm,
 	onCancel,
 	confirming = false,
@@ -38,6 +39,7 @@ export const ConfirmModal = ({
 	tone = 'danger',
 	className = 'w-full max-w-sm',
 }: ConfirmModalProps) => {
+	const { t } = useI18n();
 	const cancelRef = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
@@ -54,7 +56,7 @@ export const ConfirmModal = ({
 					theme={ButtonTheme.Icon}
 					size={Size.SMALL}
 					iconOnly
-					aria-label="Close"
+					aria-label={t('modal.close')}
 				>
 					<svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
 						<path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -76,7 +78,7 @@ export const ConfirmModal = ({
 						theme={ButtonTheme.Secondary}
 						size={Size.REGULAR}
 					>
-						{cancelLabel}
+						{t(cancelLabel)}
 					</Button>
 					<Button
 						onClick={() => {
@@ -86,7 +88,7 @@ export const ConfirmModal = ({
 						theme={tone === 'danger' ? ButtonTheme.Danger : ButtonTheme.Primary}
 						size={Size.REGULAR}
 					>
-						{confirming ? `${confirmLabel}…` : confirmLabel}
+						{confirming ? t('common.deleting') : t(confirmLabel)}
 					</Button>
 				</div>
 			</div>

@@ -22,6 +22,7 @@ import { Text } from '@/common/Text';
 import { TextVariant } from '@/enums/text';
 import { usePagination } from '@/hooks/usePagination';
 import { Modal } from './Modal';
+import { useI18n } from '@/i18n/useI18n';
 
 type RelationshipsModalProps = {
 	node: ExplorationNode | null;
@@ -54,6 +55,7 @@ export const RelationshipsModal = ({
 	onFocus,
 	focusableNodeIds,
 }: RelationshipsModalProps) => {
+	const { t } = useI18n();
 	const nodeId = node?.id ?? null;
 	const [rows, setRows] = useState<ExplorationNode[]>([]);
 	const [total, setTotal] = useState(0);
@@ -77,7 +79,7 @@ export const RelationshipsModal = ({
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'Failed to load related entities');
+				setError(response.message ?? t('modal.failedToLoadRelatedEntities'));
 			} else {
 				setRows(response.data ?? []);
 				setTotal(response.total ?? 0);
@@ -94,34 +96,36 @@ export const RelationshipsModal = ({
 	const columns: TableColumn<ExplorationNode>[] = [
 		{
 			key: 'type',
-			header: 'Type',
+			header: t('modal.type'),
 			width: 'w-24',
-			cell: (row) => (
-				<div className="flex items-center gap-1.5 capitalize">
-					<Icon
-						name={
-							row.layer === ExplorationLayer.Semantic
-								? IconName.Terms
-								: catalogNodeInfo[row.nodeType].icon
-						}
-						className="h-4 w-4 text-body"
-					/>
-					{row.layer === ExplorationLayer.Semantic
-						? 'Term'
-						: catalogNodeInfo[row.nodeType].title}
-				</div>
-			),
+			cell: (row) => {
+				return (
+					<div className="flex items-center gap-1.5 capitalize">
+						<Icon
+							name={
+								row.layer === ExplorationLayer.Semantic
+									? IconName.Terms
+									: catalogNodeInfo[row.nodeType].icon
+							}
+							className="h-4 w-4 text-body"
+						/>
+						{row.layer === ExplorationLayer.Semantic
+							? t('modal.term')
+							: catalogNodeInfo[row.nodeType].title}
+					</div>
+				);
+			},
 		},
 		{
 			key: 'name',
-			header: 'Name',
+			header: t('modal.name'),
 			cell: (row) => row.name,
 			title: (row) => row.name,
 			truncate: true,
 		},
 		{
 			key: 'relationships',
-			header: 'Relationships',
+			header: t('modal.relationships'),
 			width: 'w-32',
 			cell: (row) => row.relationshipCount,
 		},
@@ -155,7 +159,7 @@ export const RelationshipsModal = ({
 		},
 		{
 			key: 'focus',
-			header: 'Focus',
+			header: t('modal.focus'),
 			width: 'w-20',
 			cell: (row) => {
 				// The graph is capped at a fixed number of nodes, so a related
@@ -175,7 +179,7 @@ export const RelationshipsModal = ({
 								: `${row.name} is not shown on the current graph`
 						}
 					>
-						Focus
+						{t('modal.focus')}
 					</Button>
 				);
 			},
@@ -197,14 +201,14 @@ export const RelationshipsModal = ({
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label="Close related entities"
+					aria-label={t('modal.closeRelatedEntities')}
 				>
 					<Icon name={IconName.Close} className="h-4 w-4" />
 				</Button>
 			</header>
 			<div className="max-h-[70dvh] overflow-y-auto p-5">
 				{loading ? (
-					<div role="status" aria-label="Loading related entities">
+					<div role="status" aria-label={t('modal.loadingRelatedEntities')}>
 						<SkeletonTable columns={columns.length} rows={pageRowCount} />
 					</div>
 				) : error != null ? (
@@ -216,7 +220,7 @@ export const RelationshipsModal = ({
 						rowKey={(row) => row.id}
 						pagination={pagination}
 						containerClassName="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700"
-						emptyMessage="No Related Entities"
+						emptyMessage={t('modal.noRelatedEntities')}
 					/>
 				)}
 			</div>

@@ -2,9 +2,12 @@
 // All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
+'use client';
+
 import { Icon, IconName } from '@/common/icons';
 import { groupColorClass } from '@/lib/owners';
 import type { Owner } from '@/types/owners';
+import { useI18n } from '@/i18n/useI18n';
 
 type OwnerLabelOwner = Pick<Owner, 'name' | 'kind' | 'color'>;
 
@@ -54,6 +57,7 @@ export const OwnerLabel = ({
 	/** Takes the text colour from the parent instead of the default body tone, so it can follow the parent's hover. */
 	inheritColor?: boolean;
 }) => {
+	const { t } = useI18n();
 	if (owner == null) {
 		return (
 			<span
@@ -62,7 +66,7 @@ export const OwnerLabel = ({
 				}`}
 			>
 				<UnassignedIcon />
-				<span className="truncate">Unassigned</span>
+				<span className="truncate">{t('common.unassigned')}</span>
 			</span>
 		);
 	}

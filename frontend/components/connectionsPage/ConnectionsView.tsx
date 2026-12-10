@@ -24,8 +24,10 @@ import {
 	patchConnectionList,
 } from '@/lib/queries/connections';
 import type { Connection } from '@/types/connection';
+import { useI18n } from '@/i18n/useI18n';
 
 export const ConnectionsView = () => {
+	const { t } = useI18n();
 	const queryClient = useQueryClient();
 
 	// Prefetched by the root layout, so the cards are usually drawn on the
@@ -96,7 +98,7 @@ export const ConnectionsView = () => {
 						: c,
 				),
 			);
-			setSsoError(res.message ?? 'Failed to update connection.');
+			setSsoError(res.message ?? t('connectionsPage.failedToUpdateConnection'));
 		}
 	};
 
@@ -119,7 +121,7 @@ export const ConnectionsView = () => {
 		setDeleting(false);
 
 		if (res.error) {
-			setDeleteError(res.message ?? 'Failed to delete connection.');
+			setDeleteError(res.message ?? t('connectionsPage.failedToDeleteConnection'));
 			return;
 		}
 
@@ -150,7 +152,7 @@ export const ConnectionsView = () => {
 						void refetch();
 					}}
 				>
-					Retry
+					{t('connectionsPage.retry')}
 				</Button>
 			</div>
 		);
@@ -162,9 +164,9 @@ export const ConnectionsView = () => {
 				<EmptyState
 					variant={EmptyStateVariant.Borderless}
 					illustration={<Placeholders.NoConnections />}
-					title="No Connections Created Yet"
+					title={t('connectionsPage.noConnectionsCreatedYet')}
 					action={{
-						label: 'Create New Connection',
+						label: t('connectionsPage.createNewConnection'),
 						icon: IconName.Database,
 						onClick: handleCreateConnection,
 					}}
@@ -181,7 +183,7 @@ export const ConnectionsView = () => {
 							shadow
 						>
 							<Icon name={IconName.Database} className="h-4 w-4" />
-							Create New Connection
+							{t('connectionsPage.createNewConnection')}
 						</Button>
 					</div>
 					<ConnectionsInfoCardView
@@ -198,17 +200,18 @@ export const ConnectionsView = () => {
 
 			<ConfirmModal
 				open={deletingConnection !== null}
-				title="Remove Connection"
+				title={t('connectionsPage.removeConnection')}
 				message={
 					deletingConnection ? (
 						<>
-							Are you sure you want to remove <strong>{deletingConnection}</strong>?
-							The connection goes away immediately; its ingested data is cleaned up in
-							the background. This action cannot be undone.
+							{t('connectionsPage.areYouSureYouWantToRemove')}{' '}
+							<strong>{deletingConnection}</strong>? The connection goes away
+							immediately; its ingested data is cleaned up in the background. This
+							action cannot be undone.
 						</>
 					) : null
 				}
-				confirmLabel="Remove"
+				confirmLabel={t('connectionsPage.remove')}
 				onConfirm={handleDeleteConfirm}
 				onCancel={handleDeleteClose}
 				confirming={deleting}
