@@ -14,21 +14,26 @@ import { authApi, type SsoProvider } from '@/api/auth';
 import { useSession } from '@/auth/auth-client';
 import { resumeAuthorizeFromApp } from '@/auth/oauth-loopback';
 import { SkeletonVariant } from '@/enums/skeleton';
+import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const inputClass =
 	'w-full rounded-md border border-zinc-200 bg-surface-default px-3 py-2 text-sm text-body outline-none transition-colors placeholder:text-secondary focus:border-action focus:ring-2 focus:ring-action/30 dark:border-zinc-700 dark:bg-zinc-900';
 
-const LoginLoading = () => (
-	<div
-		className="w-full max-w-sm space-y-4 py-6"
-		role="status"
-		aria-label="Loading sign-in options"
-	>
-		<SkeletonBlock variant={SkeletonVariant.RECTANGLE} className="h-10 w-full" />
-		<SkeletonBlock variant={SkeletonVariant.RECTANGLE} className="h-10 w-full" />
-		<SkeletonBlock className="mx-auto h-3 w-1/3" />
-	</div>
-);
+const LoginLoading = () => {
+	const { t } = useI18n();
+	return (
+		<div
+			className="w-full max-w-sm space-y-4 py-6"
+			role="status"
+			aria-label={t('login.loadingSignInOptions')}
+		>
+			<SkeletonBlock variant={SkeletonVariant.RECTANGLE} className="h-10 w-full" />
+			<SkeletonBlock variant={SkeletonVariant.RECTANGLE} className="h-10 w-full" />
+			<SkeletonBlock className="mx-auto h-3 w-1/3" />
+		</div>
+	);
+};
 
 // An MCP client sends a user here to sign in, by way of an authorize request
 // that arrived without a session (see the `mcp` plugin's `loginPage` in
@@ -44,6 +49,7 @@ const resumeAuthorize = (params: URLSearchParams): string | null =>
 		: null;
 
 const LoginForm = () => {
+	const { t } = useI18n();
 	const router = useRouter();
 	const params = useSearchParams();
 	const next = params.get('next') || resumeAuthorize(params) || '/chat';
@@ -100,7 +106,7 @@ const LoginForm = () => {
 		setError(null);
 		const result = await authApi.signInWithPassword(email, password);
 		if (result.error) {
-			setError(result.error.message ?? 'Invalid email or password.');
+			setError(localizedServerText(t, result.error.message, 'login.invalidEmailOrPassword'));
 			setSubmitting(false);
 			return;
 		}
@@ -128,17 +134,19 @@ const LoginForm = () => {
 	if (ssoEnabled && !passwordMode) {
 		return (
 			<div className="flex w-full max-w-sm flex-col gap-4">
-				{providers.map((provider) => (
-					<Button
-						theme={ButtonTheme.Primary}
-						size={Size.REGULAR}
-						key={provider.provider_id}
-						type="button"
-						onClick={() => handleSso(provider.provider_id)}
-					>
-						Sign In with SSO
-					</Button>
-				))}
+				{providers.map((provider) => {
+					return (
+						<Button
+							theme={ButtonTheme.Primary}
+							size={Size.REGULAR}
+							key={provider.provider_id}
+							type="button"
+							onClick={() => handleSso(provider.provider_id)}
+						>
+							{t('login.signInWithSso')}
+						</Button>
+					);
+				})}
 				<Button
 					theme={ButtonTheme.Minimal}
 					size={Size.SMALL}
@@ -148,7 +156,7 @@ const LoginForm = () => {
 						setShowPasswordLogin(true);
 					}}
 				>
-					Sign In with Password
+					{t('login.signInWithPassword')}
 				</Button>
 			</div>
 		);
@@ -162,7 +170,7 @@ const LoginForm = () => {
 					htmlFor="email"
 					className="text-xs font-semibold text-body dark:text-secondary"
 				>
-					Email
+					{t('login.email')}
 				</label>
 				<input
 					id="email"
@@ -179,7 +187,7 @@ const LoginForm = () => {
 					htmlFor="password"
 					className="text-xs font-semibold text-body dark:text-secondary"
 				>
-					Password
+					{t('login.password')}
 				</label>
 				<input
 					id="password"
@@ -200,7 +208,7 @@ const LoginForm = () => {
 				type="submit"
 				disabled={submitting}
 			>
-				{submitting ? 'Signing in…' : 'Sign in'}
+				{submitting ? t('login.signingIn') : t('login.signIn')}
 			</Button>
 
 			{ssoEnabled ? (
@@ -213,25 +221,30 @@ const LoginForm = () => {
 						setShowPasswordLogin(false);
 					}}
 				>
-					Back to SSO
+					{t('login.backToSso')}
 				</Button>
 			) : null}
 		</form>
 	);
 };
 
-const LoginPage = () => (
-	<div className="flex h-full w-full items-center justify-center bg-surface-default p-6 dark:bg-zinc-950">
-		<div className="flex flex-col items-center gap-6">
-			<div className="flex items-center gap-2">
-				<Icon name={IconName.NvidiaLogo} className="h-6 w-6" />
-				<span className="text-xl font-semibold text-heading">Auto Ontology</span>
+const LoginPage = () => {
+	const { t } = useI18n();
+	return (
+		<div className="flex h-full w-full items-center justify-center bg-surface-default p-6 dark:bg-zinc-950">
+			<div className="flex flex-col items-center gap-6">
+				<div className="flex items-center gap-2">
+					<Icon name={IconName.NvidiaLogo} className="h-6 w-6" />
+					<span className="text-xl font-semibold text-heading">
+						{t('login.autoOntology')}
+					</span>
+				</div>
+				<Suspense fallback={<LoginLoading />}>
+					<LoginForm />
+				</Suspense>
 			</div>
-			<Suspense fallback={<LoginLoading />}>
-				<LoginForm />
-			</Suspense>
 		</div>
-	</div>
-);
+	);
+};
 
 export default LoginPage;

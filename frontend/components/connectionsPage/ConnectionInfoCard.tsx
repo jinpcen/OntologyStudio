@@ -12,6 +12,7 @@ import { Text } from '@/common/Text';
 import { TextVariant } from '@/enums/text';
 import { ConnectionType } from '@/enums/connection';
 import type { Connection } from '@/types/connection';
+import { useI18n } from '@/i18n/useI18n';
 
 export type ConnectionInfoCardProps = {
 	connection: Connection;
@@ -31,12 +32,13 @@ export const ConnectionInfoCard = ({
 	ssoFederationPending = false,
 	disabled = false,
 }: ConnectionInfoCardProps) => {
+	const { t } = useI18n();
 	const menuItems = [
 		...(onEdit == null
 			? []
 			: [
 					{
-						label: 'Edit',
+						label: t('connectionsPage.edit'),
 						icon: <Icon name={IconName.Pencil} className="h-3.5 w-3.5" />,
 						onClick: () => onEdit(connection),
 					},
@@ -45,7 +47,7 @@ export const ConnectionInfoCard = ({
 			? []
 			: [
 					{
-						label: 'Remove',
+						label: t('connectionsPage.remove'),
 						icon: <Icon name={IconName.Trash} className="h-3.5 w-3.5" />,
 						onClick: () => onDelete(connection.database_name),
 						danger: true,
@@ -84,7 +86,9 @@ export const ConnectionInfoCard = ({
 									iconOnly
 									type="button"
 									onClick={toggle}
-									aria-label={`Actions for ${connection.database_name}`}
+									aria-label={t('connectionsPage.actionsFor', {
+										name: connection.database_name,
+									})}
 								>
 									<Icon name={IconName.DotsVertical} className="h-4 w-4" />
 								</Button>
@@ -108,12 +112,16 @@ export const ConnectionInfoCard = ({
 						/>
 						<span className="min-w-0">
 							<span className="block text-xs font-semibold text-heading">
-								Authenticate as Signed-In User
+								{t('connectionsPage.authenticateAsSignedInUser')}
 							</span>
 							<span className="block text-xs text-secondary">
 								{ssoFederationOn
-									? 'Chat runs SQL with each user’s own Databricks privileges.'
-									: 'Chat runs SQL with this connection’s stored access token.'}
+									? t(
+											'connectionsPage.chatRunsSqlWithEachUserSOwnDatabricksPrivileges',
+										)
+									: t(
+											'connectionsPage.chatRunsSqlWithThisConnectionSStoredAccessToken',
+										)}
 							</span>
 						</span>
 					</label>

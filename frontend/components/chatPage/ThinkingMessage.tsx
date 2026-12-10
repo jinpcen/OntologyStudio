@@ -7,6 +7,7 @@
 import type { GraphStep } from '@/types/chat';
 import { Icon, IconName } from '@/common/icons';
 import { SqlBlock } from '@/common/SqlBlock';
+import { useI18n } from '@/i18n/useI18n';
 
 type ThinkingMessageProps = {
 	steps: GraphStep[];
@@ -18,17 +19,20 @@ type ThinkingMessageProps = {
 	liveSql?: string | null;
 };
 
-const Dot = ({ delay }: { delay: string }) => (
-	<span
-		className="inline-block h-1.5 w-1.5 rounded-full bg-action"
-		style={{
-			animation: 'thinking-bounce 1.2s linear infinite',
-			animationDelay: delay,
-		}}
-	/>
-);
+const Dot = ({ delay }: { delay: string }) => {
+	return (
+		<span
+			className="inline-block h-1.5 w-1.5 rounded-full bg-action"
+			style={{
+				animation: 'thinking-bounce 1.2s linear infinite',
+				animationDelay: delay,
+			}}
+		/>
+	);
+};
 
 export const ThinkingMessage = ({ steps, liveSql }: ThinkingMessageProps) => {
+	const { t } = useI18n();
 	const activeStep = [...steps].reverse().find((s) => s.status === 'active');
 	const completedSteps = steps.filter((s) => s.status === 'completed');
 
@@ -46,7 +50,9 @@ export const ThinkingMessage = ({ steps, liveSql }: ThinkingMessageProps) => {
 					<div className="flex h-6 w-6 items-center justify-center rounded-md bg-action-light-hover">
 						<Icon name={IconName.NvidiaLogo} className="h-4 w-4 text-action" />
 					</div>
-					<span className="text-xs font-semibold text-body">Auto Ontology Agent</span>
+					<span className="text-xs font-semibold text-body">
+						{t('chatPage.autoOntologyAgent')}
+					</span>
 				</div>
 
 				{completedSteps.length > 0 && (
@@ -90,7 +96,9 @@ export const ThinkingMessage = ({ steps, liveSql }: ThinkingMessageProps) => {
 						<SqlBlock
 							sql={liveSql}
 							label={
-								liveSql.trim().toUpperCase().startsWith('PREDICT') ? 'PQL' : 'SQL'
+								liveSql.trim().toUpperCase().startsWith(t('chatPage.predict'))
+									? 'PQL'
+									: 'SQL'
 							}
 							className="w-full"
 						/>

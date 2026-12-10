@@ -34,6 +34,8 @@ import { EmptyStateVariant } from '@/enums/emptyState';
 import { TextMatchOption } from '@/enums/search';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import type { GlobalSearchItem, GlobalSearchRequest } from '@/types/search';
+import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 // Widened past names on both counts, and not yet a choice on screen: the panel
 // offers no toggles, so these are what every search here runs with — and what
@@ -83,12 +85,14 @@ const GlobalSearchTabsBar = ({
 	);
 };
 
-const GlobalSearchLimitBanner = () => (
-	<p className="shrink-0 px-3 py-2 text-sm text-secondary">
-		Viewing top {GLOBAL_SEARCH_LIST_LIMIT} results - Try filtering to get a more accurate search
-		results
-	</p>
-);
+const GlobalSearchLimitBanner = () => {
+	const { t } = useI18n();
+	return (
+		<p className="shrink-0 px-3 py-2 text-sm text-secondary">
+			{t('common.viewingLimitMoreAccurateResults', { limit: GLOBAL_SEARCH_LIST_LIMIT })}
+		</p>
+	);
+};
 
 type GlobalSearchBodyProps = {
 	showSkeleton: boolean;
@@ -108,37 +112,40 @@ const GlobalSearchBody = ({
 	error,
 	onRetry,
 	onNavigate,
-}: GlobalSearchBodyProps) => (
-	<div className="min-h-0 flex-1 overflow-y-auto" aria-busy={showSkeleton}>
-		{showSkeleton ? <GlobalSearchResultsSkeleton /> : null}
-		{items.length > 0 ? (
-			<GlobalSearchResults
-				items={items}
-				query={query}
-				// Constant, because this dialog offers no filters: it always
-				// searches descriptions, so a match in one is always a reason
-				// the row is here.
-				descriptionSearched={DEFAULT_SEARCH_FILTERS.description}
-				onNavigate={onNavigate}
-			/>
-		) : null}
-		{error !== null ? (
-			<EmptyState
-				variant={EmptyStateVariant.Borderless}
-				title="Search Is Unavailable"
-				description={error}
-				action={{ label: 'Try Again', onClick: onRetry }}
-			/>
-		) : null}
-		{showEmpty ? (
-			<EmptyState
-				variant={EmptyStateVariant.Borderless}
-				illustration={<Placeholders.NoResults />}
-				title="No Results Match Your Search"
-			/>
-		) : null}
-	</div>
-);
+}: GlobalSearchBodyProps) => {
+	const { t } = useI18n();
+	return (
+		<div className="min-h-0 flex-1 overflow-y-auto" aria-busy={showSkeleton}>
+			{showSkeleton ? <GlobalSearchResultsSkeleton /> : null}
+			{items.length > 0 ? (
+				<GlobalSearchResults
+					items={items}
+					query={query}
+					// Constant, because this dialog offers no filters: it always
+					// searches descriptions, so a match in one is always a reason
+					// the row is here.
+					descriptionSearched={DEFAULT_SEARCH_FILTERS.description}
+					onNavigate={onNavigate}
+				/>
+			) : null}
+			{error !== null ? (
+				<EmptyState
+					variant={EmptyStateVariant.Borderless}
+					title={t('common.searchIsUnavailable')}
+					description={error}
+					action={{ label: t('common.tryAgain'), onClick: onRetry }}
+				/>
+			) : null}
+			{showEmpty ? (
+				<EmptyState
+					variant={EmptyStateVariant.Borderless}
+					illustration={<Placeholders.NoResults />}
+					title={t('common.noResultsMatchYourSearch')}
+				/>
+			) : null}
+		</div>
+	);
+};
 
 export type GlobalSearchModalProps = {
 	open: boolean;
@@ -157,6 +164,7 @@ export type GlobalSearchModalProps = {
  * and part of what gets stored.
  */
 export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => {
+	const { t } = useI18n();
 	const router = useRouter();
 	const [query, setQuery] = useState('');
 	const [selectedTab, setSelectedTab] = useState(GLOBAL_SEARCH_ALL_TAB);
@@ -185,7 +193,11 @@ export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => 
 			.globalSearch(globalSearchRequest(trimmedQuery, selectedTab), abort)
 			.then((response) => {
 				if (abort.signal.aborted) return;
-				setListError(response.error ? (response.message ?? 'Request failed') : null);
+				setListError(
+					response.error
+						? localizedServerText(t, response.message, 'common.requestFailed')
+						: null,
+				);
 				setItems(globalSearchItemsFromResponse(response));
 				setResultKey(`${trimmedQuery}::${selectedTab}`);
 			});
@@ -318,8 +330,8 @@ export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => 
 					<InputsSearch
 						value={query}
 						onChange={handleQueryChange}
-						placeholder="Search…"
-						aria-label="Search Auto Ontology"
+						placeholder={t('common.search')}
+						aria-label={t('common.searchAutoOntology')}
 						autoFocus
 						className="w-full"
 					/>
@@ -356,7 +368,7 @@ export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => 
 				className="flex shrink-0 cursor-pointer items-center gap-2 border-t border-zinc-200 px-4 py-2.5 text-sm text-link transition-colors hover:bg-zinc-50 hover:text-link-hover dark:border-zinc-800 dark:hover:bg-zinc-900/60"
 			>
 				<Icon name={IconName.Filter} className="h-4 w-4 shrink-0" />
-				Advanced Search
+				{t('common.advancedSearch')}
 			</button>
 		</Modal>
 	);
@@ -364,6 +376,7 @@ export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => 
 
 /** The top bar's search pill and the dialog it opens. */
 export const GlobalSearch = () => {
+	const { t } = useI18n();
 	const [open, setOpen] = useState(false);
 
 	// ⌘/ (Ctrl+/ elsewhere) opens the search from anywhere, as the label says.
@@ -383,8 +396,8 @@ export const GlobalSearch = () => {
 			<button
 				type="button"
 				onClick={() => setOpen(true)}
-				aria-label="Search Auto Ontology"
-				aria-keyshortcuts="Meta+/ Control+/"
+				aria-label={t('common.searchAutoOntology')}
+				aria-keyshortcuts={t('common.metaControl')}
 				className="group inline-flex cursor-pointer items-center rounded-[28px] bg-surface-text-edit py-1.5 pl-3 pr-4 text-sm text-link hover:text-link-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link/40"
 			>
 				<span className="flex items-center gap-1">
@@ -394,7 +407,7 @@ export const GlobalSearch = () => {
 					<span className="hidden group-hover:block">
 						<HeaderIcon name="search-hover" />
 					</span>
-					Search Auto Ontology (⌘/)
+					{t('common.searchAutoOntology')}
 				</span>
 			</button>
 			<GlobalSearchModal open={open} onClose={() => setOpen(false)} />

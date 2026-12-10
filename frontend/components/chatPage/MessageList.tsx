@@ -12,6 +12,7 @@ import { SkeletonBlock } from '@/common/Skeleton';
 import { EmptyStateVariant } from '@/enums/emptyState';
 import { MessageBubble } from './MessageBubble';
 import { ThinkingMessage } from './ThinkingMessage';
+import { useI18n } from '@/i18n/useI18n';
 
 type MessageListProps = {
 	messages: ChatMessage[];
@@ -29,6 +30,7 @@ export const MessageList = ({
 	liveSql,
 	messageListLoading = false,
 }: MessageListProps) => {
+	const { t } = useI18n();
 	const bottomRef = useRef<HTMLDivElement>(null);
 
 	// Re-pin to the bottom whenever the rendered content grows. `steps` is
@@ -45,7 +47,7 @@ export const MessageList = ({
 			<div
 				className="flex flex-1 flex-col gap-4 p-6"
 				role="status"
-				aria-label="Loading messages"
+				aria-label={t('chatPage.loadingMessages')}
 			>
 				<SkeletonBlock className="h-16 w-2/3" />
 				<SkeletonBlock className="ml-auto h-12 w-1/2" />
@@ -63,8 +65,10 @@ export const MessageList = ({
 						<Icon name={IconName.ChatBubble} className="h-7 w-7 text-action" />
 					</div>
 				}
-				title="Ask a Question"
-				description="Type a natural-language question and the system will search your data, construct a SQL query, and return results."
+				title={t('chatPage.askAQuestion')}
+				description={t(
+					'chatPage.typeANaturalLanguageQuestionAndTheSystemWillSearchYourDataCo',
+				)}
 			/>
 		);
 	}

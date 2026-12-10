@@ -22,6 +22,7 @@ import { ChartDataTable } from './ChartDataTable';
 import { KpiTiles } from './ChartKpi';
 import type { Truncation } from './normalize';
 import type { ChartSpec } from './types';
+import { useI18n } from '@/i18n/useI18n';
 
 /**
  * CSS class per text-mark variant. Typed as a full record so a new variant
@@ -45,6 +46,7 @@ export const ResultChart: FC<{ spec: ChartSpec; truncation?: Truncation | null }
 	spec,
 	truncation = null,
 }) => {
+	const { t } = useI18n();
 	const layout = useMemo(() => {
 		const fmt = spec.y?.format ?? 'number';
 		const colors = spec.series.map((s, i) => seriesColor(s.color, i));
@@ -74,13 +76,19 @@ export const ResultChart: FC<{ spec: ChartSpec; truncation?: Truncation | null }
 	const dataId = useId();
 	const gradPrefix = `rc${dataId.replace(/:/g, '')}`;
 
-	const tipHandlers = (text: string) => ({
-		onMouseMove: (e: MouseEvent) => {
-			const rect = wrapRef.current?.getBoundingClientRect();
-			setTooltip({ text, x: e.clientX - (rect?.left ?? 0), y: e.clientY - (rect?.top ?? 0) });
-		},
-		onMouseLeave: () => setTooltip(null),
-	});
+	const tipHandlers = (text: string) => {
+		return {
+			onMouseMove: (e: MouseEvent) => {
+				const rect = wrapRef.current?.getBoundingClientRect();
+				setTooltip({
+					text,
+					x: e.clientX - (rect?.left ?? 0),
+					y: e.clientY - (rect?.top ?? 0),
+				});
+			},
+			onMouseLeave: () => setTooltip(null),
+		};
+	};
 
 	const showLegend = spec.series.length > 1 && spec.type !== 'delta';
 
@@ -88,7 +96,7 @@ export const ResultChart: FC<{ spec: ChartSpec; truncation?: Truncation | null }
 		<figure
 			ref={wrapRef}
 			className="result-chart"
-			aria-label={`${spec.type} chart: ${spec.title}`}
+			aria-label={t('resultChart.chartAria', { type: spec.type, title: spec.title })}
 		>
 			<ChartToolbar
 				spec={spec}
@@ -115,7 +123,7 @@ export const ResultChart: FC<{ spec: ChartSpec; truncation?: Truncation | null }
 				viewBox={`0 0 ${CHART_WIDTH} ${layout.height}`}
 				preserveAspectRatio="xMidYMid meet"
 				role="img"
-				aria-label={`${spec.type} chart: ${spec.title}`}
+				aria-label={t('resultChart.chartAria', { type: spec.type, title: spec.title })}
 				className="result-chart-svg"
 			>
 				<defs>
@@ -139,7 +147,10 @@ export const ResultChart: FC<{ spec: ChartSpec; truncation?: Truncation | null }
 			</svg>
 			{truncation && (
 				<p className="result-chart-note">
-					Showing top {truncation.shown} of {truncation.total}
+					{t('ResultChart.showingTopOf', {
+						shown: truncation.shown,
+						total: truncation.total,
+					})}
 				</p>
 			)}
 			{dataOpen && <ChartDataTable spec={spec} id={dataId} />}

@@ -4,6 +4,7 @@
 
 'use client';
 
+import type { ReactNode } from 'react';
 import {
 	PaginationArrowButton,
 	PaginationItemRangeText,
@@ -16,6 +17,14 @@ import { EmptyState } from '@/common/EmptyState';
 import { Text } from '@/common/Text';
 import { EmptyStateVariant } from '@/enums/emptyState';
 import type { TableColumn, TableProps } from '@/types/table';
+import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
+
+/** Translates a bare message key so a column never renders one literally. */
+const localize = (t: (key: string) => string, node: ReactNode): ReactNode => {
+	if (typeof node === 'string') return translateIfKey(t, node);
+	return node;
+};
 
 const DEFAULT_CONTAINER =
 	'overflow-hidden rounded-2xl border border-zinc-200 bg-surface-default shadow-sm dark:border-zinc-800 dark:bg-zinc-900';
@@ -55,16 +64,6 @@ const bodyCellClasses = <T,>(column: TableColumn<T>, cellClassName: string): str
 		column.className,
 	);
 
-const defaultRangeText = ({
-	firstItemIndex,
-	lastItemIndex,
-	totalItems,
-}: {
-	firstItemIndex: number;
-	lastItemIndex: number;
-	totalItems: number;
-}) => `${firstItemIndex}-${lastItemIndex} out of ${totalItems}`;
-
 export const Table = <T,>({
 	columns,
 	rows,
@@ -85,6 +84,7 @@ export const Table = <T,>({
 	rowClickIsPointerShortcut = false,
 	emptyMessage,
 }: TableProps<T>) => {
+	const { t } = useI18n();
 	const baseRowClassName = rowClassName ?? DEFAULT_ROW;
 	const interactiveRowClassName = onRowClick
 		? cx(baseRowClassName, 'cursor-pointer')
@@ -95,7 +95,10 @@ export const Table = <T,>({
 	if (rows.length === 0) {
 		return (
 			<div className={cx(containerClassName ?? DEFAULT_CONTAINER, className)}>
-				<EmptyState variant={EmptyStateVariant.Inline} title={emptyMessage ?? '—'} />
+				<EmptyState
+					variant={EmptyStateVariant.Inline}
+					title={emptyMessage == null ? '—' : localize(t, emptyMessage)}
+				/>
 			</div>
 		);
 	}
@@ -121,61 +124,66 @@ export const Table = <T,>({
 								column.headerClassName,
 							)}
 						>
-							{column.header}
+							{localize(t, column.header)}
 						</th>
 					))}
 				</tr>
 			</thead>
 			<tbody className={bodyClassName ?? DEFAULT_TBODY}>
-				{rows.map((row, index) => (
-					<tr
-						key={rowKey(row, index)}
-						className={interactiveRowClassName}
-						onClick={
-							onRowClick
-								? (e) => {
-										// A modified click asks for another tab or
-										// window, which a scripted navigation cannot
-										// give — so it is left to a link in the row
-										// rather than answered in this one.
-										if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-										onRowClick(row, index);
-									}
-								: undefined
-						}
-						onKeyDown={
-							rowIsButton
-								? (e) => {
-										// Only the row's own keystrokes. Enter and Space
-										// belong to whatever is focused, so a nested
-										// control — an action menu, a link in a cell —
-										// would otherwise have its activation swallowed
-										// by `preventDefault` and navigate the row
-										// instead.
-										if (e.target !== e.currentTarget) return;
-										if (e.key === 'Enter' || e.key === ' ') {
-											e.preventDefault();
+				{rows.map((row, index) => {
+					return (
+						<tr
+							key={rowKey(row, index)}
+							className={interactiveRowClassName}
+							onClick={
+								onRowClick
+									? (e) => {
+											// A modified click asks for another tab or
+											// window, which a scripted navigation cannot
+											// give — so it is left to a link in the row
+											// rather than answered in this one.
+											if (e.metaKey || e.ctrlKey || e.shiftKey) return;
 											onRowClick(row, index);
 										}
-									}
-								: undefined
-						}
-						role={rowIsButton ? 'button' : undefined}
-						tabIndex={rowIsButton ? 0 : undefined}
-					>
-						{columns.map((column) => (
-							<td key={column.key} className={bodyCellClasses(column, cellClassName)}>
-								{column.truncate ? (
-									<Text text={column.title?.(row)} focusable>
-										{column.cell(row)}
-									</Text>
-								) : (
-									column.cell(row)
-								)}
-							</td>
-						))}
-					</tr>
-				))}
+									: undefined
+							}
+							onKeyDown={
+								rowIsButton
+									? (e) => {
+											// Only the row's own keystrokes. Enter and Space
+											// belong to whatever is focused, so a nested
+											// control — an action menu, a link in a cell —
+											// would otherwise have its activation swallowed
+											// by `preventDefault` and navigate the row
+											// instead.
+											if (e.target !== e.currentTarget) return;
+											if (e.key === 'Enter' || e.key === ' ') {
+												e.preventDefault();
+												onRowClick(row, index);
+											}
+										}
+									: undefined
+							}
+							role={rowIsButton ? 'button' : undefined}
+							tabIndex={rowIsButton ? 0 : undefined}
+						>
+							{columns.map((column) => (
+								<td
+									key={column.key}
+									className={bodyCellClasses(column, cellClassName)}
+								>
+									{column.truncate ? (
+										<Text text={column.title?.(row)} focusable>
+											{localize(t, column.cell(row))}
+										</Text>
+									) : (
+										localize(t, column.cell(row))
+									)}
+								</td>
+							))}
+						</tr>
+					);
+				})}
 			</tbody>
 		</table>
 	);
@@ -197,7 +205,15 @@ export const Table = <T,>({
 						<PaginationArrowButton direction="next" />
 					</PaginationNavigationGroup>
 					<PaginationItemRangeText
-						rangeTextFormatFn={pagination.rangeTextFormatFn ?? defaultRangeText}
+						rangeTextFormatFn={
+							pagination.rangeTextFormatFn ??
+							((range) =>
+								t('common.itemRange', {
+									first: range.firstItemIndex,
+									last: range.lastItemIndex,
+									total: range.totalItems,
+								}))
+						}
 					/>
 				</PaginationRoot>
 			)}

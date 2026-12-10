@@ -12,12 +12,13 @@ import { SelectButton } from '@/common/Button';
 import { Popover } from '@/common/Popover';
 import { SelectButtonTheme } from '@/enums/button';
 import { useThemeMode } from '@/lib/theme';
+import { useI18n } from '@/i18n/useI18n';
 import type { MenuIconName, ThemeMode } from '@/types/theme';
 
-const MODE_OPTIONS: { value: ThemeMode; label: string }[] = [
-	{ value: 'light', label: 'Light' },
-	{ value: 'dark', label: 'Dark' },
-	{ value: 'device', label: 'Default' },
+const MODE_OPTIONS: { value: ThemeMode; labelKey: string }[] = [
+	{ value: 'light', labelKey: 'common.light' },
+	{ value: 'dark', labelKey: 'common.dark' },
+	{ value: 'device', labelKey: 'common.default' },
 ];
 
 /**
@@ -46,6 +47,7 @@ const itemClasses =
 	'flex w-full items-center gap-1 py-1 pl-3 text-left text-sm leading-5 text-body transition-colors hover:bg-action-light-hover hover:text-action active:bg-action-selected active:text-action disabled:cursor-not-allowed disabled:text-disabled disabled:hover:bg-transparent';
 
 export const UserMenu = ({ version }: { version?: string }) => {
+	const { t } = useI18n();
 	const { data } = useSession();
 	const router = useRouter();
 	const [signingOut, setSigningOut] = useState(false);
@@ -91,7 +93,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 					onClick={toggle}
 					aria-haspopup="menu"
 					aria-expanded={open}
-					aria-label="User menu"
+					aria-label={t('common.userMenu')}
 				>
 					{initial}
 				</SelectButton>
@@ -125,13 +127,13 @@ export const UserMenu = ({ version }: { version?: string }) => {
 								}}
 							>
 								<MenuIcon name="api-tokens" />
-								API Tokens
+								{t('nav.apiTokens')}
 							</button>
 						) : null}
 						<div className="flex items-center justify-between py-1 pr-3 pl-3 text-sm leading-5 text-body">
 							<span className="flex items-center gap-1">
 								<MenuIcon name="theme" />
-								Mode
+								{t('common.mode')}
 							</span>
 							<Popover
 								// `menu` gives the list arrow-key navigation, focus on the checked
@@ -145,16 +147,19 @@ export const UserMenu = ({ version }: { version?: string }) => {
 										onClick={toggle}
 										aria-haspopup="menu"
 										aria-expanded={open}
-										aria-label="Mode"
+										aria-label={t('common.mode')}
 										className={`flex items-center rounded-lg border border-action py-px pr-1 pl-2 text-xs leading-[18px] text-action transition-colors hover:bg-action-fill-hover hover:text-on-action ${open ? 'bg-action-fill-hover text-on-action' : ''}`}
 									>
-										{MODE_OPTIONS.find((o) => o.value === mode)?.label}
+										{t(
+											MODE_OPTIONS.find((o) => o.value === mode)?.labelKey ??
+												'common.default',
+										)}
 										<MenuIcon name="chevron" />
 									</button>
 								)}
 							>
 								{({ close: closeModes }) => (
-									<div data-mode-menu role="menu" aria-label="Mode">
+									<div data-mode-menu role="menu" aria-label={t('common.mode')}>
 										{MODE_OPTIONS.map((option) => (
 											<button
 												key={option.value}
@@ -171,7 +176,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 														: 'text-body'
 												}`}
 											>
-												{option.label}
+												{t(option.labelKey)}
 											</button>
 										))}
 									</div>
@@ -187,7 +192,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 							}}
 						>
 							<MenuIcon name="sign-out" />
-							{signingOut ? 'Signing out…' : 'Sign out'}
+							{signingOut ? t('common.signingOut') : t('common.signOut')}
 						</button>
 						{version ? (
 							<>
@@ -195,7 +200,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 									<div className="h-px bg-[var(--color-menu-divider)]" />
 								</div>
 								<p className="py-1.5 pl-3 text-left text-xs leading-[18px] text-disabled">
-									Version {version}
+									{t('common.version', { version })}
 								</p>
 							</>
 						) : null}

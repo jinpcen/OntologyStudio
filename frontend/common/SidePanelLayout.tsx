@@ -13,6 +13,7 @@ import {
 	type PointerEvent,
 } from 'react';
 import type { SidePanelLayoutProps } from '@/types/sidePanelLayout';
+import { useI18n } from '@/i18n/useI18n';
 
 // The design system's side panel colors: page background and the divider the
 // panel draws against the page and under its header.
@@ -89,6 +90,7 @@ const DragBar = ({
 	onResize: (width: number) => void;
 	getStartWidth: () => number;
 }) => {
+	const { t } = useI18n();
 	const drag = useRef<{ pointerId: number; startX: number; startWidth: number } | null>(null);
 	const [dragging, setDragging] = useState(false);
 	const clamp = (w: number) => Math.min(maxWidth, Math.max(minWidth, w));
@@ -124,7 +126,7 @@ const DragBar = ({
 		<div
 			role="separator"
 			aria-orientation="vertical"
-			aria-label="Resize panel"
+			aria-label={t('common.resizePanel')}
 			aria-valuemin={minWidth}
 			aria-valuemax={maxWidth}
 			aria-valuenow={width ?? undefined}
@@ -153,8 +155,8 @@ export const SidePanelLayout = ({
 	panel,
 	children,
 	panelAriaLabel,
-	expandAriaLabel = 'Expand panel',
-	collapseAriaLabel = 'Collapse panel',
+	expandAriaLabel = 'common.expandPanel',
+	collapseAriaLabel = 'common.collapsePanel',
 	className = '',
 	defaultCollapsed = false,
 	expandedWidthClass = 'w-[296px]',
@@ -163,6 +165,7 @@ export const SidePanelLayout = ({
 	minWidth = 200,
 	maxWidth = 480,
 }: SidePanelLayoutProps) => {
+	const { t } = useI18n();
 	const [collapsed, setCollapsed] = useState(defaultCollapsed);
 	// Activating a toggle unmounts it for the opposite one, so focus follows it.
 	const focusToggleRef = useRef(false);
@@ -202,7 +205,7 @@ export const SidePanelLayout = ({
 			>
 				{collapsed ? (
 					<div className="flex h-full w-8 min-w-8 justify-center py-1">
-						<ExpandButton onClick={toggleCollapsed} ariaLabel={expandAriaLabel} />
+						<ExpandButton onClick={toggleCollapsed} ariaLabel={t(expandAriaLabel)} />
 					</div>
 				) : (
 					<>
@@ -212,7 +215,7 @@ export const SidePanelLayout = ({
 							>
 								<CollapseButton
 									onClick={toggleCollapsed}
-									ariaLabel={collapseAriaLabel}
+									ariaLabel={t(collapseAriaLabel)}
 								/>
 							</div>
 							<div

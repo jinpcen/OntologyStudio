@@ -25,6 +25,8 @@ import { tagQueries } from '@/lib/queries/tags';
 import { zoneQueries } from '@/lib/queries/zones';
 import packageJson from '../package.json';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
+import { I18nProvider } from '@/i18n/I18nProvider';
+import { getI18n } from '@/i18n/server';
 import './globals.css';
 
 const isLoginOrOauthPath = (pathname: string): boolean =>
@@ -40,15 +42,18 @@ const geistMono = Geist_Mono({
 	subsets: ['latin'],
 });
 
-export const metadata: Metadata = {
-	title: {
-		default: 'Auto Ontology — NVIDIA',
-		template: 'Auto Ontology - %s',
-	},
-	description: 'NVIDIA Auto Ontology',
-	icons: {
-		icon: '/favicon.svg',
-	},
+export const generateMetadata = async (): Promise<Metadata> => {
+	const { t } = await getI18n();
+	return {
+		title: {
+			default: t('home.title'),
+			template: `Auto Ontology - %s`,
+		},
+		description: t('home.description'),
+		icons: {
+			icon: '/favicon.svg',
+		},
+	};
 };
 
 /**
@@ -91,6 +96,7 @@ export default async function RootLayout({
 }>) {
 	const session = await getCurrentSession();
 	const isAdmin = session?.user.role === Role.Admin;
+	const { locale } = await getI18n();
 	// Injected at runtime by the Helm chart from the chart version (.Chart.Version).
 	// Falls back to the package version where the chart does not set it (local dev).
 	const appVersion = process.env.APP_VERSION || packageJson.version;
@@ -106,7 +112,7 @@ export default async function RootLayout({
 
 	return (
 		<html
-			lang="en"
+			lang={locale}
 			className={`${geistMono.variable} h-full font-sans antialiased`}
 			suppressHydrationWarning
 		>
@@ -114,26 +120,31 @@ export default async function RootLayout({
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
 			</head>
 			<body className="flex h-full flex-col bg-surface-default text-heading dark:bg-zinc-950">
-				<QueryProvider>
-					<TooltipProvider openDelayDuration={400} skipDelayDuration={0}>
-						{showAppChrome ? (
-							// Only the signed-in app reads the shared lists; the login
-							// and consent screens have no picker to fill and no session
-							// to read them with.
-							<HydrationBoundary state={prefetchSharedData(userId)}>
-								<BreadcrumbProvider>
-									<AppTopBar version={appVersion} />
-									<div className="flex min-h-0 flex-1">
-										<NavRail isAdmin={isAdmin} showAnalysis={showAnalysis} />
-										<div className="min-w-0 flex-1">{children}</div>
-									</div>
-								</BreadcrumbProvider>
-							</HydrationBoundary>
-						) : (
-							children
-						)}
-					</TooltipProvider>
-				</QueryProvider>
+				<I18nProvider locale={locale}>
+					<QueryProvider>
+						<TooltipProvider openDelayDuration={400} skipDelayDuration={0}>
+							{showAppChrome ? (
+								// Only the signed-in app reads the shared lists; the login
+								// and consent screens have no picker to fill and no session
+								// to read them with.
+								<HydrationBoundary state={prefetchSharedData(userId)}>
+									<BreadcrumbProvider>
+										<AppTopBar version={appVersion} />
+										<div className="flex min-h-0 flex-1">
+											<NavRail
+												isAdmin={isAdmin}
+												showAnalysis={showAnalysis}
+											/>
+											<div className="min-w-0 flex-1">{children}</div>
+										</div>
+									</BreadcrumbProvider>
+								</HydrationBoundary>
+							) : (
+								children
+							)}
+						</TooltipProvider>
+					</QueryProvider>
+				</I18nProvider>
 			</body>
 		</html>
 	);

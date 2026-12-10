@@ -19,14 +19,20 @@ import { formatDate } from '@/common/date';
 import { usePagination } from '@/hooks/usePagination';
 import type { ConversationAnalytics } from '@/types/analytics';
 import type { TableColumn } from '@/types/table';
+import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
+import type { TranslateFn } from '@/i18n/translate';
 
+// CSV stays in English on purpose: the export is consumed by external tooling
+// and downstream spreadsheets, not rendered in the UI, so it keeps stable
+// column names regardless of the active locale.
 const CSV_HEADERS = ['Timestamp', 'User', 'Source', 'Question', 'Reasoning', 'SQL'];
 const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
 
-const COLUMNS: TableColumn<ConversationAnalytics>[] = [
+const buildColumns = (t: TranslateFn): TableColumn<ConversationAnalytics>[] => [
 	{
 		key: 'question_timestamp',
-		header: 'Timestamp',
+		header: t('analyticsPage.timestamp'),
 		width: 'w-44',
 		nowrap: true,
 		className: 'text-body',
@@ -34,7 +40,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'user',
-		header: 'User',
+		header: t('analyticsPage.user'),
 		width: 'w-40',
 		nowrap: true,
 		truncate: true,
@@ -44,7 +50,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'source',
-		header: 'Source',
+		header: t('analyticsPage.source'),
 		width: 'w-24',
 		nowrap: true,
 		className: 'text-body uppercase',
@@ -53,7 +59,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'question',
-		header: 'Question',
+		header: t('analyticsPage.question'),
 		truncate: true,
 		className: 'text-body',
 		cell: (row) => row.question,
@@ -61,7 +67,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'response',
-		header: 'Reasoning',
+		header: t('analyticsPage.reasoning'),
 		truncate: true,
 		className: 'text-body',
 		cell: (row) => row.response,
@@ -77,6 +83,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 ];
 
 export const AnalyticsView = () => {
+	const { t } = useI18n();
 	const [rows, setRows] = useState<ConversationAnalytics[]>([]);
 	const [total, setTotal] = useState(0);
 	const [loading, setLoading] = useState(true);
@@ -98,7 +105,9 @@ export const AnalyticsView = () => {
 				// The page already on screen is left alone: dropping the total
 				// would collapse the pager to page one and send the request for
 				// it, so a single failed request would cost two.
-				setError(res.message ?? 'Failed to load analytics');
+				setError(
+					localizedServerText(t, res.message, 'analyticsPage.failedToLoadAnalytics'),
+				);
 			} else {
 				setError(null);
 				setRows(res.data ?? []);
@@ -148,7 +157,9 @@ export const AnalyticsView = () => {
 		const res = await analyticsApi.list();
 		setDownloading(false);
 		if (res.error) {
-			setDownloadError(res.message ?? 'Failed to download analytics');
+			setDownloadError(
+				localizedServerText(t, res.message, 'analyticsPage.failedToDownloadAnalytics'),
+			);
 			return;
 		}
 		downloadRows(res.data ?? []);
@@ -158,7 +169,9 @@ export const AnalyticsView = () => {
 		<div className="flex h-full w-full flex-col bg-surface-default dark:bg-[#0b0b0d]">
 			<header className="flex items-center gap-3 border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
 				<Icon name={IconName.ChartLine} className="h-5 w-5 text-body" />
-				<h1 className="text-xl font-semibold text-heading">Analytics</h1>
+				<h1 className="text-xl font-semibold text-heading">
+					{t('analyticsPage.analytics')}
+				</h1>
 				<div className="ml-auto">
 					<Button
 						theme={ButtonTheme.Primary}
@@ -168,14 +181,16 @@ export const AnalyticsView = () => {
 						disabled={total === 0 || downloading}
 						shadow
 					>
-						{downloading ? 'Preparing download…' : 'Download'}
+						{downloading
+							? t('analyticsPage.preparingDownload')
+							: t('analyticsPage.download')}
 					</Button>
 				</div>
 			</header>
 
 			<div className="flex-1 overflow-y-auto px-6 py-6">
 				{loading && (
-					<div role="status" aria-label="Loading analytics">
+					<div role="status" aria-label={t('analyticsPage.loadingAnalytics')}>
 						<SkeletonTable columns={6} rows={10} />
 					</div>
 				)}
@@ -183,14 +198,16 @@ export const AnalyticsView = () => {
 				{!loading && error == null && total === 0 && (
 					<EmptyState
 						icon={IconName.ChartLine}
-						title="No Analytics Recorded Yet"
-						description="Analytics are captured automatically when you send messages in a conversation."
+						title={t('analyticsPage.noAnalyticsRecordedYet')}
+						description={t(
+							'analyticsPage.analyticsAreCapturedAutomaticallyWhenYouSendMessagesInAConve',
+						)}
 					/>
 				)}
 
 				{!loading && error == null && rows.length > 0 && (
 					<Table
-						columns={COLUMNS}
+						columns={buildColumns(t)}
 						rows={rows}
 						rowKey={(row) => row.id}
 						pagination={pagination}
@@ -201,7 +218,7 @@ export const AnalyticsView = () => {
 			<Toast
 				open={error !== null}
 				message={error ?? ''}
-				title="Couldn't load analytics"
+				title={t('analyticsPage.couldnTLoadAnalytics')}
 				variant={ToastVariant.Error}
 				onClose={() => setError(null)}
 			/>
@@ -209,7 +226,7 @@ export const AnalyticsView = () => {
 			<Toast
 				open={downloadError !== null}
 				message={downloadError ?? ''}
-				title="Couldn't download analytics"
+				title={t('analyticsPage.couldnTDownloadAnalytics')}
 				variant={ToastVariant.Error}
 				onClose={() => setDownloadError(null)}
 			/>

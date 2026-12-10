@@ -24,13 +24,15 @@ import type { Tag, TagItem } from '@/types/tags';
 
 import { tagItemPath } from './tag-item-path';
 import { TAGS_PANEL_PADDING, TAGS_PATH } from './tags-path';
+import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const TYPE_LABELS: Record<TagItemType, string> = {
 	[TagItemType.Term]: 'Term',
 	[TagItemType.Table]: 'Table',
 	[TagItemType.Column]: 'Column',
-	[TagItemType.ColumnAttribute]: 'Column Attribute',
-	[TagItemType.SqlAttribute]: 'SQL Attribute',
+	[TagItemType.ColumnAttribute]: 'settings.columnAttribute',
+	[TagItemType.SqlAttribute]: 'settings.sqlAttribute',
 };
 
 // The same icon each kind is drawn with in global search — see
@@ -121,7 +123,7 @@ const COLUMNS: TableColumn<TagItem>[] = [
 	},
 	{
 		key: 'tagged_by',
-		header: 'Tagged By',
+		header: 'settings.taggedBy',
 		width: 'w-48',
 		nowrap: true,
 		cell: (item) => <TaggedByCell item={item} />,
@@ -156,6 +158,7 @@ type TagDetailViewProps = {
  * this page is titled with — is one small read that does not wait for them.
  */
 export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
+	const { t } = useI18n();
 	const router = useRouter();
 	// No loading flag beside these: the two reads render independently, and a
 	// tag that has not arrived is `tag == null`, which is what the title
@@ -168,7 +171,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 		tagsApi.getById(tagId).then((response) => {
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'Failed to load tag.');
+				setError(localizedServerText(t, response.message, 'settings.failedToLoadTag'));
 				setTag(null);
 			} else {
 				setError(null);
@@ -184,7 +187,13 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 		async (skip: number, limit: number) => {
 			const response = await tagsApi.getTargets(tagId, { skip, limit });
 			if (response.error) {
-				return { error: response.message ?? 'Failed to load tagged items.' };
+				return {
+					error: localizedServerText(
+						t,
+						response.message,
+						'settings.failedToLoadTaggedItems',
+					),
+				};
 			}
 			return { items: response.data ?? [], total: response.total ?? 0 };
 		},
@@ -226,9 +235,12 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 			<div className={`w-full space-y-5 ${TAGS_PANEL_PADDING}`}>
 				<EmptyState
 					icon={IconName.Tag}
-					title="This tag could not be opened"
+					title={t('settings.thisTagCouldNotBeOpened')}
 					description={error}
-					action={{ label: 'Back to Tags', onClick: () => router.push(TAGS_PATH) }}
+					action={{
+						label: t('settings.backToTags'),
+						onClick: () => router.push(TAGS_PATH),
+					}}
 				/>
 			</div>
 		);
@@ -261,8 +273,10 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 							    failed to load has no count rather than a count of
 							    none. */}
 							<span className="ml-auto shrink-0 text-xs text-secondary">
-								{itemsLoading || itemsError != null ? null : `${total} tagged · `}
-								Created {formatDate(tag.created)}
+								{itemsLoading || itemsError != null
+									? null
+									: `${t('settings.taggedCount', { count: total })} · `}
+								{t('settings.createdOn', { date: formatDate(tag.created) })}
 							</span>
 						</>
 					)}
@@ -275,7 +289,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 				) : null}
 
 				{itemsLoading ? (
-					<div role="status" aria-label="Loading tagged items">
+					<div role="status" aria-label={t('settings.loadingTaggedItems')}>
 						<SkeletonTable columns={5} rows={4} />
 					</div>
 				) : null}
@@ -294,8 +308,10 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 					<EmptyState
 						variant={EmptyStateVariant.Inline}
 						icon={IconName.Tag}
-						title="Nothing is tagged with this tag"
-						description="Terms, tables, columns, column attributes and SQL attributes carrying this tag will be listed here."
+						title={t('settings.nothingIsTaggedWithThisTag')}
+						description={t(
+							'settings.termsTablesColumnsColumnAttributesAndSqlAttributesCarryingTh',
+						)}
 						className="rounded-lg border border-dashed border-zinc-200 bg-surface-default/70 dark:border-zinc-700 dark:bg-zinc-900/30"
 					/>
 				) : null}

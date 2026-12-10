@@ -7,9 +7,11 @@ import { redirect } from 'next/navigation';
 import { requireUser } from '@/auth/auth-guards';
 import { userCan } from '@/auth/permissions';
 import { ApiTokensView } from '@/components/apiTokensPage/ApiTokensView';
+import { getT } from '@/i18n/server';
 
-export const metadata: Metadata = {
-	title: 'API Tokens',
+export const generateMetadata = async (): Promise<Metadata> => {
+	const t = await getT();
+	return { title: t('nav.apiTokens') };
 };
 
 export default async function ApiTokensPage() {

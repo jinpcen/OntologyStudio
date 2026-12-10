@@ -7,6 +7,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { Button } from '@/common/Button';
 import { Size, ButtonTheme } from '@/enums/button';
+import { useI18n } from '@/i18n/useI18n';
 
 export type BackPanelLayoutProps = {
 	panel: ReactNode;
@@ -30,76 +31,80 @@ const PanelCollapseToggle = ({
 	onToggle: () => void;
 	expandAriaLabel: string;
 	collapseAriaLabel: string;
-}) => (
-	<Button
-		theme={ButtonTheme.IconNeutral}
-		size={Size.SMALL}
-		iconOnly
-		type="button"
-		onClick={onToggle}
-		aria-label={collapsed ? expandAriaLabel : collapseAriaLabel}
-	>
-		<svg
-			width="16"
-			height="16"
-			viewBox="0 0 16 16"
-			fill="none"
-			xmlns="http://www.w3.org/2000/svg"
+}) => {
+	const { t } = useI18n();
+	return (
+		<Button
+			theme={ButtonTheme.IconNeutral}
+			size={Size.SMALL}
+			iconOnly
+			type="button"
+			onClick={onToggle}
+			aria-label={t(collapsed ? expandAriaLabel : collapseAriaLabel)}
 		>
-			{collapsed ? (
-				<>
-					<path
-						d="M6 3L11 8L6 13"
-						stroke="currentColor"
-						strokeWidth="1.5"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-					/>
-					<line
-						x1="13.25"
-						y1="3"
-						x2="13.25"
-						y2="13"
-						stroke="currentColor"
-						strokeWidth="1.5"
-						strokeLinecap="round"
-					/>
-				</>
-			) : (
-				<>
-					<path
-						d="M10 3L5 8L10 13"
-						stroke="currentColor"
-						strokeWidth="1.5"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-					/>
-					<line
-						x1="2.75"
-						y1="3"
-						x2="2.75"
-						y2="13"
-						stroke="currentColor"
-						strokeWidth="1.5"
-						strokeLinecap="round"
-					/>
-				</>
-			)}
-		</svg>
-	</Button>
-);
+			<svg
+				width="16"
+				height="16"
+				viewBox="0 0 16 16"
+				fill="none"
+				xmlns="http://www.w3.org/2000/svg"
+			>
+				{collapsed ? (
+					<>
+						<path
+							d="M6 3L11 8L6 13"
+							stroke="currentColor"
+							strokeWidth="1.5"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+						/>
+						<line
+							x1="13.25"
+							y1="3"
+							x2="13.25"
+							y2="13"
+							stroke="currentColor"
+							strokeWidth="1.5"
+							strokeLinecap="round"
+						/>
+					</>
+				) : (
+					<>
+						<path
+							d="M10 3L5 8L10 13"
+							stroke="currentColor"
+							strokeWidth="1.5"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+						/>
+						<line
+							x1="2.75"
+							y1="3"
+							x2="2.75"
+							y2="13"
+							stroke="currentColor"
+							strokeWidth="1.5"
+							strokeLinecap="round"
+						/>
+					</>
+				)}
+			</svg>
+		</Button>
+	);
+};
 
 export const BackPanelLayout = ({
 	panel,
 	children,
 	panelAriaLabel,
-	expandAriaLabel = 'Expand panel',
-	collapseAriaLabel = 'Collapse panel',
+	expandAriaLabel = 'common.expandPanel',
+	collapseAriaLabel = 'common.collapsePanel',
 	className = '',
 	defaultCollapsed = false,
 	expandedWidthClass = 'w-[296px]',
 	collapsedWidthClass = 'w-8',
 }: BackPanelLayoutProps) => {
+	const { t } = useI18n();
 	const [collapsed, setCollapsed] = useState(defaultCollapsed);
 	const toggleCollapsed = useCallback(() => setCollapsed((c) => !c), []);
 
@@ -113,8 +118,8 @@ export const BackPanelLayout = ({
 						<PanelCollapseToggle
 							collapsed
 							onToggle={toggleCollapsed}
-							expandAriaLabel={expandAriaLabel}
-							collapseAriaLabel={collapseAriaLabel}
+							expandAriaLabel={t(expandAriaLabel)}
+							collapseAriaLabel={t(collapseAriaLabel)}
 						/>
 					</div>
 				) : (
@@ -123,8 +128,8 @@ export const BackPanelLayout = ({
 							<PanelCollapseToggle
 								collapsed={false}
 								onToggle={toggleCollapsed}
-								expandAriaLabel={expandAriaLabel}
-								collapseAriaLabel={collapseAriaLabel}
+								expandAriaLabel={t(expandAriaLabel)}
+								collapseAriaLabel={t(collapseAriaLabel)}
 							/>
 						</div>
 						<div

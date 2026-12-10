@@ -21,14 +21,15 @@ import type { User } from '@/types/auth';
 import { MAX_GROUP_NAME_LENGTH, type Group } from '@/types/groups';
 import type { TableColumn } from '@/types/table';
 import { invalidateOwners } from '@/lib/queries/owners';
+import { useI18n } from '@/i18n/useI18n';
 
 const GROUP_COLORS: readonly ColorOption[] = [
-	{ value: '#0ea5e9', label: 'Sky', colorClass: 'bg-sky-500' },
-	{ value: '#8b5cf6', label: 'Violet', colorClass: 'bg-violet-500' },
-	{ value: '#ec4899', label: 'Pink', colorClass: 'bg-pink-500' },
-	{ value: '#f97316', label: 'Orange', colorClass: 'bg-orange-500' },
-	{ value: '#14b8a6', label: 'Teal', colorClass: 'bg-teal-500' },
-	{ value: '#eab308', label: 'Amber', colorClass: 'bg-yellow-500' },
+	{ value: '#0ea5e9', label: 'settings.colorSky', colorClass: 'bg-sky-500' },
+	{ value: '#8b5cf6', label: 'settings.colorViolet', colorClass: 'bg-violet-500' },
+	{ value: '#ec4899', label: 'settings.colorPink', colorClass: 'bg-pink-500' },
+	{ value: '#f97316', label: 'settings.colorOrange', colorClass: 'bg-orange-500' },
+	{ value: '#14b8a6', label: 'settings.colorTeal', colorClass: 'bg-teal-500' },
+	{ value: '#eab308', label: 'settings.colorAmber', colorClass: 'bg-yellow-500' },
 ];
 
 const DEFAULT_GROUP_COLOR = GROUP_COLORS[0].value;
@@ -81,6 +82,7 @@ type GroupsSectionProps = {
 };
 
 export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSectionProps) => {
+	const { t } = useI18n();
 	const queryClient = useQueryClient();
 	const [groups, setGroups] = useState<Group[]>([]);
 	const [loading, setLoading] = useState(true);
@@ -97,7 +99,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 		const result = await groupsApi.getAll();
 		if (!isCurrent()) return;
 		if (result.error) {
-			setLoadError(messageOf(result, 'Failed to load groups.'));
+			setLoadError(messageOf(result, t('settings.failedToLoadGroups')));
 			setGroups([]);
 		} else {
 			setLoadError(null);
@@ -189,7 +191,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 				: await groupsApi.update(draft.id, input);
 		setSaving(false);
 		if (result.error || result.data == null) {
-			setSubmitError(messageOf(result, 'Could not save the group.'));
+			setSubmitError(messageOf(result, t('settings.couldNotSaveTheGroup')));
 			return;
 		}
 		setDraft(null);
@@ -204,7 +206,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 		const result = await groupsApi.delete(pendingDelete.id);
 		setDeleting(false);
 		if (result.error) {
-			setDeleteError(messageOf(result, 'Could not delete the group.'));
+			setDeleteError(messageOf(result, t('settings.couldNotDeleteTheGroup')));
 			return;
 		}
 		setPendingDelete(null);
@@ -215,7 +217,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 	const columns: TableColumn<Group>[] = [
 		{
 			key: 'name',
-			header: 'Group',
+			header: t('settings.group'),
 			cell: (group) => (
 				<div className="flex items-center gap-2">
 					<span
@@ -235,14 +237,15 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 		},
 		{
 			key: 'role',
-			header: 'Role',
+			header: t('settings.role'),
 			width: 'w-28',
 			nowrap: true,
-			cell: (group) => (group.role === Role.Admin ? 'Admin' : 'Viewer'),
+			cell: (group) =>
+				group.role === Role.Admin ? t('settings.admin') : t('settings.viewer'),
 		},
 		{
 			key: 'members',
-			header: 'Members',
+			header: t('settings.members'),
 			cell: (group) => (
 				<span className="text-secondary" title={memberNames(group)}>
 					{memberNames(group)}
@@ -251,44 +254,46 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 		},
 		{
 			key: 'actions',
-			header: 'Actions',
+			header: t('settings.actions'),
 			width: 'w-16',
 			nowrap: true,
 			headerClassName: 'text-right',
-			cell: (group) => (
-				<div className="flex justify-end">
-					<PopoverMenu
-						items={[
-							{
-								label: 'Edit',
-								icon: <Icon name={IconName.Pencil} className="h-3.5 w-3.5" />,
-								onClick: () => openEdit(group),
-							},
-							{
-								label: 'Delete',
-								icon: <Icon name={IconName.Trash} className="h-3.5 w-3.5" />,
-								onClick: () => {
-									setDeleteError(null);
-									setPendingDelete(group);
+			cell: (group) => {
+				return (
+					<div className="flex justify-end">
+						<PopoverMenu
+							items={[
+								{
+									label: t('settings.edit'),
+									icon: <Icon name={IconName.Pencil} className="h-3.5 w-3.5" />,
+									onClick: () => openEdit(group),
 								},
-								danger: true,
-							},
-						]}
-						trigger={({ toggle }) => (
-							<Button
-								theme={ButtonTheme.IconNeutral}
-								size={Size.SMALL}
-								iconOnly
-								type="button"
-								onClick={toggle}
-								aria-label={`Actions for ${group.name}`}
-							>
-								<Icon name={IconName.DotsVertical} className="h-4 w-4" />
-							</Button>
-						)}
-					/>
-				</div>
-			),
+								{
+									label: t('settings.delete'),
+									icon: <Icon name={IconName.Trash} className="h-3.5 w-3.5" />,
+									onClick: () => {
+										setDeleteError(null);
+										setPendingDelete(group);
+									},
+									danger: true,
+								},
+							]}
+							trigger={({ toggle }) => (
+								<Button
+									theme={ButtonTheme.IconNeutral}
+									size={Size.SMALL}
+									iconOnly
+									type="button"
+									onClick={toggle}
+									aria-label={t('settings.actionsFor', { name: group.name })}
+								>
+									<Icon name={IconName.DotsVertical} className="h-4 w-4" />
+								</Button>
+							)}
+						/>
+					</div>
+				);
+			},
 		},
 	];
 
@@ -298,9 +303,9 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 		<section className="mt-10">
 			<div className="mb-4 flex items-start justify-between gap-4">
 				<div>
-					<h2 className="text-xl font-semibold text-heading">Groups</h2>
+					<h2 className="text-xl font-semibold text-heading">{t('settings.groups')}</h2>
 					<p className="mt-1 text-xs text-secondary">
-						A group has its own role. Members keep the role on their account.
+						{t('settings.aGroupHasItsOwnRoleMembersKeepTheRoleOnTheirAccount')}
 					</p>
 				</div>
 				<Button
@@ -309,7 +314,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 					type="button"
 					onClick={openCreate}
 				>
-					Create group
+					{t('settings.createGroup')}
 				</Button>
 			</div>
 
@@ -320,7 +325,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 			) : null}
 
 			{loading ? (
-				<div role="status" aria-label="Loading groups">
+				<div role="status" aria-label={t('settings.loadingGroups')}>
 					<SkeletonTable columns={4} rows={4} />
 				</div>
 			) : (
@@ -329,15 +334,15 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 					rows={groups}
 					rowKey={(group) => group.id}
 					layout="auto"
-					emptyMessage="No Groups Found"
+					emptyMessage={t('settings.noGroupsFound')}
 				/>
 			)}
 
 			<ModalCreateNewItem
 				open={draft != null}
 				onClose={closeDraft}
-				title={draft?.id == null ? 'Create Group' : 'Edit Group'}
-				submitLabel={draft?.id == null ? 'Create' : 'Save'}
+				title={draft?.id == null ? t('settings.createGroup') : t('settings.editGroup')}
+				submitLabel={draft?.id == null ? t('settings.create') : t('settings.save')}
 				canSubmit={canSave}
 				onSubmit={save}
 				className="w-[560px] max-w-full"
@@ -346,7 +351,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 					<>
 						<div>
 							<label htmlFor="group-name" className={labelClassName}>
-								Name
+								{t('settings.name')}
 								<span className="ml-2 font-normal text-secondary">
 									(Max. {MAX_GROUP_NAME_LENGTH})
 								</span>
@@ -360,13 +365,13 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 									setDraft({ ...draft, name: event.target.value });
 									setSubmitError(null);
 								}}
-								placeholder="Finance"
+								placeholder={t('settings.finance')}
 								className={inputClassName}
 							/>
 						</div>
 						<div>
 							<label htmlFor="group-description" className={labelClassName}>
-								Description
+								{t('settings.description')}
 							</label>
 							<textarea
 								id="group-description"
@@ -380,7 +385,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 						</div>
 						<div className="flex items-end gap-4">
 							<div>
-								<span className={labelClassName}>Color</span>
+								<span className={labelClassName}>{t('settings.color')}</span>
 								<ColorPicker
 									colors={GROUP_COLORS}
 									value={draft.color}
@@ -389,7 +394,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 							</div>
 							<div className="min-w-0 flex-1">
 								<label htmlFor="group-role" className={labelClassName}>
-									Role
+									{t('settings.role')}
 								</label>
 								<select
 									id="group-role"
@@ -399,17 +404,21 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 										setDraft({ ...draft, role: asRole(event.target.value) })
 									}
 								>
-									<option value={Role.Viewer}>Viewer</option>
-									<option value={Role.Admin}>Admin</option>
+									<option value={Role.Viewer}>{t('settings.viewer')}</option>
+									<option value={Role.Admin}>{t('settings.admin')}</option>
 								</select>
 							</div>
 						</div>
 						<div>
-							<span className={labelClassName}>Members</span>
+							<span className={labelClassName}>{t('settings.members')}</span>
 							{usersLoading ? (
-								<p className="text-xs text-secondary">Loading users…</p>
+								<p className="text-xs text-secondary">
+									{t('settings.loadingUsers')}
+								</p>
 							) : sortedUsers.length === 0 ? (
-								<p className="text-xs text-secondary">No users to add.</p>
+								<p className="text-xs text-secondary">
+									{t('settings.noUsersToAdd')}
+								</p>
 							) : (
 								<ul className="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
 									{sortedUsers.map((user) => {
@@ -455,11 +464,11 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 
 			<ConfirmModal
 				open={pendingDelete != null}
-				title="Delete Group"
+				title={t('settings.deleteGroup')}
 				message={
 					pendingDelete == null
 						? ''
-						: `Delete group "${pendingDelete.name}"? Members keep their accounts.`
+						: t('settings.deleteGroupConfirm', { name: pendingDelete.name })
 				}
 				onConfirm={confirmDelete}
 				onCancel={() => {

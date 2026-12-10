@@ -7,9 +7,11 @@ import { type FC, useState } from 'react';
 import { ChevronLeft, ChevronRight } from '@/adapters/ui/icons';
 import { ResultChart } from './ResultChart';
 import type { ChartCarouselSpec } from './types';
+import { useI18n } from '@/i18n/useI18n';
 
 /** A pageable set of related line charts (e.g. several peers' trends over time). */
 export const ResultChartCarousel: FC<{ spec: ChartCarouselSpec }> = ({ spec }) => {
+	const { t } = useI18n();
 	const [index, setIndex] = useState(0);
 	const count = spec.charts.length;
 
@@ -28,8 +30,8 @@ export const ResultChartCarousel: FC<{ spec: ChartCarouselSpec }> = ({ spec }) =
 					<button
 						type="button"
 						className="result-chart-carousel-button"
-						aria-label="Previous Chart"
-						title="Previous Chart"
+						aria-label={t('ResultChart.resultchartPreviouschart')}
+						title={t('ResultChart.resultchartPreviouschart')}
 						onClick={previous}
 					>
 						<ChevronLeft className="h-4 w-4" />
@@ -40,8 +42,8 @@ export const ResultChartCarousel: FC<{ spec: ChartCarouselSpec }> = ({ spec }) =
 					<button
 						type="button"
 						className="result-chart-carousel-button"
-						aria-label="Next Chart"
-						title="Next Chart"
+						aria-label={t('ResultChart.resultchartNextchart')}
+						title={t('ResultChart.resultchartNextchart')}
 						onClick={next}
 					>
 						<ChevronRight className="h-4 w-4" />

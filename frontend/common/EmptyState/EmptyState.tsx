@@ -2,12 +2,19 @@
 // All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
+'use client';
+
 import type { ReactNode } from 'react';
 
 import { Button } from '@/common/Button';
 import { Icon, IconName } from '@/common/icons';
 import { ButtonTheme, Size } from '@/enums/button';
 import { EmptyStateVariant } from '@/enums/emptyState';
+import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
+
+const localize = (t: (key: string) => string, node: ReactNode): ReactNode =>
+	typeof node === 'string' ? translateIfKey(t, node) : node;
 
 export type EmptyStateAction = {
 	label: string;
@@ -73,12 +80,13 @@ export const EmptyState = ({
 	variant = EmptyStateVariant.Dashed,
 	className = '',
 }: EmptyStateProps) => {
+	const { t } = useI18n();
 	const styles = variantStyles[variant];
 	const iconPosition = action?.icon ? 'left' : undefined;
 	const actionContent = action && (
 		<>
 			{action.icon && <Icon name={action.icon} className="h-4 w-4" />}
-			{action.label}
+			{translateIfKey(t, action.label)}
 		</>
 	);
 
@@ -94,8 +102,10 @@ export const EmptyState = ({
 		>
 			{illustration ??
 				(icon && <Icon name={icon} className={`${styles.icon} text-disabled `} />)}
-			<p className={styles.title}>{title}</p>
-			{description && <p className={`max-w-sm ${styles.description}`}>{description}</p>}
+			<p className={styles.title}>{localize(t, title)}</p>
+			{description && (
+				<p className={`max-w-sm ${styles.description}`}>{localize(t, description)}</p>
+			)}
 			{action && (
 				<Button
 					theme={action.theme ?? ButtonTheme.Primary}

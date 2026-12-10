@@ -6,9 +6,11 @@ import type { Metadata } from 'next';
 import { SettingsPanelLayout } from '@/components/settings/SettingsPanelLayout';
 import { requireAdmin } from '@/auth/auth-guards';
 import { readConnectionsEnvSource } from '@/lib/server/connections';
+import { getT } from '@/i18n/server';
 
-export const metadata: Metadata = {
-	title: 'Settings',
+export const generateMetadata = async (): Promise<Metadata> => {
+	const t = await getT();
+	return { title: t('nav.settings') };
 };
 
 // The entire Settings section (Connections, Zones, Users, SSO) is admin-only.

@@ -2,6 +2,8 @@
 // All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
+'use client';
+
 import type { HTMLAttributes, KeyboardEvent } from 'react';
 
 import { Size } from '@/enums/button';
@@ -30,26 +32,28 @@ export const ColorSwatch = ({
 	selected = false,
 	onKeyDown,
 	...props
-}: ColorSwatchProps) => (
-	<div
-		{...props}
-		role="button"
-		tabIndex={0}
-		aria-pressed={selected || undefined}
-		onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-			if (event.key === 'Enter' || event.key === ' ') {
-				event.preventDefault();
-				event.currentTarget.click();
-			}
-			onKeyDown?.(event);
-		}}
-		className={[
-			'cursor-pointer rounded-full border-2 transition hover:scale-105',
-			sizeClasses[size],
-			selected
-				? 'border-zinc-900 ring-2 ring-action/60 dark:border-heading'
-				: 'border-white/80 ring-1 ring-zinc-200 dark:border-zinc-900 dark:ring-zinc-700',
-			colorClass,
-		].join(' ')}
-	/>
-);
+}: ColorSwatchProps) => {
+	return (
+		<div
+			{...props}
+			role="button"
+			tabIndex={0}
+			aria-pressed={selected || undefined}
+			onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+				if (event.key === 'Enter' || event.key === ' ') {
+					event.preventDefault();
+					event.currentTarget.click();
+				}
+				onKeyDown?.(event);
+			}}
+			className={[
+				'cursor-pointer rounded-full border-2 transition hover:scale-105',
+				sizeClasses[size],
+				selected
+					? 'border-zinc-900 ring-2 ring-action/60 dark:border-heading'
+					: 'border-white/80 ring-1 ring-zinc-200 dark:border-zinc-900 dark:ring-zinc-700',
+				colorClass,
+			].join(' ')}
+		/>
+	);
+};

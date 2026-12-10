@@ -6,13 +6,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useI18n } from '@/i18n/useI18n';
 
 const tabs = [
-	{ href: '/admin/users', label: 'Users' },
-	{ href: '/admin/sso', label: 'Single Sign-On' },
+	{ href: '/admin/users', labelKey: 'nav.users' },
+	{ href: '/admin/sso', labelKey: 'nav.singleSignOn' },
 ];
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {
+	const { t } = useI18n();
 	const pathname = usePathname();
 
 	return (
@@ -30,7 +32,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
 									: 'border-transparent text-secondary hover:text-body'
 							}`}
 						>
-							{tab.label}
+							{t(tab.labelKey)}
 						</Link>
 					);
 				})}

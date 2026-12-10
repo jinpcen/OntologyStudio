@@ -21,7 +21,15 @@ import { fieldStatus } from '@/lib/certification';
 import { entityOwnerSection } from '@/lib/owners';
 import { entityTagsSection } from '@/lib/tags';
 import { OwnerPermission, type Owner } from '@/types/owners';
+import type { TableType } from '@/enums/datasources';
+import type { TranslateFn } from '@/i18n/translate';
 import { sampleValuesEditable, sampleValuesReadOnlyHint } from '@/lib/column-types';
+
+const TABLE_TYPE_LABEL: Record<TableType, string> = {
+	'base table': 'treeFocus.typeBaseTable',
+	view: 'treeFocus.typeView',
+	'materialized view': 'treeFocus.typeMaterializedView',
+};
 
 export type TreeResolved =
 	| { type: TreeFocusState.NONE }
@@ -86,6 +94,7 @@ export function resolveTreeNode(focusId: string | null, databases: Database[]): 
 }
 
 function baseCardsForEntity(
+	t: TranslateFn,
 	description: string,
 	items: { label: string; value: string; icon?: IconName }[],
 	certification?: ComposerCertification,
@@ -94,7 +103,7 @@ function baseCardsForEntity(
 		{
 			type: ComposerSectionKind.TEXT_CARD,
 			id: 'description',
-			title: 'Description',
+			title: t('treeFocus.description'),
 			body: description,
 			editable: true,
 			certification,
@@ -102,7 +111,7 @@ function baseCardsForEntity(
 		{
 			type: ComposerSectionKind.INFO_GRID,
 			id: 'information',
-			title: 'Information',
+			title: t('treeFocus.information'),
 			items,
 		},
 	];
@@ -117,6 +126,7 @@ function baseCardsForEntity(
  * right answer for a caller that knows the focus is one of those.
  */
 export function buildTreeFocusPageFormat(
+	t: TranslateFn,
 	focusId: string | null,
 	databases: Database[],
 	tagOptions: TagChip[] = [],
@@ -129,12 +139,12 @@ export function buildTreeFocusPageFormat(
 			{
 				type: ComposerSectionKind.LOADING_PANEL,
 				id: 'tree-focus-loading',
-				message: 'Loading catalog details…',
+				message: t('treeFocus.loadingCatalogDetails'),
 			},
 		];
 		return {
 			sections,
-			header: { header: { title: 'Loading…' } },
+			header: { header: { title: t('treeFocus.loading') } },
 		};
 	}
 
@@ -143,22 +153,22 @@ export function buildTreeFocusPageFormat(
 			{
 				type: ComposerSectionKind.TEXT_CARD,
 				id: 'catalog-intro',
-				title: 'Catalog',
+				title: t('treeFocus.catalog'),
 				body:
 					databases.length === 0
-						? 'No databases are available yet.'
-						: 'Choose a database in the tree or pick one from the table below.',
+						? t('treeFocus.noDatabasesAvailable')
+						: t('treeFocus.chooseADatabase'),
 			},
 		];
 		if (databases.length > 0) {
 			sections.push({
 				type: ComposerSectionKind.DATA_TABLE,
 				id: 'all-databases',
-				title: `Databases (${databases.length})`,
+				title: t('treeFocus.databasesCount', { count: databases.length }),
 				rowIdKey: 'id',
 				columns: [
-					{ key: 'name', label: 'Name' },
-					{ key: 'schemas', label: 'Schemas' },
+					{ key: 'name', label: t('dataPage.name') },
+					{ key: 'schemas', label: t('treeFocus.schemas') },
 				],
 				rows: databases.map((database) => ({
 					id: database.id,
@@ -169,7 +179,7 @@ export function buildTreeFocusPageFormat(
 		}
 		return {
 			sections,
-			header: { header: { title: 'All Data', icon: IconName.Database } },
+			header: { header: { title: t('dataPage.allData'), icon: IconName.Database } },
 		};
 	}
 
@@ -179,18 +189,18 @@ export function buildTreeFocusPageFormat(
 		case DataModels.DB: {
 			const { database } = resolvedFocus;
 			sections.push(
-				...baseCardsForEntity(database.description ?? '', [
-					{ label: 'Schemas', value: String(database.schemas.length) },
+				...baseCardsForEntity(t, database.description ?? '', [
+					{ label: t('treeFocus.schemas'), value: String(database.schemas.length) },
 				]),
 			);
 			sections.push({
 				type: ComposerSectionKind.DATA_TABLE,
 				id: 'child-schemas',
-				title: `Schemas (${database.schemas.length})`,
+				title: t('treeFocus.schemasCount', { count: database.schemas.length }),
 				rowIdKey: 'id',
 				columns: [
-					{ key: 'name', label: 'Name' },
-					{ key: 'tables', label: 'Tables' },
+					{ key: 'name', label: t('dataPage.name') },
+					{ key: 'tables', label: t('dataPage.tables') },
 				],
 				rows: database.schemas.map((schema) => ({
 					id: schema.id,
@@ -212,23 +222,23 @@ export function buildTreeFocusPageFormat(
 		case DataModels.SCHEMA: {
 			const { database, schema } = resolvedFocus;
 			sections.push(
-				...baseCardsForEntity(schema.description ?? '', [
-					{ label: 'Schema', value: schema.schema_name },
-					{ label: 'Database', value: database.name },
-					{ label: 'Tables', value: String(schema.tables_count) },
+				...baseCardsForEntity(t, schema.description ?? '', [
+					{ label: t('dataPage.schema'), value: schema.schema_name },
+					{ label: t('dataPage.database'), value: database.name },
+					{ label: t('dataPage.tables'), value: String(schema.tables_count) },
 				]),
 			);
 			sections.push({
 				type: ComposerSectionKind.DATA_TABLE,
 				id: 'child-tables',
-				title: `Tables (${schema.tables.length})`,
+				title: t('treeFocus.tablesCount', { count: schema.tables.length }),
 				rowIdKey: 'id',
 				columns: [
-					{ key: 'name', label: 'Name' },
-					{ key: 'columns', label: 'Columns' },
+					{ key: 'name', label: t('dataPage.name') },
+					{ key: 'columns', label: t('dataPage.columns') },
 					{
 						key: 'certification',
-						label: 'Certification',
+						label: t('dataPage.certification'),
 						type: ComposerColumnType.CERTIFICATION,
 						align: 'center',
 					},
@@ -254,47 +264,57 @@ export function buildTreeFocusPageFormat(
 		}
 		case DataModels.TABLE: {
 			const { table } = resolvedFocus;
-			const tableInfo = catalogNodeInfo[getTableType(table.table_type)];
-			const tableTypeLabel = tableInfo.title;
+			const tableType = getTableType(table.table_type);
+			const tableInfo = catalogNodeInfo[tableType];
+			const tableTypeLabel = t(TABLE_TYPE_LABEL[tableType] ?? 'dataPage.type');
 			sections.push(
 				...baseCardsForEntity(
+					t,
 					table.description ?? '',
 					[
-						{ label: 'Type', value: tableTypeLabel, icon: tableInfo.icon },
-						{ label: 'Schema', value: table.schema_name, icon: IconName.Schema },
-						{ label: 'Database', value: table.database_name, icon: IconName.Database },
+						{ label: t('dataPage.type'), value: tableTypeLabel, icon: tableInfo.icon },
 						{
-							label: 'Columns',
+							label: t('dataPage.schema'),
+							value: table.schema_name,
+							icon: IconName.Schema,
+						},
+						{
+							label: t('dataPage.database'),
+							value: table.database_name,
+							icon: IconName.Database,
+						},
+						{
+							label: t('dataPage.columns'),
 							value: String(table.columns_count),
 							icon: IconName.Column,
 						},
 					],
 					{
 						certified: table.description_certified === true,
-						entity: { label: 'Table', icon: IconName.Table },
+						entity: { label: t('dataPage.table'), icon: IconName.Table },
 					},
 				),
 			);
 			sections.push({
 				type: ComposerSectionKind.DATA_TABLE,
 				id: 'child-columns',
-				title: `Columns (${table.columns.length})`,
+				title: t('treeFocus.columnsCount', { count: table.columns.length }),
 				rowIdKey: 'id',
 				columns: [
 					{
 						key: 'data_type',
-						label: 'Type',
+						label: t('dataPage.type'),
 						type: ComposerColumnType.DATA_TYPE,
 						align: 'center',
 					},
-					{ key: 'name', label: 'Name' },
+					{ key: 'name', label: t('dataPage.name') },
 					{
 						key: 'certification',
-						label: 'Certification',
+						label: t('dataPage.certification'),
 						type: ComposerColumnType.CERTIFICATION,
 						align: 'center',
 					},
-					{ key: 'tags', label: 'Tags', type: ComposerColumnType.TAGS },
+					{ key: 'tags', label: t('dataPage.tags'), type: ComposerColumnType.TAGS },
 				],
 				rows: table.columns.map((column) => ({
 					id: column.id,
@@ -319,8 +339,8 @@ export function buildTreeFocusPageFormat(
 						table.owner_id,
 						owners,
 						OwnerPermission.catalog,
-						undefined,
-						'Table Owner',
+						true,
+						t('treeFocus.tableOwner'),
 					),
 					tags: entityTagsSection(table.tags, tagOptions),
 				}),
@@ -333,18 +353,18 @@ export function buildTreeFocusPageFormat(
 				{
 					type: ComposerSectionKind.TEXT_CARD,
 					id: 'description',
-					title: 'Description',
+					title: t('treeFocus.description'),
 					body: column.description ?? '',
 					editable: true,
 					certification: {
 						certified: column.description_certified === true,
-						entity: { label: 'Column', icon: IconName.Column },
+						entity: { label: t('treeFocus.column'), icon: IconName.Column },
 					},
 				},
 				{
 					type: ComposerSectionKind.TAG_LIST,
 					id: 'sample_values',
-					title: 'Sample Values',
+					title: t('treeFocus.sampleValues'),
 					values: Array.isArray(column.sample_values) ? column.sample_values : [],
 					editable: samplesEditable,
 					hint: samplesEditable ? undefined : sampleValuesReadOnlyHint(column.data_type),
@@ -352,17 +372,25 @@ export function buildTreeFocusPageFormat(
 				{
 					type: ComposerSectionKind.INFO_GRID,
 					id: 'information',
-					title: 'Information',
+					title: t('treeFocus.information'),
 					items: [
-						{ label: 'Column', value: column.column_name, icon: IconName.Column },
 						{
-							label: 'Data Type',
+							label: t('treeFocus.column'),
+							value: column.column_name,
+							icon: IconName.Column,
+						},
+						{
+							label: t('treeFocus.dataType'),
 							value: column.data_type?.trim() ? column.data_type : '—',
 							icon: IconName.Info,
 						},
-						{ label: 'Table', value: column.table_name, icon: IconName.Table },
 						{
-							label: 'Position',
+							label: t('dataPage.table'),
+							value: column.table_name,
+							icon: IconName.Table,
+						},
+						{
+							label: t('treeFocus.position'),
 							value: String(column.ordinal_position),
 							icon: IconName.Description,
 						},
@@ -385,7 +413,7 @@ export function buildTreeFocusPageFormat(
 						owners,
 						OwnerPermission.catalog,
 						false,
-						'Table Owner',
+						t('treeFocus.tableOwner'),
 					),
 					tags: entityTagsSection(column.tags, tagOptions),
 				}),

@@ -15,6 +15,7 @@ import { ButtonTheme, SelectButtonTheme, Size } from '@/enums/button';
 import { PopoverAlign } from '@/enums/popover';
 import { mergeSchemasIntoDatabase } from '@/lib/data/datasource-tree-merge';
 import type { Database } from '@/types/datasources';
+import { useI18n } from '@/i18n/useI18n';
 
 export type DataFilterProps = {
 	/** Database and schema ids in one list; null is the whole catalog. */
@@ -83,6 +84,7 @@ const toDataIds = (databases: Database[], selection: Set<string>): string[] => {
  * picker goes on offering every kind, and the tabs report what was found.
  */
 export const DataFilter = ({ selected, onChange }: DataFilterProps) => {
+	const { t } = useI18n();
 	const [databases, setDatabases] = useState<Database[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [failed, setFailed] = useState(false);
@@ -131,14 +133,19 @@ export const DataFilter = ({ selected, onChange }: DataFilterProps) => {
 	// count here is of databases and schemas mixed, stored at whichever level
 	// describes the selection, so "Selected (2)" could mean two schemas or two
 	// whole databases.
-	const summary = selected === null ? 'All' : selected.length === 0 ? 'None' : 'Filtered';
+	const summary =
+		selected === null
+			? t('discoveryPage.all')
+			: selected.length === 0
+				? t('common.none')
+				: t('discoveryPage.filtered');
 
 	const emptyMessage = failed
-		? 'Could not load databases'
+		? t('discoveryPage.couldNotLoadDatabases')
 		: loading
-			? 'Loading databases…'
+			? t('discoveryPage.loadingDatabases')
 			: databases.length === 0
-				? 'No databases are connected'
+				? t('discoveryPage.noDatabasesAreConnected')
 				: null;
 
 	return (
@@ -149,54 +156,62 @@ export const DataFilter = ({ selected, onChange }: DataFilterProps) => {
 			// schema is read at an indent and a name truncated at 56 leaves
 			// nothing of it.
 			panelClassName="w-72 p-1"
-			trigger={({ open, toggle: togglePanel }) => (
-				<SelectButton
-					theme={SelectButtonTheme.SelectField}
-					onClick={togglePanel}
-					aria-expanded={open}
-					aria-label="Filter by database or schema"
-				>
-					<span className="truncate">{summary}</span>
-					<Icon
-						name={IconName.ChevronRight}
-						className="h-4 w-4 shrink-0 rotate-90 text-secondary"
-					/>
-				</SelectButton>
-			)}
-		>
-			{() => (
-				<div className="flex flex-col">
-					<div className="flex items-center justify-between gap-2 px-2 py-1">
-						<span className="text-xs font-semibold text-secondary">Filter By</span>
-						<Button
-							theme={ButtonTheme.Minimal}
-							size={Size.SMALL}
-							type="button"
-							onClick={() => onChange(selected === null ? [] : null)}
-							disabled={emptyMessage !== null}
-						>
-							{selected === null ? 'Deselect All' : 'Select All'}
-						</Button>
-					</div>
-					{emptyMessage !== null ? (
-						<p className="px-2 py-3 text-center text-xs text-secondary">
-							{emptyMessage}
-						</p>
-					) : (
-						<DataTreeSelect
-							databases={databases}
-							selectedItems={treeSelection}
-							onSelectedItemsChange={handleSelectionChange}
-							onLoadSchemas={loadSchemas}
-							// Never called: tables are not shown, so nothing
-							// asks for them.
-							onLoadTables={async () => {}}
-							showTables={false}
-							framed={false}
+			trigger={({ open, toggle: togglePanel }) => {
+				return (
+					<SelectButton
+						theme={SelectButtonTheme.SelectField}
+						onClick={togglePanel}
+						aria-expanded={open}
+						aria-label={t('discoveryPage.filterByDatabaseOrSchema')}
+					>
+						<span className="truncate">{summary}</span>
+						<Icon
+							name={IconName.ChevronRight}
+							className="h-4 w-4 shrink-0 rotate-90 text-secondary"
 						/>
-					)}
-				</div>
-			)}
+					</SelectButton>
+				);
+			}}
+		>
+			{() => {
+				return (
+					<div className="flex flex-col">
+						<div className="flex items-center justify-between gap-2 px-2 py-1">
+							<span className="text-xs font-semibold text-secondary">
+								{t('discoveryPage.filterBy')}
+							</span>
+							<Button
+								theme={ButtonTheme.Minimal}
+								size={Size.SMALL}
+								type="button"
+								onClick={() => onChange(selected === null ? [] : null)}
+								disabled={emptyMessage !== null}
+							>
+								{selected === null
+									? t('discoveryPage.deselectAll')
+									: t('discoveryPage.selectAll')}
+							</Button>
+						</div>
+						{emptyMessage !== null ? (
+							<p className="px-2 py-3 text-center text-xs text-secondary">
+								{emptyMessage}
+							</p>
+						) : (
+							<DataTreeSelect
+								databases={databases}
+								selectedItems={treeSelection}
+								onSelectedItemsChange={handleSelectionChange}
+								onLoadSchemas={loadSchemas}
+								// Never called: tables are not shown, so nothing
+								// asks for them.
+								onLoadTables={async () => {}}
+								showTables={false}
+								framed={false}
+							/>
+						)}
+					</div>
+				);
+			}}
 		</Popover>
 	);
 };

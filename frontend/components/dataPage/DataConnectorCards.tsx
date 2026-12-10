@@ -32,20 +32,24 @@ import type {
 	DataConnectorCardsProps,
 } from '@/types/dataConnectors';
 import type { Database } from '@/types/datasources';
+import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
 
 const CARD_DATE_FORMAT = 'DD MMM, YYYY';
 
 const dateOrDash = (value: string | null | undefined): string =>
 	value ? formatDate(value, CARD_DATE_FORMAT) : '—';
 
-const CardRow = ({ label, children }: CardRowProps) => (
-	<div className="flex h-8 items-center justify-between py-0.5 text-sm">
-		<span className="min-w-[70px] shrink-0 whitespace-nowrap text-[#5a5e64] dark:text-[#b8b8c1]">
-			{label}
-		</span>
-		<span className="min-w-0 text-[#2b3036] dark:text-[#f0f0f3]">{children}</span>
-	</div>
-);
+const CardRow = ({ label, children }: CardRowProps) => {
+	return (
+		<div className="flex h-8 items-center justify-between py-0.5 text-sm">
+			<span className="min-w-[70px] shrink-0 whitespace-nowrap text-[#5a5e64] dark:text-[#b8b8c1]">
+				{label}
+			</span>
+			<span className="min-w-0 text-[#2b3036] dark:text-[#f0f0f3]">{children}</span>
+		</div>
+	);
+};
 
 /** The icon for a connector's type; the generic database icon when it has none. */
 const connectorIcon = (database: Database): IconName =>
@@ -53,10 +57,11 @@ const connectorIcon = (database: Database): IconName =>
 
 /** The connector's type as text, for assistive technology. */
 const connectorTypeLabel = (database: Database): string =>
-	database.dialect === ConnectionType.SNOWFLAKE ? 'Snowflake' : 'Database';
+	database.dialect === ConnectionType.SNOWFLAKE ? 'Snowflake' : 'dataPage.database';
 
 /** One connector: its icon and name, then owner, created and last-pulled. */
 const ConnectorCard = ({ database, owners }: ConnectorCardProps) => {
+	const { t } = useI18n();
 	return (
 		<Link
 			href={catalogPathFromFocusId(database.id)}
@@ -75,11 +80,11 @@ const ConnectorCard = ({ database, owners }: ConnectorCardProps) => {
 				</div>
 			</div>
 			<div className="flex flex-col px-5 pb-5">
-				<CardRow label="Owner">
+				<CardRow label={t('dataPage.owner')}>
 					<OwnerLabel owner={findOwner(owners, database.owner_id)} inheritColor />
 				</CardRow>
-				<CardRow label="Created">{dateOrDash(database.created)}</CardRow>
-				<CardRow label="Last Pulled">{dateOrDash(database.pulled)}</CardRow>
+				<CardRow label={t('dataPage.created')}>{dateOrDash(database.created)}</CardRow>
+				<CardRow label={t('dataPage.lastPulled')}>{dateOrDash(database.pulled)}</CardRow>
 			</div>
 		</Link>
 	);
@@ -87,16 +92,19 @@ const ConnectorCard = ({ database, owners }: ConnectorCardProps) => {
 
 /** The list layout: one row per connector, same fields as the card. */
 const ConnectorList = ({ databases, owners }: ConnectorListProps) => {
+	const { t } = useI18n();
 	return (
 		<div className={TABLE_FRAME}>
 			<table className="w-full border-collapse text-sm">
 				<thead>
 					<tr>
-						<th className={`${TABLE_HEADER_CELL} w-px text-center`}>Type</th>
-						<th className={TABLE_HEADER_CELL}>Name</th>
-						<th className={`${TABLE_HEADER_CELL} w-px`}>Owner</th>
-						<th className={`${TABLE_HEADER_CELL} w-px`}>Created At</th>
-						<th className={`${TABLE_HEADER_CELL} w-px`}>Last Pulled</th>
+						<th className={`${TABLE_HEADER_CELL} w-px text-center`}>
+							{t('dataPage.type')}
+						</th>
+						<th className={TABLE_HEADER_CELL}>{t('dataPage.name')}</th>
+						<th className={`${TABLE_HEADER_CELL} w-px`}>{t('dataPage.owner')}</th>
+						<th className={`${TABLE_HEADER_CELL} w-px`}>{t('dataPage.createdAt')}</th>
+						<th className={`${TABLE_HEADER_CELL} w-px`}>{t('dataPage.lastPulled')}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -108,7 +116,9 @@ const ConnectorList = ({ databases, owners }: ConnectorListProps) => {
 									className="mx-auto h-6 w-6"
 									aria-hidden
 								/>
-								<span className="sr-only">{connectorTypeLabel(database)}</span>
+								<span className="sr-only">
+									{translateIfKey(t, connectorTypeLabel(database))}
+								</span>
 							</td>
 							<td className={TABLE_CELL}>
 								<Link
@@ -140,6 +150,7 @@ const ConnectorList = ({ databases, owners }: ConnectorListProps) => {
 
 /** The "All Data" landing page: connectors as cards or a list, with a toolbar. */
 export const DataConnectorCards = ({ databases, owners }: DataConnectorCardsProps) => {
+	const { t } = useI18n();
 	const [query, setQuery] = useState('');
 	const [view, setView] = useCatalogView();
 
@@ -157,7 +168,7 @@ export const DataConnectorCards = ({ databases, owners }: DataConnectorCardsProp
 			<CatalogToolbar
 				query={query}
 				onQueryChange={setQuery}
-				searchLabel="Search data connectors"
+				searchLabel={t('dataPage.searchDataConnectors')}
 				view={view}
 				onViewChange={setView}
 				onDownload={handleDownload}
