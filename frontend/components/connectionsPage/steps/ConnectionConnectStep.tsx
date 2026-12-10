@@ -161,7 +161,9 @@ export const ConnectionConnectStep = ({
 								/>
 								{encoded !== '' && (
 									<span className="text-xs text-secondary">
-										{`Loaded ${Math.round((encoded.length * 3) / 4 / 1024)} KB`}
+										{t('connectionsPage.loadedSize', {
+											size: Math.round((encoded.length * 3) / 4 / 1024),
+										})}
 									</span>
 								)}
 								{field.hint != null && (

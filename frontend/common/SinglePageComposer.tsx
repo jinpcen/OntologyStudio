@@ -67,6 +67,7 @@ import { Size, ButtonTheme } from '@/enums/button';
 import { TextVariant } from '@/enums/text';
 import { ToastVariant } from '@/enums/toast';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 import type { TranslateFn } from '@/i18n/translate';
 
 export type ComposerEditValue = string | string[];
@@ -211,6 +212,7 @@ const CatalogCard = ({
 	trailing?: ReactNode;
 	children: ReactNode;
 }) => {
+	const { t } = useI18n();
 	return (
 		<section
 			id={id}
@@ -237,7 +239,7 @@ const CatalogCard = ({
 					>
 						<button
 							type="button"
-							aria-label={`About ${title}`}
+							aria-label={t('common.about', { name: title })}
 							className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#2b3036] transition-colors hover:bg-[#f1f8e5] hover:text-[#76b900] dark:text-[#f0f0f3] dark:hover:bg-[#8ad21a]/12 dark:hover:text-[#8ad21a]"
 						>
 							<Icon name={IconName.Info} className="h-6 w-6" />
@@ -963,7 +965,10 @@ function renderComposerSection(
 							)}
 						</CatalogCard>
 						{section.certification?.entity ? (
-							<CatalogCard title="Certification" icon={IconName.CertificationMark}>
+							<CatalogCard
+								title={t('common.certification')}
+								icon={IconName.CertificationMark}
+							>
 								<div className="flex items-center justify-between gap-4 p-3 text-sm text-[#2b3036] dark:text-[#f0f0f3]">
 									<span className="flex items-center gap-1">
 										<Icon
@@ -1286,7 +1291,7 @@ function renderComposerSection(
 					className="flex min-h-[min(50dvh,420px)] flex-col items-center justify-center gap-4 rounded-lg border border-zinc-200/80 bg-surface-default/70 px-8 py-12 dark:border-zinc-700/80 dark:bg-zinc-950/40"
 					role="status"
 				>
-					<Spinner aria-label="Loading" />
+					<Spinner aria-label={t('common.loading')} />
 					<p className="text-sm font-semibold text-secondary">{section.message}</p>
 				</div>
 			);
@@ -1364,8 +1369,8 @@ function renderComposerSection(
 										}
 										console.log('edit sql section', section.id);
 									}}
-									aria-label={`Edit ${section.title}`}
-									title="Edit"
+									aria-label={t('common.editName', { name: section.title })}
+									title={t('common.edit')}
 								>
 									<Icon name={IconName.Pencil} className="h-4 w-4" />
 								</Button>
@@ -1568,7 +1573,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 			setSaving(false);
 
 			if (res.error) {
-				setSaveError(res.message ?? 'common.failedToSaveChanges');
+				setSaveError(localizedServerText(t, res.message, 'common.failedToSaveChanges'));
 				return;
 			}
 

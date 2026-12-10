@@ -15,6 +15,7 @@ import {
 	isValidSqlQueryTimeout,
 } from '@/lib/sqlQueryTimeout';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 /** The instance-wide SQL Query Timeout: a number, not a feature flag. */
 export const SqlQueryTimeoutCard = ({
@@ -42,7 +43,9 @@ export const SqlQueryTimeoutCard = ({
 		setSaving(false);
 
 		if (res.error) {
-			onError(res.message ?? t('settings.failedToUpdateSettingPleaseTryAgain'));
+			onError(
+				localizedServerText(t, res.message, 'settings.failedToUpdateSettingPleaseTryAgain'),
+			);
 			return;
 		}
 		setSeconds(res.seconds);

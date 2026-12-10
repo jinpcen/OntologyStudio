@@ -58,7 +58,7 @@ export const ColorPicker = ({
 								close();
 							}}
 							title={color.label}
-							aria-label={`Color ${color.label}`}
+							aria-label={t('common.colorName', { name: color.label })}
 						/>
 					))}
 				</div>

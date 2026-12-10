@@ -86,7 +86,9 @@ export const ConnectionInfoCard = ({
 									iconOnly
 									type="button"
 									onClick={toggle}
-									aria-label={`Actions for ${connection.database_name}`}
+									aria-label={t('connectionsPage.actionsFor', {
+										name: connection.database_name,
+									})}
 								>
 									<Icon name={IconName.DotsVertical} className="h-4 w-4" />
 								</Button>

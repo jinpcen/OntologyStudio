@@ -38,6 +38,7 @@ import {
 	CARD_SURFACE,
 } from './CatalogListParts';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 /** The design's date format for a schema's Added. */
 const addedOrNa = (value: string | null | undefined): string =>
@@ -136,7 +137,7 @@ const SchemaEditCard = ({ schema, owners, draft, onChange, disabled }: SchemaEdi
 					onChange={(event) => onChange({ description: event.target.value })}
 					rows={Math.max(1, description.split('\n').length)}
 					placeholder={t('dataPage.addADescription')}
-					aria-label={`Description of ${schema.schema_name}`}
+					aria-label={t('dataPage.descriptionOf', { name: schema.schema_name })}
 					className="block w-full resize-none bg-transparent text-sm text-[#2b3036] outline-none placeholder:text-[#5a5e64] dark:text-[#f0f0f3] dark:placeholder:text-[#b8b8c1]"
 				/>
 			</div>
@@ -313,7 +314,7 @@ export const DatabaseSchemas = ({
 		for (const id of dirtyIds) {
 			const result = await onSaveSchema(id, drafts[id]);
 			if (result.error) {
-				failure = result.message ?? t('dataPage.failedToSaveChanges');
+				failure = localizedServerText(t, result.message, 'dataPage.failedToSaveChanges');
 				break;
 			}
 			done[id] = drafts[id];
@@ -342,7 +343,7 @@ export const DatabaseSchemas = ({
 			<CatalogToolbar
 				query={query}
 				onQueryChange={setQuery}
-				searchLabel={`Search schemas in ${database.name}`}
+				searchLabel={t('dataPage.searchSchemasIn', { name: database.name })}
 				view={view}
 				onViewChange={setView}
 				onEdit={

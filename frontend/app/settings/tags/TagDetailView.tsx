@@ -25,6 +25,7 @@ import type { Tag, TagItem } from '@/types/tags';
 import { tagItemPath } from './tag-item-path';
 import { TAGS_PANEL_PADDING, TAGS_PATH } from './tags-path';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const TYPE_LABELS: Record<TagItemType, string> = {
 	[TagItemType.Term]: 'Term',
@@ -170,7 +171,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 		tagsApi.getById(tagId).then((response) => {
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'settings.failedToLoadTag');
+				setError(localizedServerText(t, response.message, 'settings.failedToLoadTag'));
 				setTag(null);
 			} else {
 				setError(null);
@@ -186,7 +187,13 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 		async (skip: number, limit: number) => {
 			const response = await tagsApi.getTargets(tagId, { skip, limit });
 			if (response.error) {
-				return { error: response.message ?? 'settings.failedToLoadTaggedItems' };
+				return {
+					error: localizedServerText(
+						t,
+						response.message,
+						'settings.failedToLoadTaggedItems',
+					),
+				};
 			}
 			return { items: response.data ?? [], total: response.total ?? 0 };
 		},
@@ -266,7 +273,9 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 							    failed to load has no count rather than a count of
 							    none. */}
 							<span className="ml-auto shrink-0 text-xs text-secondary">
-								{itemsLoading || itemsError != null ? null : `${total} tagged · `}
+								{itemsLoading || itemsError != null
+									? null
+									: `${t('settings.taggedCount', { count: total })} · `}
 								{t('settings.created')}
 								{formatDate(tag.created)}
 							</span>

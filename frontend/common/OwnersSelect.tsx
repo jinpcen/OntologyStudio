@@ -55,26 +55,29 @@ const OwnerItem = ({
 	owner: OwnerOption | null;
 	selected: boolean;
 	onSelect: () => void;
-}) => (
-	<button
-		type="button"
-		role="option"
-		aria-selected={selected}
-		onClick={onSelect}
-		// Selected and hover are the design's "Action/Action Selected" and
-		// "Action/Action Light Hover" fills with the brand-green text.
-		className={`${ITEM_BASE} ${
-			selected
-				? 'bg-action-selected text-action'
-				: 'text-body hover:bg-action-light-hover hover:text-action'
-		}`}
-	>
-		<span className="flex min-w-0 items-center gap-1">
-			<Avatar owner={owner} />
-			<span className="truncate">{owner?.name ?? UNASSIGNED_LABEL}</span>
-		</span>
-	</button>
-);
+}) => {
+	const { t } = useI18n();
+	return (
+		<button
+			type="button"
+			role="option"
+			aria-selected={selected}
+			onClick={onSelect}
+			// Selected and hover are the design's "Action/Action Selected" and
+			// "Action/Action Light Hover" fills with the brand-green text.
+			className={`${ITEM_BASE} ${
+				selected
+					? 'bg-action-selected text-action'
+					: 'text-body hover:bg-action-light-hover hover:text-action'
+			}`}
+		>
+			<span className="flex min-w-0 items-center gap-1">
+				<Avatar owner={owner} />
+				<span className="truncate">{owner?.name ?? t('common.unassigned')}</span>
+			</span>
+		</button>
+	);
+};
 
 // Moves focus between the option buttons of a listbox, as Up and Down do in the
 // listbox pattern; the browser scrolls the focused option into view.
@@ -284,7 +287,7 @@ export const OwnersSelect = ({
 				>
 					<span className="flex min-w-0 items-center gap-1">
 						<Avatar owner={selected} />
-						<span className="truncate">{selected?.name ?? UNASSIGNED_LABEL}</span>
+						<span className="truncate">{selected?.name ?? t('common.unassigned')}</span>
 					</span>
 					{/* The full down arrow; it takes the trigger's text colour. */}
 					<Icon name={IconName.ArrowDownFull} className="h-6 w-6 shrink-0" />

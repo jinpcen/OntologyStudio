@@ -20,6 +20,7 @@ import { Text } from '@/common/Text';
 import { TextVariant } from '@/enums/text';
 import { Modal } from './Modal';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 /** Minimal Term reference — decoupled from any specific page's node/row shape. */
 export type SqlAttributesModalTerm = {
@@ -55,7 +56,13 @@ export const SqlAttributesModal = ({ term, onClose }: SqlAttributesModalProps) =
 			if (termId == null) return { items: [], total: 0 };
 			const response = await termsApi.getSqlAttributes(termId, { skip, limit });
 			if (response.error) {
-				return { error: response.message ?? t('modal.failedToLoadSqlAttributes') };
+				return {
+					error: localizedServerText(
+						t,
+						response.message,
+						'modal.failedToLoadSqlAttributes',
+					),
+				};
 			}
 			return { items: response.data ?? [], total: response.total ?? 0 };
 		},

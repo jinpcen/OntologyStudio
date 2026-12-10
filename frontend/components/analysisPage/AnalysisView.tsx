@@ -25,6 +25,7 @@ import { pqlAnalyses } from '@/api/pqlAnalyses';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { DEFAULT_PAGE_SIZE, useInfiniteList } from '@/hooks/useInfiniteList';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 export type AnalysisViewProps = {
 	/** The `custom_analysis_enabled` flag: SQL analyses. */
@@ -133,7 +134,13 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			if (isPql) {
 				const res = await pqlAnalyses.list(params);
 				if (res.error)
-					return { error: res.message ?? t('analysisPage.failedToLoadPqlAnalyses') };
+					return {
+						error: localizedServerText(
+							t,
+							res.message,
+							'analysisPage.failedToLoadPqlAnalyses',
+						),
+					};
 				setHasLoaded(true);
 				return {
 					items: (res.data ?? []).map((a) => ({
@@ -147,7 +154,13 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			}
 			const res = await analyses.list(params);
 			if (res.error)
-				return { error: res.message ?? t('analysisPage.failedToLoadCustomAnalyses') };
+				return {
+					error: localizedServerText(
+						t,
+						res.message,
+						'analysisPage.failedToLoadCustomAnalyses',
+					),
+				};
 			setHasLoaded(true);
 			return {
 				items: (res.data ?? []).map((a) => ({
@@ -248,7 +261,11 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			: await analyses.delete(deletingItem.id);
 		setDeleting(false);
 		if (res.error) {
-			setDeleteError(res.message ?? `Failed to delete ${MODE_LABEL[mode]} analysis`);
+			setDeleteError(
+				res.message
+					? localizedServerText(t, res.message)
+					: t('analysisPage.failedToDeleteAnalysis', { mode: MODE_LABEL[mode] }),
+			);
 			return;
 		}
 		// Not a client-side filter: the next page is read from the count of
@@ -278,7 +295,9 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 		const res = await analyses.validate(trimmedCode);
 		setValidating(false);
 		if (res.error) {
-			setValidationMessage(res.message ?? t('analysisPage.sqlValidationFailed'));
+			setValidationMessage(
+				localizedServerText(t, res.message, 'analysisPage.sqlValidationFailed'),
+			);
 			return;
 		}
 		const isValid = res.data.valid === true;
@@ -307,7 +326,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 					? await pqlAnalyses.update(editingId, payload)
 					: await pqlAnalyses.create(payload);
 			if (res.error) {
-				failure = res.message ?? null;
+				failure = res.message ? localizedServerText(t, res.message) : null;
 			} else {
 				savedItem = {
 					id: res.data.id,
@@ -327,7 +346,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 					? await analyses.update(editingId, payload)
 					: await analyses.create(payload);
 			if (res.error) {
-				failure = res.message ?? null;
+				failure = res.message ? localizedServerText(t, res.message) : null;
 			} else {
 				savedItem = {
 					id: res.data.id,
@@ -344,8 +363,8 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			setSubmitError(
 				failure ??
 					(editingId !== null
-						? `Failed to update ${MODE_LABEL[mode]} analysis`
-						: `Failed to create ${MODE_LABEL[mode]} analysis`),
+						? t('analysisPage.failedToUpdateAnalysis', { mode: MODE_LABEL[mode] })
+						: t('analysisPage.failedToCreateAnalysis', { mode: MODE_LABEL[mode] })),
 			);
 			return;
 		}
@@ -415,8 +434,12 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 					<InputsSearch
 						value={searchQuery}
 						onChange={setSearchQuery}
-						placeholder={`Search ${MODE_LABEL[mode]} Analyses…`}
-						aria-label={`Search ${MODE_LABEL[mode]} analyses`}
+						placeholder={t('analysisPage.searchAnalysesPlaceholder', {
+							mode: MODE_LABEL[mode],
+						})}
+						aria-label={t('analysisPage.searchAnalysesAria', {
+							mode: MODE_LABEL[mode],
+						})}
 						className="mb-6 w-full"
 					/>
 				)}
@@ -425,7 +448,9 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 					<div
 						className="flex min-h-[calc(100dvh-7rem)] flex-col gap-4"
 						role="status"
-						aria-label={`Loading ${MODE_LABEL[mode]} analyses`}
+						aria-label={t('analysisPage.loadingAnalysesAria', {
+							mode: MODE_LABEL[mode],
+						})}
 					>
 						{Array.from({ length: loadingSkeletonCount }).map((_, index) => (
 							<SkeletonCard key={index} rows={4} />
@@ -436,7 +461,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				{!loading && error != null && items.length === 0 && (
 					<div className="mx-auto max-w-lg rounded-2xl border border-error-bg bg-surface-default/90 px-8 py-10 text-center shadow-xl shadow-error-bg dark:border-error-bg dark:bg-zinc-950/80 dark:shadow-none">
 						<h2 className="text-xl font-semibold text-error-text">
-							Couldn&apos;t load {MODE_LABEL[mode]} analyses
+							{t('analysisPage.couldNotLoadAnalyses', { mode: MODE_LABEL[mode] })}
 						</h2>
 						<pre className="mt-4 max-w-full overflow-x-auto rounded-lg border border-error-bg bg-error-bg p-3 text-left text-xs text-error-text dark:border-error-bg dark:bg-error-bg">
 							{error}
@@ -462,8 +487,10 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 						variant={EmptyStateVariant.Borderless}
 						title={
 							debouncedSearchQuery
-								? `No ${MODE_LABEL[mode]} Analyses Match Your Search`
-								: `No ${MODE_LABEL[mode]} Analyses Created Yet`
+								? t('analysisPage.noAnalysesMatchSearch', {
+										mode: MODE_LABEL[mode],
+									})
+								: t('analysisPage.noAnalysesCreated', { mode: MODE_LABEL[mode] })
 						}
 					/>
 				)}
@@ -526,7 +553,9 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 													iconOnly
 													type="button"
 													onClick={toggle}
-													aria-label={`Actions for ${a.name}`}
+													aria-label={t('analysisPage.actionsFor', {
+														name: a.name,
+													})}
 												>
 													<Icon
 														name={IconName.DotsVertical}
@@ -565,8 +594,8 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				onClose={handleClose}
 				title={
 					isEditing
-						? `Edit ${MODE_LABEL[mode]} Analysis`
-						: `Create New ${MODE_LABEL[mode]} Analysis`
+						? t('analysisPage.editAnalysisTitle', { mode: MODE_LABEL[mode] })
+						: t('analysisPage.createAnalysisTitle', { mode: MODE_LABEL[mode] })
 				}
 				submitLabel={submitting ? t('analysisPage.saving') : t('analysisPage.save')}
 				onSubmit={handleSubmit}
@@ -589,7 +618,9 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 						type="text"
 						value={name}
 						onChange={(e) => setName(e.target.value)}
-						placeholder={`${MODE_LABEL[mode]} Analysis Name`}
+						placeholder={t('analysisPage.analysisNamePlaceholder', {
+							mode: MODE_LABEL[mode],
+						})}
 						className={FIELD_INPUT_CLASSNAME}
 					/>
 				</div>
@@ -631,11 +662,12 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				open={deletingItem !== null}
 				onCancel={handleDeleteClose}
 				onConfirm={handleDeleteConfirm}
-				title={`Delete ${MODE_LABEL[mode]} Analysis`}
+				title={t('analysisPage.deleteAnalysisTitle', { mode: MODE_LABEL[mode] })}
 				message={
 					<>
 						{t('analysisPage.areYouSureYouWantToDelete')}{' '}
-						<strong>{deletingItem?.name}</strong>? This action cannot be undone.
+						<strong>{deletingItem?.name}</strong>
+						{t('analysisPage.thisActionCannotBeUndone')}
 					</>
 				}
 				confirming={deleting}

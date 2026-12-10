@@ -29,6 +29,8 @@ import { GroupsSection } from './GroupsSection';
 import { EditUserModal } from './EditUserModal';
 import { InviteUserModal, type InviteUserInput } from './InviteUserModal';
 import { useI18n } from '@/i18n/useI18n';
+import type { TranslateFn } from '@/i18n/translate';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const invitationStatusLabel: Record<InvitationStatus, string> = {
 	[InvitationStatus.Active]: 'Active',
@@ -40,12 +42,12 @@ const invitationKindLabel: Record<InvitationKind, string> = {
 	[InvitationKind.Reset]: 'settings.resetPassword',
 };
 
-const actionErrorMessage = (error: unknown, fallback: string): string => {
+const actionErrorMessage = (t: TranslateFn, error: unknown, fallback: string): string => {
 	if (typeof error === 'object' && error && 'message' in error) {
 		const message = (error as { message?: string }).message;
-		if (message) return message;
+		if (message) return localizedServerText(t, message, fallback);
 	}
-	return fallback;
+	return t(fallback);
 };
 
 export const UsersManager = () => {
@@ -89,7 +91,7 @@ export const UsersManager = () => {
 		setError(null);
 		const actionResult = await action();
 		if (actionResult.error) {
-			setError(actionErrorMessage(actionResult.error, 'settings.actionFailed'));
+			setError(actionErrorMessage(t, actionResult.error, 'settings.actionFailed'));
 		} else {
 			await invalidateOwners(queryClient);
 		}
@@ -105,7 +107,9 @@ export const UsersManager = () => {
 		setInviteError(null);
 		const result = await invitationsApi.create({ email, name, role });
 		if (result.error) {
-			setInviteError(result.message ?? 'settings.failedToInviteTheUser');
+			setInviteError(
+				localizedServerText(t, result.message, 'settings.failedToInviteTheUser'),
+			);
 			setInviting(false);
 			return;
 		}
@@ -114,7 +118,8 @@ export const UsersManager = () => {
 		const [listed, invited] = await Promise.all([usersApi.list(), invitationsApi.list()]);
 		setUsers(listed.users);
 		if (listed.error) setError(listed.error);
-		if (invited.error) setError(invited.message ?? 'settings.failedToLoadInvitations');
+		if (invited.error)
+			setError(localizedServerText(t, invited.message, 'settings.failedToLoadInvitations'));
 		else setInvitations(invited.invitations);
 	};
 
@@ -131,7 +136,7 @@ export const UsersManager = () => {
 		setEditError(null);
 		const result = await usersApi.update(user.id, input);
 		if (result.error) {
-			setEditError(actionErrorMessage(result.error, 'settings.failedToUpdateTheUser'));
+			setEditError(actionErrorMessage(t, result.error, 'settings.failedToUpdateTheUser'));
 			setEditing(false);
 			return;
 		}
@@ -162,14 +167,19 @@ export const UsersManager = () => {
 			setError(null);
 			const result = await invitationsApi.resetPassword(user.id);
 			if (result.error) {
-				setError(result.message ?? 'settings.failedToResetThePassword');
+				setError(
+					localizedServerText(t, result.message, 'settings.failedToResetThePassword'),
+				);
 				setBusyId(null);
 				return;
 			}
 			const [listed, invited] = await Promise.all([usersApi.list(), invitationsApi.list()]);
 			setUsers(listed.users);
 			if (listed.error) setError(listed.error);
-			if (invited.error) setError(invited.message ?? 'settings.failedToLoadInvitations');
+			if (invited.error)
+				setError(
+					localizedServerText(t, invited.message, 'settings.failedToLoadInvitations'),
+				);
 			else setInvitations(invited.invitations);
 			setBusyId(null);
 		})();
@@ -181,7 +191,9 @@ export const UsersManager = () => {
 			setError(null);
 			const result = await invitationsApi.remove(invitation.id);
 			if (result.error) {
-				setError(result.message ?? 'settings.failedToDeleteTheInvitation');
+				setError(
+					localizedServerText(t, result.message, 'settings.failedToDeleteTheInvitation'),
+				);
 				setBusyId(null);
 				return;
 			}
@@ -256,7 +268,9 @@ export const UsersManager = () => {
 									type="button"
 									disabled={busy}
 									onClick={toggle}
-									aria-label={`Actions for ${user.name || user.email}`}
+									aria-label={t('settings.actionsFor', {
+										name: user.name || user.email,
+									})}
 								>
 									<Icon name={IconName.DotsVertical} className="h-4 w-4" />
 								</Button>
@@ -449,9 +463,11 @@ export const UsersManager = () => {
 				message={
 					pendingDeleteUser == null
 						? ''
-						: `Delete user "${pendingDeleteUser.name || pendingDeleteUser.email}"? This permanently removes the account and its data.`
+						: t('settings.deleteUserConfirm', {
+								name: pendingDeleteUser.name || pendingDeleteUser.email,
+							})
 				}
-				confirmLabel="Delete"
+				confirmLabel={t('settings.delete')}
 				onConfirm={confirmDeleteUser}
 				onCancel={() => {
 					if (pendingDeleteUser == null || busyId !== pendingDeleteUser.id) {

@@ -22,6 +22,8 @@ import { addTagToVocabulary, tagQueries } from '@/lib/queries/tags';
 import type { RuleTagDraft } from '@/types/rules';
 import type { TagChip } from '@/types/tags';
 import { useI18n } from '@/i18n/useI18n';
+import type { TranslateFn } from '@/i18n/translate';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 export type RuleTagPopoverProps = {
 	/** How many items the rule would tag. */
@@ -76,12 +78,10 @@ type RuleTagFormProps = Pick<
  * is not only the cap — an untaggable kind is dropped wherever it ranked, and
  * "top" would read as a promise that the missing rows were the worst matches.
  */
-const itemsToTagLabel = (count: number, matched: number | undefined): string => {
-	const noun = count === 1 ? 'item' : 'items';
-	return matched != null && matched > count
-		? `${count} of ${matched} ${noun} to tag`
-		: `${count} ${noun} to tag`;
-};
+const itemsToTagLabel = (t: TranslateFn, count: number, matched: number | undefined): string =>
+	matched != null && matched > count
+		? t('common.itemsToTagOf', { count, matched })
+		: t('common.itemsToTag', { count });
 
 /**
  * The rule being built.
@@ -146,7 +146,7 @@ const RuleTagForm = ({
 		setCreating(false);
 
 		if (response.error) {
-			setWriteError(response.message ?? t('common.failedToCreateTag'));
+			setWriteError(localizedServerText(t, response.message, 'common.failedToCreateTag'));
 			return;
 		}
 		const created = response.data;
@@ -193,7 +193,7 @@ const RuleTagForm = ({
 					{t('common.createANewRuleBasedTag')}
 				</h3>
 				<span className="text-xs text-secondary">
-					({itemsToTagLabel(itemsCount, matchedCount)})
+					({itemsToTagLabel(t, itemsCount, matchedCount)})
 				</span>
 			</div>
 
@@ -298,7 +298,10 @@ const RuleTagForm = ({
 									className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-action-fill transition-colors hover:bg-action-light-hover disabled:cursor-default disabled:opacity-60 dark:text-action dark:hover:bg-action-light-hover"
 								>
 									<Icon name={IconName.Plus} className="h-4 w-4 shrink-0" />
-									{`${trimmedSearch} (Create Tag - Max. ${MAX_TAG_NAME_LENGTH})`}
+									{t('common.createTagMax', {
+										query: trimmedSearch,
+										max: MAX_TAG_NAME_LENGTH,
+									})}
 								</button>
 							) : (
 								<p className="px-2 text-xs text-secondary">

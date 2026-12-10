@@ -42,6 +42,7 @@ import type { RuleTagDraft } from '@/types/rules';
 import type { GlobalSearchItem, GlobalSearchRequest } from '@/types/search';
 import { DiscoveryFiltersPanel, discoveryFiltersMatchNothing } from './DiscoveryFiltersPanel';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 /**
  * The request behind one tab of results, and behind a rule saved from it.
@@ -246,7 +247,9 @@ export const DiscoveryView = ({
 			.then((response) => {
 				if (abort.signal.aborted) return;
 				setListError(
-					response.error ? (response.message ?? t('discoveryPage.requestFailed')) : null,
+					response.error
+						? localizedServerText(t, response.message, 'discoveryPage.requestFailed')
+						: null,
 				);
 				setItems(globalSearchItemsFromResponse(response));
 				setAnsweredKey(searchKey);
@@ -354,7 +357,8 @@ export const DiscoveryView = ({
 			name: draft.name,
 			tags: draft.tags,
 		});
-		if (response.error) return response.message ?? t('discoveryPage.failedToSaveTheRule');
+		if (response.error)
+			return localizedServerText(t, response.message, 'discoveryPage.failedToSaveTheRule');
 		notifyRulesChanged();
 		return null;
 	};

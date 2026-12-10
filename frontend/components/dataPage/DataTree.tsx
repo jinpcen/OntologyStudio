@@ -16,6 +16,7 @@ import { getTableType } from '@/components/dataPage/get-table-type';
 import { catalogPathFromFocusId } from '@/lib/data/data-catalog-path';
 import { splitId } from '@/lib/data/catalog-ids';
 import { Text } from '@/common/Text';
+import { useI18n } from '@/i18n/useI18n';
 import {
 	catalogStructureFingerprint,
 	mergeColumnsIntoTable,
@@ -23,7 +24,6 @@ import {
 	mergeSchemasIntoDatabase,
 	mergeTablesIntoSchema,
 } from '@/lib/data/datasource-tree-merge';
-import { useI18n } from '@/i18n/useI18n';
 
 function scheduleTreeDataNotify(
 	onTreeDataUpdated: ((dbs: Database[]) => void) | undefined,
@@ -255,13 +255,16 @@ const Row = ({
 	/** Branch rows: opens the node when its pill is clicked. */
 	onActivate?: () => void;
 }) => {
+	const { t } = useI18n();
 	// Leaves keep an empty arrow slot so their icons line up under a sibling
 	// branch's icon, as in the design.
 	const arrow = hasChildren ? (
 		<button
 			type="button"
 			aria-expanded={open}
-			aria-label={open ? `Collapse ${name}` : `Expand ${name}`}
+			aria-label={
+				open ? t('common.collapseNode', { name }) : t('common.expandNode', { name })
+			}
 			aria-busy={loading || undefined}
 			className={ARROW_CLASS}
 			onClick={() => onToggle?.()}

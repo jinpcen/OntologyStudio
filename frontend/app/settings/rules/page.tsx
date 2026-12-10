@@ -28,6 +28,7 @@ import type { Rule } from '@/types/rules';
 import { RuleInformationModal } from './RuleInformationModal';
 import { RuleAuthor } from './RuleAuthor';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 /** Long enough to type a word into the box. Every search in the app waits it. */
 const SEARCH_DEBOUNCE_MS = 1000;
@@ -114,7 +115,10 @@ export default function RulesSettingsPage() {
 				limit,
 			});
 			setHasLoaded(true);
-			if (response.error) return { error: response.message ?? 'settings.failedToLoadRules' };
+			if (response.error)
+				return {
+					error: localizedServerText(t, response.message, 'settings.failedToLoadRules'),
+				};
 			return { items: response.data ?? [], total: response.total ?? 0 };
 		},
 		[debouncedQuery],
@@ -166,7 +170,7 @@ export default function RulesSettingsPage() {
 		setRenamingSaving(false);
 
 		if (response.error) {
-			setRenameError(response.message ?? 'settings.failedToRenameRule');
+			setRenameError(localizedServerText(t, response.message, 'settings.failedToRenameRule'));
 			return;
 		}
 
@@ -187,7 +191,7 @@ export default function RulesSettingsPage() {
 		setDeleting(false);
 
 		if (response.error) {
-			setDeleteError(response.message ?? 'settings.failedToDeleteRule');
+			setDeleteError(localizedServerText(t, response.message, 'settings.failedToDeleteRule'));
 			return;
 		}
 
@@ -333,7 +337,9 @@ export default function RulesSettingsPage() {
 															iconOnly
 															type="button"
 															onClick={toggle}
-															aria-label={`Actions for ${rule.name}`}
+															aria-label={t('settings.actionsFor', {
+																name: rule.name,
+															})}
 														>
 															<Icon
 																name={IconName.DotsVertical}
@@ -429,7 +435,7 @@ export default function RulesSettingsPage() {
 						''
 					) : (
 						<>
-							<p>{`Are you sure you want to delete "${confirmDelete.name}"? This action cannot be undone.`}</p>
+							<p>{t('settings.deleteRuleConfirm', { name: confirmDelete.name })}</p>
 							<fieldset className="mt-4">
 								<legend className="text-xs font-semibold text-heading">
 									{t('settings.theTagsThisRuleApplied')}

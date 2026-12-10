@@ -99,12 +99,17 @@ export const SemanticCompilationPanel = ({
 						</span>
 						<span className="text-xs text-secondary">
 							{failed && !running
-								? `Last attempt: ${formatDate(lastFailureAt as string, 'YYYY-MM-DD HH:mm')}`
-								: `Last semantic compilation: ${
-										lastSuccessAt
+								? t('settings.lastAttempt', {
+										time: formatDate(
+											lastFailureAt as string,
+											'YYYY-MM-DD HH:mm',
+										),
+									})
+								: t('settings.lastSemanticCompilation', {
+										time: lastSuccessAt
 											? formatDate(lastSuccessAt, 'YYYY-MM-DD HH:mm')
-											: '—'
-									}`}
+											: '—',
+									})}
 						</span>
 					</div>
 					{running ? (
@@ -157,7 +162,7 @@ export const SemanticCompilationPanel = ({
 				open={confirmModalOpen}
 				title={t('settings.resetSemanticLayer')}
 				message={t('settings.thisDeletesTheSemanticLayerAndARebuildWillBeTriggered')}
-				confirmLabel="Reset"
+				confirmLabel={t('settings.reset')}
 				onConfirm={handleReset}
 				onCancel={() => setConfirmModalOpen(false)}
 			/>

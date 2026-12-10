@@ -35,6 +35,7 @@ import { TextMatchOption } from '@/enums/search';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import type { GlobalSearchItem, GlobalSearchRequest } from '@/types/search';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 // Widened past names on both counts, and not yet a choice on screen: the panel
 // offers no toggles, so these are what every search here runs with — and what
@@ -194,7 +195,9 @@ export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => 
 			.then((response) => {
 				if (abort.signal.aborted) return;
 				setListError(
-					response.error ? (response.message ?? t('common.requestFailed')) : null,
+					response.error
+						? localizedServerText(t, response.message, 'common.requestFailed')
+						: null,
 				);
 				setItems(globalSearchItemsFromResponse(response));
 				setResultKey(`${trimmedQuery}::${selectedTab}`);

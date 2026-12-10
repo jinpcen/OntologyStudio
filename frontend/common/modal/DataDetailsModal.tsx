@@ -26,6 +26,7 @@ import { TextVariant } from '@/enums/text';
 import { usePagination } from '@/hooks/usePagination';
 import { Modal } from './Modal';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 export type DataDetailsType = 'columns' | 'queries' | 'terms';
 
@@ -80,7 +81,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? t('modal.failedToLoadColumns'));
+				setError(localizedServerText(t, response.message, 'modal.failedToLoadColumns'));
 			} else {
 				setColumns(response.data ?? []);
 				setColumnsTotal(response.total ?? 0);
@@ -107,7 +108,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? t('modal.failedToLoadDetails'));
+				setError(localizedServerText(t, response.message, 'modal.failedToLoadDetails'));
 			} else {
 				setDetails(response.data);
 			}
@@ -146,8 +147,8 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 							`${target.databaseId}|${target.schemaId}|${target.id}|${row.id}`,
 						)}
 						className="flex h-6 w-6 items-center justify-center rounded text-secondary transition-colors hover:bg-zinc-100 hover:text-action dark:hover:bg-zinc-700"
-						aria-label={`Open ${row.column_name} in Data`}
-						title={`Open ${row.column_name} in Data`}
+						aria-label={t('modal.openColumnInData', { name: row.column_name })}
+						title={t('modal.openColumnInData', { name: row.column_name })}
 					>
 						<Icon name={IconName.ExternalLink} className="h-3.5 w-3.5" />
 					</NextLink>
@@ -173,8 +174,8 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 					<NextLink
 						href={`/terms?focus=${encodeURIComponent(row.id)}`}
 						className="flex h-6 w-6 items-center justify-center rounded text-secondary transition-colors hover:bg-zinc-100 hover:text-action dark:hover:bg-zinc-700"
-						aria-label={`Open ${row.name} term`}
-						title={`Open ${row.name} term`}
+						aria-label={t('modal.openTerm', { name: row.name })}
+						title={t('modal.openTerm', { name: row.name })}
 					>
 						<Icon name={IconName.ExternalLink} className="h-3.5 w-3.5" />
 					</NextLink>
@@ -210,7 +211,10 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 				<ul className="space-y-4">
 					{details.queries.map((query, index) => (
 						<li key={query.id || `${index}`}>
-							<SqlBlock sql={query.sql} label={`Query ${index + 1}`} />
+							<SqlBlock
+								sql={query.sql}
+								label={t('modal.queryLabel', { index: index + 1 })}
+							/>
 						</li>
 					))}
 				</ul>
@@ -264,14 +268,14 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label={`Close ${title}`}
+					aria-label={t('modal.closeAria', { title })}
 				>
 					<Icon name={IconName.Close} className="h-4 w-4" />
 				</Button>
 			</header>
 			<div className="max-h-[70dvh] overflow-y-auto p-5">
 				{loading ? (
-					<div role="status" aria-label={`Loading ${title}`}>
+					<div role="status" aria-label={t('modal.loadingAria', { title })}>
 						{renderSkeleton()}
 					</div>
 				) : error != null ? (

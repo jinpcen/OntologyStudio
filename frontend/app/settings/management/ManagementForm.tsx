@@ -16,6 +16,7 @@ import { FEATURE_FLAG_DETAILS, type FeatureFlagKey } from '@/lib/featureFlags';
 import { SemanticCompilationPanel } from './SemanticCompilationPanel';
 import { SqlQueryTimeoutCard } from './SqlQueryTimeoutCard';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const PAGE_HINT =
 	"Turn features on or off for the whole instance. A change is saved immediately and overrides the deployment's environment and defaults.";
@@ -101,13 +102,21 @@ export const ManagementForm = ({
 
 		if (res.error) {
 			setFlags((current) => ({ ...current, [key]: !next })); // roll back
-			showError(res.message ?? `Failed to update ${name}. Please try again.`);
+			showError(
+				res.message
+					? localizedServerText(t, res.message)
+					: t('settings.featureFlagUpdateFailed', { name }),
+			);
 			return;
 		}
 		if (key === SEMANTIC_COMPILATION_KEY && res.enabled) {
 			setCompilationStatusNonce((nonce) => nonce + 1);
 		}
-		showMessage(`${name} ${res.enabled ? 'enabled' : 'disabled'}.`);
+		showMessage(
+			t(res.enabled ? 'settings.featureFlagEnabled' : 'settings.featureFlagDisabled', {
+				name,
+			}),
+		);
 		// The nav and Discovery filters are server-rendered from these flags.
 		router.refresh();
 	};

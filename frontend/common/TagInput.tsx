@@ -198,7 +198,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 						<button
 							type="button"
 							disabled={disabled}
-							aria-label={`Remove ${tag}`}
+							aria-label={t('common.remove', { name: tag })}
 							onClick={(ev) => {
 								ev.stopPropagation();
 								removeAt(idx);
@@ -223,7 +223,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 									ev.stopPropagation();
 									removeAt(idx);
 								}}
-								aria-label={`Remove ${tag}`}
+								aria-label={t('common.remove', { name: tag })}
 								className="-mr-1 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-[#3f6b00] transition-colors hover:bg-[#76b900]/25 hover:text-[#2c4d00] dark:text-[#cdeb86] dark:hover:bg-[#76b900]/30"
 							>
 								<svg

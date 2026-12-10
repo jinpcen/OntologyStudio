@@ -34,6 +34,8 @@ import type { Tag, TagAuthor } from '@/types/tags';
 import { TagDetailView } from './TagDetailView';
 import { FOCUS_PARAM, TAGS_PANEL_CLASSNAME, TAGS_PANEL_PADDING, tagPath } from './tags-path';
 import { useI18n } from '@/i18n/useI18n';
+import type { TranslateFn } from '@/i18n/translate';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 /** As long as the Rules list waits: long enough to type a word into the box. */
 const SEARCH_DEBOUNCE_MS = 1000;
@@ -52,8 +54,8 @@ type NameDialog = { mode: 'create' } | { mode: 'rename'; tag: Tag };
  * untouched tag has them byte-identical and no date parsing is needed to tell.
  * Rendering the creation date twice would read as an edit that never happened.
  */
-const modifiedLabel = (tag: Tag): string =>
-	tag.modified === tag.created ? 'Never' : formatDate(tag.modified);
+const modifiedLabel = (tag: Tag, t: TranslateFn): string =>
+	tag.modified === tag.created ? t('settings.never') : formatDate(tag.modified);
 
 /**
  * Every cell keeps its content on a 20px line — the height of an author avatar
@@ -124,7 +126,9 @@ const TagsList = () => {
 			});
 			setHasLoaded(true);
 			if (response.error)
-				return { error: response.message ?? t('settings.failedToLoadTags') };
+				return {
+					error: localizedServerText(t, response.message, 'settings.failedToLoadTags'),
+				};
 			return { items: response.data ?? [], total: response.total ?? 0 };
 		},
 		[debouncedQuery],
@@ -186,7 +190,11 @@ const TagsList = () => {
 		setSubmitting(false);
 
 		if (response.error) {
-			setSubmitError(response.message ?? `Failed to ${creating ? 'create' : 'rename'} tag.`);
+			setSubmitError(
+				response.message
+					? localizedServerText(t, response.message)
+					: t(creating ? 'settings.failedToCreateTag' : 'settings.failedToRenameTag'),
+			);
 			return;
 		}
 
@@ -220,7 +228,7 @@ const TagsList = () => {
 		setDeleting(false);
 
 		if (response.error) {
-			setDeleteError(response.message ?? t('settings.failedToDeleteTag'));
+			setDeleteError(localizedServerText(t, response.message, 'settings.failedToDeleteTag'));
 			return;
 		}
 
@@ -291,7 +299,7 @@ const TagsList = () => {
 			nowrap: true,
 			headerClassName: 'text-right',
 			className: `text-right ${CELL_LINE}`,
-			cell: (tag) => modifiedLabel(tag),
+			cell: (tag) => modifiedLabel(tag, t),
 		},
 		{
 			key: 'actions',
@@ -328,7 +336,7 @@ const TagsList = () => {
 									iconOnly
 									type="button"
 									onClick={toggle}
-									aria-label={`Actions for ${tag.name}`}
+									aria-label={t('settings.actionsFor', { name: tag.name })}
 								>
 									<Icon name={IconName.DotsVertical} className="h-4 w-4" />
 								</Button>
@@ -498,7 +506,7 @@ const TagsList = () => {
 				message={
 					confirmDeleteTag == null
 						? ''
-						: `Are you sure you want to delete "${confirmDeleteTag.name}"? This action cannot be undone.`
+						: t('settings.deleteTagConfirm', { name: confirmDeleteTag.name })
 				}
 				onConfirm={handleConfirmDelete}
 				onCancel={handleCancelDelete}

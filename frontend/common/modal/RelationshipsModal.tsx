@@ -23,6 +23,7 @@ import { TextVariant } from '@/enums/text';
 import { usePagination } from '@/hooks/usePagination';
 import { Modal } from './Modal';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 type RelationshipsModalProps = {
 	node: ExplorationNode | null;
@@ -79,7 +80,9 @@ export const RelationshipsModal = ({
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? t('modal.failedToLoadRelatedEntities'));
+				setError(
+					localizedServerText(t, response.message, 'modal.failedToLoadRelatedEntities'),
+				);
 			} else {
 				setRows(response.data ?? []);
 				setTotal(response.total ?? 0);
@@ -139,7 +142,7 @@ export const RelationshipsModal = ({
 					return (
 						<span
 							className="flex h-6 w-6 items-center justify-center rounded text-disabled"
-							title={`${row.name} has no catalog location to open`}
+							title={t('modal.noCatalogLocation', { name: row.name })}
 						>
 							<Icon name={IconName.ExternalLink} className="h-3.5 w-3.5" />
 						</span>
@@ -149,8 +152,8 @@ export const RelationshipsModal = ({
 					<NextLink
 						href={href}
 						className="flex h-6 w-6 items-center justify-center rounded text-secondary transition-colors hover:bg-zinc-100 hover:text-action dark:hover:bg-zinc-700"
-						aria-label={`Open ${row.name}`}
-						title={`Open ${row.name}`}
+						aria-label={t('modal.openName', { name: row.name })}
+						title={t('modal.openName', { name: row.name })}
 					>
 						<Icon name={IconName.ExternalLink} className="h-3.5 w-3.5" />
 					</NextLink>
@@ -175,8 +178,8 @@ export const RelationshipsModal = ({
 						disabled={!focusable}
 						title={
 							focusable
-								? `Focus ${row.name} on the graph`
-								: `${row.name} is not shown on the current graph`
+								? t('modal.focusOnGraph', { name: row.name })
+								: t('modal.notOnGraph', { name: row.name })
 						}
 					>
 						{t('modal.focus')}

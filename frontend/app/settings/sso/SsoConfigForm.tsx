@@ -11,6 +11,7 @@ import { Size, ButtonTheme } from '@/enums/button';
 import { ToastVariant } from '@/enums/toast';
 import { Toast } from '@/common/Toast';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 // Only one provider is supported; its id is a fixed constant. It's the DB key
 // and the providerId segment of the native callback (/api/auth/sso/callback/sso).
@@ -56,7 +57,9 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 		});
 
 		if (result.error) {
-			setError(result.error.message ?? t('settings.failedToSaveTheSsoProvider'));
+			setError(
+				localizedServerText(t, result.error.message, 'settings.failedToSaveTheSsoProvider'),
+			);
 			setSubmitting(false);
 			return;
 		}
@@ -68,11 +71,7 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 	};
 
 	const handleDelete = async (id: string) => {
-		if (
-			!window.confirm(
-				`Delete SSO provider "${id}"? Users will no longer be able to sign in with it.`,
-			)
-		) {
+		if (!window.confirm(t('settings.deleteSsoProviderConfirm', { id }))) {
 			return;
 		}
 
@@ -83,12 +82,18 @@ export const SsoConfigForm = ({ initialProviders }: { initialProviders: SsoProvi
 		const result = await authApi.deleteProvider(id);
 
 		if (result.error) {
-			setError(result.error.message ?? t('settings.failedToDeleteTheSsoProvider'));
+			setError(
+				localizedServerText(
+					t,
+					result.error.message,
+					'settings.failedToDeleteTheSsoProvider',
+				),
+			);
 			setDeletingId(null);
 			return;
 		}
 
-		setMessage(`SSO provider "${id}" deleted.`);
+		setMessage(t('settings.ssoProviderDeleted', { id }));
 		setDeletingId(null);
 		setProviders(await authApi.listProviders());
 	};

@@ -56,16 +56,6 @@ const bodyCellClasses = <T,>(column: TableColumn<T>, cellClassName: string): str
 		column.className,
 	);
 
-const defaultRangeText = ({
-	firstItemIndex,
-	lastItemIndex,
-	totalItems,
-}: {
-	firstItemIndex: number;
-	lastItemIndex: number;
-	totalItems: number;
-}) => `${firstItemIndex}-${lastItemIndex} out of ${totalItems}`;
-
 export const Table = <T,>({
 	columns,
 	rows,
@@ -86,6 +76,7 @@ export const Table = <T,>({
 	rowClickIsPointerShortcut = false,
 	emptyMessage,
 }: TableProps<T>) => {
+	const { t } = useI18n();
 	const baseRowClassName = rowClassName ?? DEFAULT_ROW;
 	const interactiveRowClassName = onRowClick
 		? cx(baseRowClassName, 'cursor-pointer')
@@ -203,7 +194,15 @@ export const Table = <T,>({
 						<PaginationArrowButton direction="next" />
 					</PaginationNavigationGroup>
 					<PaginationItemRangeText
-						rangeTextFormatFn={pagination.rangeTextFormatFn ?? defaultRangeText}
+						rangeTextFormatFn={
+							pagination.rangeTextFormatFn ??
+							((range) =>
+								t('common.itemRange', {
+									first: range.firstItemIndex,
+									last: range.lastItemIndex,
+									total: range.totalItems,
+								}))
+						}
 					/>
 				</PaginationRoot>
 			)}

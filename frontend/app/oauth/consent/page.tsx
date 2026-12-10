@@ -17,6 +17,7 @@ import {
 import { OauthStatus } from '@/app/oauth/OauthStatus';
 import { ButtonTheme, Size } from '@/enums/button';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const ConsentForm = () => {
 	const { t } = useI18n();
@@ -50,7 +51,9 @@ const ConsentForm = () => {
 			followOAuthRedirect(result.data.url);
 			return;
 		}
-		setError(result.error?.message ?? t('oauth.couldNotCompleteAuthorization'));
+		setError(
+			localizedServerText(t, result.error?.message, 'oauth.couldNotCompleteAuthorization'),
+		);
 		setSubmitting(false);
 	};
 

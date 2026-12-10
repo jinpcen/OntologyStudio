@@ -13,6 +13,7 @@ import { Icon, IconName } from '@/common/icons';
 import { Size, ButtonTheme } from '@/enums/button';
 import { InvitationKind } from '@/enums/invitation';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const inputClass =
 	'w-full rounded-md border border-zinc-200 bg-surface-default px-3 py-2 text-sm text-body outline-none transition-colors placeholder:text-secondary focus:border-action focus:ring-2 focus:ring-action/30 dark:border-zinc-700 dark:bg-zinc-900';
@@ -42,11 +43,11 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 			return;
 		}
 		if (password.length < MIN_PASSWORD_LENGTH) {
-			setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+			setError(t('invite.passwordTooShort', { min: MIN_PASSWORD_LENGTH }));
 			return;
 		}
 		if (password.length > MAX_PASSWORD_LENGTH) {
-			setError(`Password must be at most ${MAX_PASSWORD_LENGTH} characters.`);
+			setError(t('invite.passwordTooLong', { max: MAX_PASSWORD_LENGTH }));
 			return;
 		}
 
@@ -54,7 +55,9 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 		setError(null);
 		const accepted = await invitationsApi.accept(token, password);
 		if (accepted.error) {
-			setError(accepted.message ?? t('invite.couldNotAcceptTheInvitation'));
+			setError(
+				localizedServerText(t, accepted.message, 'invite.couldNotAcceptTheInvitation'),
+			);
 			setSubmitting(false);
 			return;
 		}

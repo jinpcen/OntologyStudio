@@ -20,6 +20,7 @@ import { TextVariant } from '@/enums/text';
 import { usePagination } from '@/hooks/usePagination';
 import { Modal } from './Modal';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 /** Minimal Term reference — decoupled from any specific page's node/row shape. */
 export type ColumnAttributesModalTerm = {
@@ -58,7 +59,9 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? t('modal.failedToLoadAttributeColumns'));
+				setError(
+					localizedServerText(t, response.message, 'modal.failedToLoadAttributeColumns'),
+				);
 			} else {
 				setAttributes(response.data ?? []);
 				setTotal(response.total ?? 0);

@@ -20,14 +20,19 @@ import { usePagination } from '@/hooks/usePagination';
 import type { ConversationAnalytics } from '@/types/analytics';
 import type { TableColumn } from '@/types/table';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
+import type { TranslateFn } from '@/i18n/translate';
 
+// CSV stays in English on purpose: the export is consumed by external tooling
+// and downstream spreadsheets, not rendered in the UI, so it keeps stable
+// column names regardless of the active locale.
 const CSV_HEADERS = ['Timestamp', 'User', 'Source', 'Question', 'Reasoning', 'SQL'];
 const escapeCsv = (value: string) => `"${value.replace(/"/g, '""')}"`;
 
-const COLUMNS: TableColumn<ConversationAnalytics>[] = [
+const buildColumns = (t: TranslateFn): TableColumn<ConversationAnalytics>[] => [
 	{
 		key: 'question_timestamp',
-		header: 'Timestamp',
+		header: t('analyticsPage.timestamp'),
 		width: 'w-44',
 		nowrap: true,
 		className: 'text-body',
@@ -35,7 +40,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'user',
-		header: 'User',
+		header: t('analyticsPage.user'),
 		width: 'w-40',
 		nowrap: true,
 		truncate: true,
@@ -45,7 +50,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'source',
-		header: 'Source',
+		header: t('analyticsPage.source'),
 		width: 'w-24',
 		nowrap: true,
 		className: 'text-body uppercase',
@@ -54,7 +59,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'question',
-		header: 'Question',
+		header: t('analyticsPage.question'),
 		truncate: true,
 		className: 'text-body',
 		cell: (row) => row.question,
@@ -62,7 +67,7 @@ const COLUMNS: TableColumn<ConversationAnalytics>[] = [
 	},
 	{
 		key: 'response',
-		header: 'Reasoning',
+		header: t('analyticsPage.reasoning'),
 		truncate: true,
 		className: 'text-body',
 		cell: (row) => row.response,
@@ -100,7 +105,9 @@ export const AnalyticsView = () => {
 				// The page already on screen is left alone: dropping the total
 				// would collapse the pager to page one and send the request for
 				// it, so a single failed request would cost two.
-				setError(res.message ?? t('analyticsPage.failedToLoadAnalytics'));
+				setError(
+					localizedServerText(t, res.message, 'analyticsPage.failedToLoadAnalytics'),
+				);
 			} else {
 				setError(null);
 				setRows(res.data ?? []);
@@ -150,7 +157,9 @@ export const AnalyticsView = () => {
 		const res = await analyticsApi.list();
 		setDownloading(false);
 		if (res.error) {
-			setDownloadError(res.message ?? t('analyticsPage.failedToDownloadAnalytics'));
+			setDownloadError(
+				localizedServerText(t, res.message, 'analyticsPage.failedToDownloadAnalytics'),
+			);
 			return;
 		}
 		downloadRows(res.data ?? []);
@@ -198,7 +207,7 @@ export const AnalyticsView = () => {
 
 				{!loading && error == null && rows.length > 0 && (
 					<Table
-						columns={COLUMNS}
+						columns={buildColumns(t)}
 						rows={rows}
 						rowKey={(row) => row.id}
 						pagination={pagination}

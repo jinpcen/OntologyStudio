@@ -25,6 +25,7 @@ import {
 } from '@/lib/queries/connections';
 import type { Connection } from '@/types/connection';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 export const ConnectionsView = () => {
 	const { t } = useI18n();
@@ -98,7 +99,9 @@ export const ConnectionsView = () => {
 						: c,
 				),
 			);
-			setSsoError(res.message ?? t('connectionsPage.failedToUpdateConnection'));
+			setSsoError(
+				localizedServerText(t, res.message, 'connectionsPage.failedToUpdateConnection'),
+			);
 		}
 	};
 
@@ -121,7 +124,9 @@ export const ConnectionsView = () => {
 		setDeleting(false);
 
 		if (res.error) {
-			setDeleteError(res.message ?? t('connectionsPage.failedToDeleteConnection'));
+			setDeleteError(
+				localizedServerText(t, res.message, 'connectionsPage.failedToDeleteConnection'),
+			);
 			return;
 		}
 

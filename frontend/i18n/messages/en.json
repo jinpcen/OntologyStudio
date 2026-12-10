@@ -1,14 +1,9 @@
 {
 	"Button": {
-		"copiedToClipboard": "Copied to clipboard",
-		"copyToClipboard": "Copy to clipboard",
 		"buttonCopiedtoclipboard": "Copied to clipboard",
 		"buttonCopytoclipboard": "Copied to clipboard"
 	},
 	"DataTreeSelect": {
-		"collapse": "Collapse",
-		"expand": "Expand",
-		"promise": "Promise",
 		"datatreeselectCollapse": "Datatreeselect collapse",
 		"datatreeselectExpand": "Datatreeselect expand"
 	},
@@ -17,12 +12,6 @@
 		"uploading": "Uploading"
 	},
 	"ResultChart": {
-		"chartData": "Chart data",
-		"nextChart": "Next Chart",
-		"previousChart": "Previous Chart",
-		"queryResults": "Query results",
-		"result": "Result",
-		"csv": "CSV",
 		"showingTopOf": "Showing top {shown} of {total}",
 		"downloadTheChartDataAsCsv": "Download the chart data as CSV",
 		"hideData": "Hide data",
@@ -32,17 +21,6 @@
 		"resultchartPreviouschart": "Previous Chart",
 		"resultchartQueryresults": "Resultchart queryresults",
 		"showData": "Show data"
-	},
-	"account": {
-		"account": "Account",
-		"apiTokens": "API Tokens"
-	},
-	"admin": {
-		"singleSignOn": "Single Sign-On",
-		"users": "Users"
-	},
-	"analysis": {
-		"analysis": "Analysis"
 	},
 	"analysisPage": {
 		"addShortDescription": "Add Short Description",
@@ -66,10 +44,22 @@
 		"analysis": "Analysis",
 		"createNew": "Create new",
 		"saving": "Saving…",
-		"validating": "Validating…"
-	},
-	"analytics": {
-		"analytics": "Analytics"
+		"validating": "Validating…",
+		"failedToDeleteAnalysis": "Failed to delete {mode} analysis",
+		"failedToUpdateAnalysis": "Failed to update {mode} analysis",
+		"failedToCreateAnalysis": "Failed to create {mode} analysis",
+		"searchAnalysesPlaceholder": "Search {mode} Analyses…",
+		"searchAnalysesAria": "Search {mode} analyses",
+		"loadingAnalysesAria": "Loading {mode} analyses",
+		"couldNotLoadAnalyses": "Couldn't load {mode} analyses",
+		"noAnalysesMatchSearch": "No {mode} Analyses Match Your Search",
+		"noAnalysesCreated": "No {mode} Analyses Created Yet",
+		"actionsFor": "Actions for {name}",
+		"editAnalysisTitle": "Edit {mode} Analysis",
+		"createAnalysisTitle": "Create New {mode} Analysis",
+		"analysisNamePlaceholder": "{mode} Analysis Name",
+		"deleteAnalysisTitle": "Delete {mode} Analysis",
+		"thisActionCannotBeUndone": "? This action cannot be undone."
 	},
 	"analyticsPage": {
 		"analytics": "Analytics",
@@ -86,8 +76,7 @@
 		"source": "Source",
 		"timestamp": "Timestamp",
 		"user": "User",
-		"preparingDownload": "Preparing download…",
-		"yyyyMm": "Yyyy mm"
+		"preparingDownload": "Preparing download…"
 	},
 	"apiTokensPage": {
 		"actions": "Actions",
@@ -116,10 +105,10 @@
 		"autoOntologyStoresOnlyAHashOfItSoThisIsTheOneAndOnlyTimeItCa": "Auto ontology stores only ahash of it so this is the one and only time it ca",
 		"creating": "Creating…",
 		"loading": "Loading…",
-		"callTheAutoOntologyApiFromScriptsWithoutSigningInATokenActsA": "Call the Auto Ontology API from scripts without signing in. A token acts as you — it can do exactly what your account can, and nothing more."
-	},
-	"chat": {
-		"chat": "Chat"
+		"callTheAutoOntologyApiFromScriptsWithoutSigningInATokenActsA": "Call the Auto Ontology API from scripts without signing in. A token acts as you — it can do exactly what your account can, and nothing more.",
+		"token": "Token",
+		"revokeAria": "Revoke {name}",
+		"namePlaceholder": "nightly-report script"
 	},
 	"chatPage": {
 		"autoOntologyAgent": "Auto Ontology Agent",
@@ -142,40 +131,30 @@
 		"autoOntology": "Auto Ontology",
 		"newChat": "New Chat",
 		"csv": "CSV",
-		"promise": "Promise",
 		"areYouSureYouWantToDeleteThisConversationThisActionCannotBeU": "Are you sure you want to delete this conversation this action cannot be u",
 		"askAQuestion": "Ask a question…",
 		"conversationOptions": "Conversation options",
 		"deleteConversation": "Delete conversation",
-		"hhMm": "Hh mm",
 		"rename": "Rename"
 	},
 	"common": {
 		"addTag": "Add tag",
 		"all": "All",
-		"analysis": "Analysis",
-		"analytics": "Analytics",
 		"apply": "Apply",
 		"breadcrumb": "Breadcrumb",
 		"certification": "Certification",
 		"certified": "Certified",
-		"chat": "Chat",
 		"createANewRuleBasedTag": "Create a New Rule Based Tag",
 		"createdBy": "Created By",
 		"dark": "Dark",
-		"data": "Data",
 		"default": "Default",
 		"descendingZA": "Descending (Z-A)",
-		"discovery": "Discovery",
 		"dismissNotification": "Dismiss notification",
 		"edit": "Edit",
 		"editTags": "Edit tags",
-		"error": "Error",
 		"everyTagIsAlreadySelected": "Every tag is already selected",
-		"exploration": "Exploration",
 		"failedToCreateTag": "Failed to create tag.",
 		"failedToSaveChanges": "Failed to save changes",
-		"glossary": "Glossary",
 		"groups": "Groups",
 		"lastModified": "Last Modified",
 		"light": "Light",
@@ -197,7 +176,6 @@
 		"pendingApproval": "Pending Approval",
 		"pendingCertification": "Pending Certification",
 		"pickADatabaseSchemaTableColumnOrFieldInTheExplorerToLoadMeta": "Pick a database, schema, table, column, or field in the explorer to load metadata, descriptions, and related entities.",
-		"pressEnterOrCommaToAddBackspaceToRemoveTheLastTagPasteCommaS": "Press Enter or comma to add. Backspace to remove the last tag. Paste comma-separated values to add many at once.",
 		"requestFailed": "Request failed",
 		"searchAutoOntology": "Search Auto Ontology (⌘/)",
 		"searchIsUnavailable": "Search Is Unavailable",
@@ -205,7 +183,6 @@
 		"searchTags": "Search tags",
 		"section": "Section",
 		"select": "SELECT ...",
-		"settings": "Settings",
 		"signOut": "Sign out",
 		"sort": "Sort",
 		"tryAgain": "Try Again",
@@ -215,17 +192,14 @@
 		"users": "Users",
 		"language": "Language",
 		"switchLanguage": "Switch language",
-		"actions": "Actions",
 		"signingOut": "Signing out…",
 		"version": "Version {version}",
 		"savingCertification": "Saving Certification…",
 		"setCertification": "Set Certification ({status})",
-		"promise": "Promise",
 		"ruleName": "Rule Name",
 		"manageRuleBasedTags": "Manage Rule Based Tags",
 		"createARuledTag": "Create a Ruled Tag",
 		"retry": "Retry",
-		"apiTokens": "API Tokens",
 		"descriptionSuggestion": "Description Suggestion",
 		"applyAsDescription": "Apply as Description",
 		"none": "None",
@@ -249,7 +223,6 @@
 		"failedToCreateTheTag": "Failed to create the tag.",
 		"failedToGenerateASuggestion": "Failed to generate a suggestion",
 		"generatingSuggestion": "Generating suggestion…",
-		"mmmDdYyyy": "MMM DD, YYYY",
 		"noSuggestionAvailable": "No suggestion available",
 		"noTagsExistYet": "No tags exist yet",
 		"owner": "Owner",
@@ -272,12 +245,22 @@
 		"pqlAnalysis": "PQL Analysis",
 		"columnAttributes": "Column Attributes",
 		"sqlAttributes": "SQL Attributes",
-		"pqlAnalyses": "PQL Analyses"
+		"pqlAnalyses": "PQL Analyses",
+		"remove": "Remove {name}",
+		"createTagMax": "{query} (Create Tag - Max. {max})",
+		"itemRange": "{first}-{last} out of {total}",
+		"itemsToTagOf": "{count} of {matched} items to tag",
+		"itemsToTag": "{count} items to tag",
+		"collapseNode": "Collapse {name}",
+		"expandNode": "Expand {name}",
+		"addTagOption": "+ {name}",
+		"about": "About {name}",
+		"editName": "Edit {name}",
+		"colorName": "Color {name}"
 	},
 	"connectionsPage": {
 		"back": "Back",
 		"cancel": "Cancel",
-		"connect": "Connect",
 		"connectionSuccessful": "Connection successful.",
 		"connectionTestFailed": "Connection test failed.",
 		"create": "Create",
@@ -305,29 +288,16 @@
 		"chatRunsSqlWithEachUserSOwnDatabricksPrivileges": "Chat runs SQL with each user’s own Databricks privileges.",
 		"chatRunsSqlWithThisConnectionSStoredAccessToken": "Chat runs SQL with this connection’s stored access token.",
 		"connectTo": "Connect to {name}",
-		"testConnection": "Test connection"
-	},
-	"contexts": {
-		"analysis": "Analysis",
-		"analytics": "Analytics",
-		"businessGlossary": "Business Glossary",
-		"chat": "Chat",
-		"connections": "Connections",
-		"data": "Data",
-		"discovery": "Discovery",
-		"exploration": "Exploration",
-		"importExport": "Import / Export",
-		"management": "Management",
-		"rules": "Rules",
-		"semanticInput": "Semantic Input",
-		"settings": "Settings",
-		"singleSignOn": "Single Sign-On",
-		"tags": "Tags",
-		"users": "Users",
-		"zones": "Zones"
+		"testConnection": "Test connection",
+		"editConnection": "Edit {name}",
+		"mustTestBeforeSaving": "Connection must be tested before saving.",
+		"mustTestBeforeCreating": "Connection must be tested before creating.",
+		"failedToUpdateTheConnection": "Failed to update the connection.",
+		"failedToCreateTheConnection": "Failed to create the connection.",
+		"actionsFor": "Actions for {name}",
+		"loadedSize": "Loaded {size} KB"
 	},
 	"data": {
-		"data": "Data",
 		"loadingDataWorkspace": "Loading data workspace"
 	},
 	"dataPage": {
@@ -340,7 +310,6 @@
 		"columns": "Columns",
 		"created": "Created",
 		"createdAt": "Created At",
-		"database": "Database",
 		"datasourceTree": "Datasource tree",
 		"expandExplorer": "Expand explorer",
 		"failedToCreateTheTag": "Failed to create the tag.",
@@ -360,7 +329,6 @@
 		"save": "Save",
 		"schema": "Schema",
 		"searchDataConnectors": "Search data connectors",
-		"snowflake": "Snowflake",
 		"switchToCardView": "Switch to card view",
 		"switchToListView": "Switch to list view",
 		"table": "Table",
@@ -372,11 +340,10 @@
 		"discard": "Discard",
 		"edit": "Edit",
 		"download": "Download",
-		"promise": "Promise",
-		"saving": "Saving…"
-	},
-	"discovery": {
-		"discovery": "Discovery"
+		"saving": "Saving…",
+		"descriptionOf": "Description of {name}",
+		"searchSchemasIn": "Search schemas in {name}",
+		"searchTablesIn": "Search tables in {name}"
 	},
 	"discoveryPage": {
 		"aSearchForUntaggedObjectsCannotBeSavedAsARule": "A search for untagged objects cannot be saved as a rule.",
@@ -395,7 +362,6 @@
 		"findTermsAttributesAnalysesAndCatalogObjectsByNameDescriptio": "Find terms, attributes, analyses and catalog objects by name, description or synonym.",
 		"noDatabasesAreConnected": "No databases are connected",
 		"noResultsMatchYourSearch": "No Results Match Your Search",
-		"none": "None",
 		"objects": "Objects",
 		"requestFailed": "Request failed",
 		"resultCountsAreUnavailable": "Result counts are unavailable.",
@@ -488,7 +454,6 @@
 		"selectAll": "Select All",
 		"allDatabases": "All databases",
 		"details": "Details",
-		"returntype": "ReturnType",
 		"all": "All",
 		"filtered": "Filtered",
 		"loadingConnection": "Loading connection…",
@@ -501,8 +466,6 @@
 		"term2": "Term 2"
 	},
 	"home": {
-		"autoOntologyS": "Auto Ontology - %s",
-		"nvidiaAutoOntology": "NVIDIA Auto Ontology",
 		"title": "Auto Ontology Workspace",
 		"description": "NVIDIA Auto Ontology"
 	},
@@ -521,7 +484,9 @@
 		"confirmPassword": "Confirm password",
 		"saving": "Saving…",
 		"setANewPasswordFor": "Set a new password for {email}",
-		"setAPasswordFor": "Set a password for {email}"
+		"setAPasswordFor": "Set a password for {email}",
+		"passwordTooShort": "Password must be at least {min} characters.",
+		"passwordTooLong": "Password must be at most {max} characters."
 	},
 	"login": {
 		"invalidEmailOrPassword": "Invalid email or password.",
@@ -566,7 +531,16 @@
 		"sqlQueries": "SQL Queries",
 		"term": "Term",
 		"terms": "Terms",
-		"type": "Type"
+		"type": "Type",
+		"openColumnInData": "Open {name} in Data",
+		"openTerm": "Open {name} term",
+		"queryLabel": "Query {index}",
+		"closeAria": "Close {title}",
+		"loadingAria": "Loading {title}",
+		"noCatalogLocation": "{name} has no catalog location to open",
+		"openName": "Open {name}",
+		"focusOnGraph": "Focus {name} on the graph",
+		"notOnGraph": "{name} is not shown on the current graph"
 	},
 	"oauth": {
 		"authorizationCancelled": "Authorization Cancelled",
@@ -585,13 +559,11 @@
 	"settings": {
 		"actionFailed": "Action failed.",
 		"actions": "Actions",
-		"active": "Active",
 		"addDefinition": "Add Definition",
 		"addGlossaryDefinition": "Add Glossary Definition",
 		"addShortDescription": "Add Short Description",
 		"admin": "Admin",
 		"allTypes": "All types",
-		"amber": "Amber",
 		"apacheOssie": "Apache Ossie",
 		"areYouSureYouWantToDeleteThisAcronymThisActionCannotBeUndone": "Are you sure you want to delete this acronym? This action cannot be undone.",
 		"areYouSureYouWantToDeleteThisZoneThisActionCannotBeUndone": "Are you sure you want to delete this zone? This action cannot be undone.",
@@ -601,9 +573,7 @@
 		"chooseDataToConnectForThisZone": "Choose data to connect for this zone.",
 		"collapseSettingsMenu": "Collapse settings menu",
 		"color": "Color",
-		"column": "Column",
 		"columnAttribute": "Column Attribute",
-		"connections": "Connections",
 		"couldNotDeleteTheGroup": "Could not delete the group.",
 		"couldNotSaveTheGroup": "Could not save the group.",
 		"create": "Create",
@@ -639,7 +609,6 @@
 		"enableSemanticCompilation": "Enable Semantic Compilation",
 		"everythingAutoOntologyStoresIncludingCatalogObjectsOssieCann": "Everything Auto Ontology stores, including catalog objects Ossie cannot name.",
 		"expandSettingsMenu": "Expand settings menu",
-		"expired": "Expired",
 		"expires": "Expires",
 		"export": "Export",
 		"exportModel": "Export Model",
@@ -698,14 +667,12 @@
 		"loadingTaggedItems": "Loading tagged items",
 		"loadingTags": "Loading tags",
 		"loadingZones": "Loading zones",
-		"location": "Location",
 		"management": "Management",
 		"members": "Members",
 		"modifiedBy": "Modified By",
 		"modifiedDate": "Modified Date",
 		"name": "Name",
 		"nativeAutoOntology": "Native Auto Ontology",
-		"never": "Never",
 		"next": "Next",
 		"noDatabasesFound": "No Databases Found.",
 		"noGlossaryDefinitionsCreatedYet": "No Glossary Definitions Created Yet",
@@ -722,9 +689,7 @@
 		"nothingIsTaggedWithThisTag": "Nothing is tagged with this tag",
 		"openSemanticInterchangeModelPortableToOtherOssieTools": "Open Semantic Interchange model, portable to other Ossie tools.",
 		"optionalDescription": "Optional Description",
-		"orange": "Orange",
 		"pickColor": "Pick Color",
-		"pink": "Pink",
 		"pleaseChooseAYamlOrYmlFile": "Please choose a .yaml or .yml file.",
 		"regenerateEmbeddings": "Regenerate Embeddings",
 		"renameRule": "Rename Rule",
@@ -740,20 +705,13 @@
 		"saveChanges": "Save Changes",
 		"saveProvider": "Save provider",
 		"selectAll": "Select all",
-		"semanticInput": "Semantic Input",
-		"settings": "Settings",
 		"settingsSections": "Settings sections",
-		"singleSignOn": "Single Sign-On",
 		"singleSignOnOidc": "Single Sign-On (OIDC)",
 		"sqlAttribute": "SQL Attribute",
 		"ssoProviderSaved": "SSO provider saved.",
 		"status": "Status",
-		"table": "Table",
-		"tagged": "Tagged",
 		"taggedBy": "Tagged By",
 		"tagsLabelCatalogItemsSoTheyCanBeFoundAndGovernedTogether": "Tags label catalog items so they can be found and governed together.",
-		"teal": "Teal",
-		"term": "Term",
 		"termsTablesColumnsColumnAttributesAndSqlAttributesCarryingTh": "Terms, tables, columns, column attributes and SQL attributes carrying this tag will be listed here.",
 		"theLastAdminCannotBeMadeAViewer": "The last admin cannot be made a viewer.",
 		"thisTagCouldNotBeOpened": "This tag could not be opened",
@@ -764,7 +722,6 @@
 		"user": "User",
 		"users": "Users",
 		"viewer": "Viewer",
-		"violet": "Violet",
 		"yamlFilesYamlYml": "YAML files (.yaml, .yml)",
 		"youCannotChangeYourOwnRole": "You cannot change your own role.",
 		"zoneName": "Zone Name",
@@ -808,8 +765,6 @@
 		"failedToUpdateSettingPleaseTryAgain": "Failed to update setting. Please try again.",
 		"inviting": "Inviting…",
 		"loadingUsers": "Loading users…",
-		"mmmDdYyyyHhMm": "MMM DD YYYY HH:mm",
-		"mmmDdYyyyHhMmZ": "MMM DD YYYY, HH:mm Z",
 		"noDescription": "No description",
 		"readAs": "Read as",
 		"renamingDoesNotChangeWhatTheRuleMatchesOrTheTagsItApplies": "Renaming does not change what the rule matches or the tags it applies",
@@ -827,7 +782,25 @@
 		"thisDeletesTheSemanticLayerAndARebuildWillBeTriggered": "This deletes the semantic layer and arebuild will be triggered",
 		"zoneActions": "Zone actions",
 		"uploadANativeAutoOntologyOrApacheOssieModelYamlFileToWriteIt": "Upload a native Auto Ontology or Apache Ossie model YAML file to write it into the catalog and semantic layer. The format is detected from the file.",
-		"whenEnabledTheIngestionServiceCompilesTheSemanticLayerForEve": "When enabled, the ingestion service compiles the semantic layer for every connected database on startup and once every 24 hours. Enabling it also triggers a compilation run immediately."
+		"whenEnabledTheIngestionServiceCompilesTheSemanticLayerForEve": "When enabled, the ingestion service compiles the semantic layer for every connected database on startup and once every 24 hours. Enabling it also triggers a compilation run immediately.",
+		"actionsFor": "Actions for {name}",
+		"deleteUserConfirm": "Delete user \"{name}\"? This permanently removes the account and its data.",
+		"deleteGroupConfirm": "Delete group \"{name}\"? Members keep their accounts.",
+		"deleteRuleConfirm": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+		"deleteTagConfirm": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+		"failedToCreateTag": "Failed to create tag.",
+		"failedToRenameTag": "Failed to rename tag.",
+		"featureFlagEnabled": "{name} enabled.",
+		"featureFlagDisabled": "{name} disabled.",
+		"featureFlagUpdateFailed": "Failed to update {name}. Please try again.",
+		"deleteSsoProviderConfirm": "Delete SSO provider \"{id}\"? Users will no longer be able to sign in with it.",
+		"ssoProviderDeleted": "SSO provider \"{id}\" deleted.",
+		"disableZone": "Disable {name}",
+		"enableZone": "Enable {name}",
+		"lastAttempt": "Last attempt: {time}",
+		"lastSemanticCompilation": "Last semantic compilation: {time}",
+		"taggedCount": "{count} tagged",
+		"never": "Never"
 	},
 	"termsPage": {
 		"addADescription": "Add a description",
@@ -897,7 +870,12 @@
 		"filtered": "Filtered",
 		"saving": "Saving",
 		"searchTerms": "Search terms",
-		"validating": "Validating"
+		"validating": "Validating",
+		"descriptionOf": "Description of {name}",
+		"termErrorPrefix": "{name}: {error}",
+		"editTitle": "Edit {name}",
+		"deleteTitle": "Delete {name}",
+		"termNotFoundSearch": "'{query}' Term Not Found"
 	},
 	"nav": {
 		"chat": "Chat",
@@ -918,8 +896,7 @@
 		"rules": "Rules",
 		"semanticInput": "Semantic Input",
 		"importExport": "Import / Export",
-		"management": "Management",
-		"semanticCompilation": "Semantic Compilation"
+		"management": "Management"
 	},
 	"errors": {
 		"unauthorized": "You are not signed in or your session has expired.",
@@ -934,64 +911,16 @@
 		"rateLimited": "Too many requests. Please wait and try again.",
 		"unknown": "Something went wrong. Please try again later."
 	},
-	"Password": {
-		"": "Password"
-	},
 	"RuleTagPopover": {
 		"tsx.everyItemThisSearchMatchesIsLabelledWithTheseTagsAndSoIsEver": "Tsx.every item this search matches is labelled with these tags and so is ever"
 	},
 	"SinglePageComposer": {
 		"tsx.pressEnterOrCommaToAddBackspaceToRemoveTheLastTagPasteCommaS": "Press Enter or comma to add. Backspace to remove the last tag. Paste comma-separated values to add many at once."
 	},
-	"Submit": {
-		"": "Submit"
-	},
-	"XSS": {
-		"": "XSS"
-	},
-	"a": {
-		"": "A"
-	},
-	"client_id": {
-		"": "Client id"
-	},
-	"colAttr": {
-		"": "Col attr"
-	},
-	"dataId": {
-		"": "Data id"
-	},
-	"focus": {
-		"": "Focus"
-	},
-	"mode": {
-		"": "Mode"
-	},
-	"next": {
-		"": "Next"
-	},
-	"response_type": {
-		"": "Response type"
-	},
-	"scope": {
-		"": "Scope"
-	},
-	"semanticId": {
-		"": "Semantic id"
-	},
-	"sqlAttr": {
-		"": "Sql attr"
-	},
-	"textarea": {
-		"": "Textarea"
-	},
-	"url": {
-		"": "Url"
-	},
-	"view": {
-		"": "View"
-	},
 	"EmptyState": {
 		"weReSorryNoResultsFound": "We’re sorry, no results found"
+	},
+	"resultChart": {
+		"chartAria": "{type} chart: {title}"
 	}
 }

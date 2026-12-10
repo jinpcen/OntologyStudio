@@ -23,6 +23,7 @@ import type { TermStatValues } from '@/types/termsListing';
 import { TermStats } from './TermStats';
 import type { TermDraft } from '@/types/termsListing';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 type TermEditCardProps = {
 	term: Term;
@@ -59,7 +60,9 @@ const TermTagsEditor = ({
 	const create = async (name: string): Promise<{ error?: string }> => {
 		const response = await tagsApi.create({ name });
 		if (response.error)
-			return { error: response.message ?? t('termsPage.failedToCreateTheTag') };
+			return {
+				error: localizedServerText(t, response.message, 'termsPage.failedToCreateTheTag'),
+			};
 		const tag = response.data;
 		if (tag == null) return { error: t('termsPage.failedToCreateTheTag') };
 		const chip = { id: tag.id, name: tag.name, created: tag.created };
@@ -145,7 +148,7 @@ export const TermEditCard = ({
 					onChange={(event) => onChange({ description: event.target.value })}
 					rows={Math.max(1, description.split('\n').length)}
 					placeholder={t('termsPage.addADescription')}
-					aria-label={`Description of ${term.name}`}
+					aria-label={t('termsPage.descriptionOf', { name: term.name })}
 					className="block w-full resize-none bg-transparent text-sm text-[#2b3036] outline-none placeholder:text-[#5a5e64] dark:text-[#f0f0f3] dark:placeholder:text-[#b8b8c1]"
 				/>
 			</div>

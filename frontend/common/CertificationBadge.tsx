@@ -8,7 +8,6 @@ import { useI18n } from '@/i18n/useI18n';
 import { Icon, IconName } from '@/common/icons';
 import { CertificationStatus } from '@/enums/certification';
 
-
 /** Status text the badge shows, which a control wrapping one names itself with. */
 export const CERTIFICATION_LABEL: Record<CertificationStatus, string> = {
 	[CertificationStatus.Pending]: 'common.pendingApproval',

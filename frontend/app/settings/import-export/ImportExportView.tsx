@@ -22,6 +22,7 @@ import { useSmoothProgress } from '@/lib/useSmoothProgress';
 import type { Database } from '@/types/datasources';
 import type { ImportEntityCounts, ImportSummary } from '@/types/modelInterchange';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const FORMAT_LABEL: Record<ModelFormat, string> = {
 	[ModelFormat.AUTO_ONTOLOGY]: 'settings.nativeAutoOntology',
@@ -67,9 +68,6 @@ const radioClassName = 'mt-0.5 h-4 w-4 border-zinc-200 text-action focus:ring-ac
 
 const isYamlFile = (file: File): boolean => /\.ya?ml$/i.test(file.name);
 
-const validateYamlFile = (file: File): string | null =>
-	isYamlFile(file) ? null : 'settings.pleaseChooseAYamlOrYmlFile';
-
 export const ImportExportView = () => {
 	const { t } = useI18n();
 	const [databases, setDatabases] = useState<Database[]>([]);
@@ -99,7 +97,9 @@ export const ImportExportView = () => {
 			const res = await datasources.getDBs();
 			if (!active) return;
 			if (res.error) {
-				setDatabasesError(res.message ?? 'settings.failedToLoadDatabases');
+				setDatabasesError(
+					localizedServerText(t, res.message, 'settings.failedToLoadDatabases'),
+				);
 				setDatabases([]);
 			} else {
 				const data = res.data ?? [];
@@ -113,7 +113,7 @@ export const ImportExportView = () => {
 		return () => {
 			active = false;
 		};
-	}, []);
+	}, [t]);
 
 	const allSelected = databases.length > 0 && selectedDbIds.size === databases.length;
 
@@ -152,7 +152,7 @@ export const ImportExportView = () => {
 			);
 			if (res.error) {
 				exportProgress.fail();
-				setExportError(res.message ?? 'settings.failedToExportModel');
+				setExportError(localizedServerText(t, res.message, 'settings.failedToExportModel'));
 				return;
 			}
 			await exportProgress.complete();
@@ -162,12 +162,14 @@ export const ImportExportView = () => {
 			);
 			setExportMessage(
 				withOntology
-					? `Model exported as ${t(FORMAT_LABEL[exportFormat])}, with its ontology and mapping.`
-					: `Model exported as ${t(FORMAT_LABEL[exportFormat])}.`,
+					? t('settings.modelExportedWithOntology', {
+							format: t(FORMAT_LABEL[exportFormat]),
+						})
+					: t('settings.modelExported', { format: t(FORMAT_LABEL[exportFormat]) }),
 			);
 		} catch {
 			exportProgress.fail();
-			setExportError('settings.failedToExportModel');
+			setExportError(t('settings.failedToExportModel'));
 		} finally {
 			setExporting(false);
 		}
@@ -198,7 +200,7 @@ export const ImportExportView = () => {
 		setImporting(false);
 
 		if (res.error) {
-			setImportError(res.message ?? 'settings.failedToImportModel');
+			setImportError(localizedServerText(t, res.message, 'settings.failedToImportModel'));
 			return;
 		}
 
@@ -318,7 +320,9 @@ export const ImportExportView = () => {
 						showValue
 						label={t('settings.exporting')}
 						className="mt-4"
-						aria-label={`Exporting model, ${Math.round(exportProgress.value)} percent`}
+						aria-label={t('settings.exportingModelPercent', {
+							percent: Math.round(exportProgress.value),
+						})}
 					/>
 				) : null}
 
@@ -351,7 +355,9 @@ export const ImportExportView = () => {
 					uploading={importing}
 					onChange={handleImportFileChange}
 					onError={setImportError}
-					validate={validateYamlFile}
+					validate={(file) =>
+						isYamlFile(file) ? null : t('settings.pleaseChooseAYamlOrYmlFile')
+					}
 					accept=".yaml,.yml"
 					description={t('settings.yamlFilesYamlYml')}
 					aria-label={t('settings.uploadAAutoOntologyOrApacheOssieModelYamlFile')}
@@ -414,8 +420,12 @@ export const ImportExportView = () => {
 							{importSummary.embeddings ? (
 								<li>
 									{importSummary.embeddings.skipped
-										? 'settings.embeddingsSkippedEmbedApiKeyNotConfigured'
-										: `Embedded ${importSummary.embeddings.data_rows} data row(s) and ${importSummary.embeddings.semantic_rows} semantic row(s).`}
+										? t('settings.embeddingsSkippedEmbedApiKeyNotConfigured')
+										: t('settings.embeddedRows', {
+												dataRows: importSummary.embeddings.data_rows,
+												semanticRows:
+													importSummary.embeddings.semantic_rows,
+											})}
 								</li>
 							) : null}
 						</ul>

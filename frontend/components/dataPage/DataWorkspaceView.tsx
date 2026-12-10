@@ -42,6 +42,7 @@ import {
 } from '@/lib/data/datasource-tree-merge';
 import { datasources } from '@/api/datasources';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 export type DataWorkspaceViewProps = Record<string, never>;
 
@@ -140,7 +141,7 @@ export function DataWorkspaceView() {
 		try {
 			const res = await datasources.getDBs();
 			if (res.error) {
-				setLoadError(res.message ?? t('dataPage.failedToLoadDatabases'));
+				setLoadError(localizedServerText(t, res.message, 'dataPage.failedToLoadDatabases'));
 				return;
 			}
 			const next = res.data ?? [];
@@ -331,7 +332,11 @@ export function DataWorkspaceView() {
 				if (res.error) {
 					return {
 						error: true,
-						message: res.message ?? t('dataPage.failedToSaveChanges'),
+						message: localizedServerText(
+							t,
+							res.message,
+							'dataPage.failedToSaveChanges',
+						),
 					};
 				}
 				applyNodePatch(focusedEntityId, nodePatch as CatalogNodePatch);
@@ -373,7 +378,10 @@ export function DataWorkspaceView() {
 			const nodePatch = { ...patch } as NodePatch;
 			const res = await datasources.updateNode(schemaId, nodePatch);
 			if (res.error) {
-				return { error: true, message: res.message ?? t('dataPage.failedToSaveChanges') };
+				return {
+					error: true,
+					message: localizedServerText(t, res.message, 'dataPage.failedToSaveChanges'),
+				};
 			}
 			applyNodePatch(schemaId, nodePatch as CatalogNodePatch);
 			return { error: false };
@@ -392,7 +400,11 @@ export function DataWorkspaceView() {
 				if (res.error) {
 					return {
 						error: true,
-						message: res.message ?? t('dataPage.failedToSaveChanges'),
+						message: localizedServerText(
+							t,
+							res.message,
+							'dataPage.failedToSaveChanges',
+						),
 					};
 				}
 				applyNodePatch(table.id, patch as CatalogNodePatch);
@@ -426,7 +438,9 @@ export function DataWorkspaceView() {
 				description_certified: certified,
 			});
 			if (res.error) {
-				setCertError(res.message ?? t('dataPage.failedToUpdateCertification'));
+				setCertError(
+					localizedServerText(t, res.message, 'dataPage.failedToUpdateCertification'),
+				);
 				return;
 			}
 			setCertError(null);
@@ -441,7 +455,9 @@ export function DataWorkspaceView() {
 				description_certified: certified,
 			});
 			if (res.error) {
-				setCertError(res.message ?? t('dataPage.failedToUpdateCertification'));
+				setCertError(
+					localizedServerText(t, res.message, 'dataPage.failedToUpdateCertification'),
+				);
 				return;
 			}
 			setCertError(null);

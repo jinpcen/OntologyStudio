@@ -148,7 +148,7 @@ export const TagPicker = ({
 									<button
 										key={tag.id}
 										type="button"
-										aria-label={`Remove ${tag.name}`}
+										aria-label={t('common.remove', { name: tag.name })}
 										onClick={() => onRemove(tag)}
 										className={`${PILL} cursor-pointer gap-0 pr-0 transition-colors hover:bg-[#4f8a00] hover:text-white dark:hover:bg-[#8ad21a] dark:hover:text-[#18181b]`}
 									>
@@ -190,7 +190,7 @@ export const TagPicker = ({
 										onClick={() => onAdd(tag)}
 										className={`${PILL} cursor-pointer transition-colors hover:bg-[#4f8a00] hover:text-white dark:hover:bg-[#8ad21a] dark:hover:text-[#18181b]`}
 									>
-										<Text text={`+ ${tag.name}`} />
+										<Text text={t('common.addTagOption', { name: tag.name })} />
 									</button>
 								</div>
 							))}

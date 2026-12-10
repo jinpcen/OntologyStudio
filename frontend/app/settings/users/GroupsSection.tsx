@@ -285,7 +285,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 									iconOnly
 									type="button"
 									onClick={toggle}
-									aria-label={`Actions for ${group.name}`}
+									aria-label={t('settings.actionsFor', { name: group.name })}
 								>
 									<Icon name={IconName.DotsVertical} className="h-4 w-4" />
 								</Button>
@@ -468,7 +468,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 				message={
 					pendingDelete == null
 						? ''
-						: `Delete group "${pendingDelete.name}"? Members keep their accounts.`
+						: t('settings.deleteGroupConfirm', { name: pendingDelete.name })
 				}
 				onConfirm={confirmDelete}
 				onCancel={() => {

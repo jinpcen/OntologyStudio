@@ -57,6 +57,7 @@ import {
 	TagsRow,
 } from './CatalogListParts';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const certificationOf = (table: Table): CertificationStatus =>
 	table.description_certified === true
@@ -98,7 +99,9 @@ const TableTagsEditor = ({ tableId, tags, onChange, disabled }: TableTagsEditorP
 		const started = session();
 		const response = await tagsApi.create({ name });
 		if (response.error)
-			return { error: response.message ?? t('dataPage.failedToCreateTheTag') };
+			return {
+				error: localizedServerText(t, response.message, 'dataPage.failedToCreateTheTag'),
+			};
 		const tag = response.data;
 		if (tag == null) return { error: t('dataPage.failedToCreateTheTag') };
 		const chip = { id: tag.id, name: tag.name, created: tag.created };
@@ -247,7 +250,7 @@ const TableEditCard = ({ table, owners, draft, onChange, disabled }: TableEditCa
 					onChange={(event) => onChange({ description: event.target.value })}
 					rows={Math.max(1, description.split('\n').length)}
 					placeholder={t('dataPage.addADescription')}
-					aria-label={`Description of ${table.name}`}
+					aria-label={t('dataPage.descriptionOf', { name: table.name })}
 					className="block w-full resize-none bg-transparent text-sm text-[#2b3036] outline-none placeholder:text-[#5a5e64] dark:text-[#f0f0f3] dark:placeholder:text-[#b8b8c1]"
 				/>
 			</div>
@@ -494,7 +497,7 @@ export const SchemaTables = ({
 			if (table == null) continue;
 			const result = await onSaveTable(table, drafts[id]);
 			if (result.error) {
-				failure = result.message ?? t('dataPage.failedToSaveChanges');
+				failure = localizedServerText(t, result.message, 'dataPage.failedToSaveChanges');
 				const left = partialTableEdit(result);
 				if (left != null) partial[id] = left;
 				break;
@@ -522,7 +525,7 @@ export const SchemaTables = ({
 				<CatalogToolbar
 					query={query}
 					onQueryChange={setQuery}
-					searchLabel={`Search tables in ${schema.schema_name}`}
+					searchLabel={t('dataPage.searchTablesIn', { name: schema.schema_name })}
 					view={view}
 					onViewChange={setView}
 					onEdit={onSaveTable != null && tables.some(canEdit) ? startEditing : undefined}

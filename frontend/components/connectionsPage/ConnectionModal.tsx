@@ -19,6 +19,7 @@ import {
 } from '@/enums/connection';
 import type { Connection, ConnectionInput, ConnectionParams } from '@/types/connection';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const TYPE_STEP = 'connectionsPage.selectConnector';
 const CONNECT_STEP = 'Connect';
@@ -269,7 +270,7 @@ export const ConnectionModal = ({
 
 		if ('error' in res && res.error) {
 			setIsConnectionTested(false);
-			setAlert(res.message ?? 'connectionsPage.connectionTestFailed');
+			setAlert(localizedServerText(t, res.message, 'connectionsPage.connectionTestFailed'));
 			return;
 		}
 
@@ -288,7 +289,13 @@ export const ConnectionModal = ({
 
 	const handleSubmit = useCallback(async (): Promise<void> => {
 		if (!isConnectionTested) {
-			setAlert(`Connection must be tested before ${editing ? 'saving' : 'creating'}.`);
+			setAlert(
+				t(
+					editing
+						? 'connectionsPage.mustTestBeforeSaving'
+						: 'connectionsPage.mustTestBeforeCreating',
+				),
+			);
 			return;
 		}
 
@@ -302,7 +309,15 @@ export const ConnectionModal = ({
 		setLoading(false);
 
 		if ('error' in res && res.error) {
-			setAlert(res.message ?? `Failed to ${editing ? 'update' : 'create'} the connection.`);
+			setAlert(
+				res.message
+					? localizedServerText(t, res.message)
+					: t(
+							editing
+								? 'connectionsPage.failedToUpdateTheConnection'
+								: 'connectionsPage.failedToCreateTheConnection',
+						),
+			);
 			return;
 		}
 
@@ -401,7 +416,9 @@ export const ConnectionModal = ({
 			open={open}
 			onClose={onCancel}
 			title={
-				editing ? `Edit ${connection.database_name}` : 'connectionsPage.createNewConnection'
+				editing
+					? t('connectionsPage.editConnection', { name: connection.database_name })
+					: t('connectionsPage.createNewConnection')
 			}
 			steps={steps}
 			activeStep={activeStep}

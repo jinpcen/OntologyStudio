@@ -5,6 +5,7 @@
 import type { CSSProperties } from 'react';
 
 import { Text } from '@/common/Text';
+import { useI18n } from '@/i18n/useI18n';
 
 // A label carries a name, so it is capped and clipped rather than allowed to
 // grow: one oversized value (a description that ended up in a name field, say)
@@ -53,6 +54,7 @@ export type LabelProps = LabelStyleProps &
 	);
 
 export const Label = ({ label, onClick, color, muted = false, onRemove }: LabelProps) => {
+	const { t } = useI18n();
 	const usesZoneColor = !muted && color != null && color !== '';
 	const interactive = onClick != null;
 	const palette = muted ? LABEL_MUTED : usesZoneColor ? LABEL_NEUTRAL : LABEL_GREEN;
@@ -83,8 +85,8 @@ export const Label = ({ label, onClick, color, muted = false, onRemove }: LabelP
 				<button
 					type="button"
 					onClick={onRemove}
-					aria-label={`Remove ${label}`}
-					title={`Remove ${label}`}
+					aria-label={t('common.remove', { name: label })}
+					title={t('common.remove', { name: label })}
 					className="-mr-1 ml-1.5 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-black/10 dark:hover:bg-surface-default/15"
 				>
 					<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden>

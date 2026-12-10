@@ -35,6 +35,7 @@ import type { Owner } from '@/types/owners';
 import type { TagAuthor } from '@/types/tags';
 import type { GlossaryActivity } from '@/types/terms';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 export const SIDE_PANEL_WIDTH = '280px';
 
@@ -420,7 +421,10 @@ const CatalogTagsEditor = ({
 
 	const createTag = async (name: string, started: number): Promise<{ error?: string }> => {
 		const response = await tagsApi.create({ name });
-		if (response.error) return { error: response.message ?? t('common.failedToCreateTheTag') };
+		if (response.error)
+			return {
+				error: localizedServerText(t, response.message, 'common.failedToCreateTheTag'),
+			};
 		const tag = response.data;
 		if (tag == null) return { error: t('common.failedToCreateTheTag') };
 		const chip = { id: tag.id, name: tag.name, created: tag.created };

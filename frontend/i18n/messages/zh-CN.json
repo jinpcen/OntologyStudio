@@ -1,14 +1,9 @@
 {
 	"Button": {
-		"copiedToClipboard": "已复制到剪贴板",
-		"copyToClipboard": "复制到剪贴板",
 		"buttonCopiedtoclipboard": "Copied to clipboard",
 		"buttonCopytoclipboard": "Copied to clipboard"
 	},
 	"DataTreeSelect": {
-		"collapse": "收起",
-		"expand": "展开",
-		"promise": "Promise",
 		"datatreeselectCollapse": "Datatreeselect collapse",
 		"datatreeselectExpand": "Datatreeselect expand"
 	},
@@ -17,12 +12,6 @@
 		"uploading": "正在上传"
 	},
 	"ResultChart": {
-		"chartData": "图表数据",
-		"nextChart": "下一张图表",
-		"previousChart": "上一张图表",
-		"queryResults": "查询结果",
-		"result": "结果",
-		"csv": "CSV",
 		"showingTopOf": "显示前 {shown} 条，共 {total} 条",
 		"downloadTheChartDataAsCsv": "以 CSV 下载图表数据",
 		"hideData": "隐藏数据",
@@ -32,17 +21,6 @@
 		"resultchartPreviouschart": "Previous Chart",
 		"resultchartQueryresults": "Resultchart queryresults",
 		"showData": "显示数据"
-	},
-	"account": {
-		"account": "账户",
-		"apiTokens": "API Token"
-	},
-	"admin": {
-		"singleSignOn": "单点登录",
-		"users": "用户"
-	},
-	"analysis": {
-		"analysis": "分析"
 	},
 	"analysisPage": {
 		"addShortDescription": "添加简短描述",
@@ -66,10 +44,22 @@
 		"analysis": "分析",
 		"createNew": "新建",
 		"saving": "正在保存…",
-		"validating": "正在校验…"
-	},
-	"analytics": {
-		"analytics": "统计分析"
+		"validating": "正在校验…",
+		"failedToDeleteAnalysis": "删除 {mode} 分析失败",
+		"failedToUpdateAnalysis": "更新 {mode} 分析失败",
+		"failedToCreateAnalysis": "创建 {mode} 分析失败",
+		"searchAnalysesPlaceholder": "搜索 {mode} 分析…",
+		"searchAnalysesAria": "搜索 {mode} 分析",
+		"loadingAnalysesAria": "正在加载 {mode} 分析",
+		"couldNotLoadAnalyses": "无法加载 {mode} 分析",
+		"noAnalysesMatchSearch": "没有匹配搜索的 {mode} 分析",
+		"noAnalysesCreated": "尚未创建 {mode} 分析",
+		"actionsFor": "针对 {name} 的操作",
+		"editAnalysisTitle": "编辑 {mode} 分析",
+		"createAnalysisTitle": "新建 {mode} 分析",
+		"analysisNamePlaceholder": "{mode} 分析名称",
+		"deleteAnalysisTitle": "删除 {mode} 分析",
+		"thisActionCannotBeUndone": "？此操作无法撤销。"
 	},
 	"analyticsPage": {
 		"analytics": "统计分析",
@@ -86,8 +76,7 @@
 		"source": "来源",
 		"timestamp": "时间戳",
 		"user": "用户",
-		"preparingDownload": "正在准备下载…",
-		"yyyyMm": "Yyyy mm"
+		"preparingDownload": "正在准备下载…"
 	},
 	"apiTokensPage": {
 		"actions": "操作",
@@ -116,10 +105,10 @@
 		"autoOntologyStoresOnlyAHashOfItSoThisIsTheOneAndOnlyTimeItCa": "Auto ontology stores only ahash of it so this is the one and only time it ca",
 		"creating": "正在创建…",
 		"loading": "正在加载…",
-		"callTheAutoOntologyApiFromScriptsWithoutSigningInATokenActsA": "无需登录即可在脚本中调用 Auto Ontology API。Token 代表你的身份，权限不超过你的账户。"
-	},
-	"chat": {
-		"chat": "对话"
+		"callTheAutoOntologyApiFromScriptsWithoutSigningInATokenActsA": "无需登录即可在脚本中调用 Auto Ontology API。Token 代表你的身份，权限不超过你的账户。",
+		"token": "Token",
+		"revokeAria": "吊销 {name}",
+		"namePlaceholder": "每夜报告脚本"
 	},
 	"chatPage": {
 		"autoOntologyAgent": "Auto Ontology 智能体",
@@ -142,40 +131,30 @@
 		"autoOntology": "Auto Ontology",
 		"newChat": "新建对话",
 		"csv": "CSV",
-		"promise": "Promise",
 		"areYouSureYouWantToDeleteThisConversationThisActionCannotBeU": "Are you sure you want to delete this conversation this action cannot be u",
 		"askAQuestion": "输入问题…",
 		"conversationOptions": "对话选项",
 		"deleteConversation": "删除对话",
-		"hhMm": "Hh mm",
 		"rename": "重命名"
 	},
 	"common": {
 		"addTag": "添加标签",
 		"all": "全部",
-		"analysis": "分析",
-		"analytics": "统计分析",
 		"apply": "应用",
 		"breadcrumb": "面包屑",
 		"certification": "认证状态",
 		"certified": "已认证",
-		"chat": "对话",
 		"createANewRuleBasedTag": "创建基于规则的新标签",
 		"createdBy": "创建人",
 		"dark": "深色",
-		"data": "数据",
 		"default": "默认",
 		"descendingZA": "降序（Z-A）",
-		"discovery": "发现",
 		"dismissNotification": "关闭通知",
 		"edit": "编辑",
 		"editTags": "编辑标签",
-		"error": "错误",
 		"everyTagIsAlreadySelected": "所有标签均已选择",
-		"exploration": "探索",
 		"failedToCreateTag": "创建标签失败。",
 		"failedToSaveChanges": "保存更改失败",
-		"glossary": "术语表",
 		"groups": "用户组",
 		"lastModified": "最后修改",
 		"light": "浅色",
@@ -197,7 +176,6 @@
 		"pendingApproval": "待审批",
 		"pendingCertification": "待认证",
 		"pickADatabaseSchemaTableColumnOrFieldInTheExplorerToLoadMeta": "在浏览器中选择数据库、Schema、表、列或字段，以加载元数据、描述和相关实体。",
-		"pressEnterOrCommaToAddBackspaceToRemoveTheLastTagPasteCommaS": "按 Enter 或逗号添加。按 Backspace 移除最后一个标签。粘贴逗号分隔的值可一次添加多个。",
 		"requestFailed": "请求失败",
 		"searchAutoOntology": "搜索 Auto Ontology（⌘/）",
 		"searchIsUnavailable": "搜索不可用",
@@ -205,7 +183,6 @@
 		"searchTags": "搜索标签",
 		"section": "分区",
 		"select": "SELECT ...",
-		"settings": "设置",
 		"signOut": "退出登录",
 		"sort": "排序",
 		"tryAgain": "重试",
@@ -215,17 +192,14 @@
 		"users": "用户",
 		"language": "语言",
 		"switchLanguage": "切换语言",
-		"actions": "操作",
 		"signingOut": "正在退出…",
 		"version": "版本 {version}",
 		"savingCertification": "正在保存认证状态…",
 		"setCertification": "设置认证状态（{status}）",
-		"promise": "Promise",
 		"ruleName": "规则名称",
 		"manageRuleBasedTags": "管理基于规则的标签",
 		"createARuledTag": "创建规则标签",
 		"retry": "重试",
-		"apiTokens": "API Token",
 		"descriptionSuggestion": "描述建议",
 		"applyAsDescription": "应用为描述",
 		"none": "无",
@@ -249,7 +223,6 @@
 		"failedToCreateTheTag": "创建标签失败。",
 		"failedToGenerateASuggestion": "生成建议失败",
 		"generatingSuggestion": "正在生成建议…",
-		"mmmDdYyyy": "MMM DD, YYYY",
 		"noSuggestionAvailable": "暂无可用建议",
 		"noTagsExistYet": "暂无标签",
 		"owner": "所有者",
@@ -272,12 +245,22 @@
 		"pqlAnalysis": "PQL Analysis",
 		"columnAttributes": "列属性",
 		"sqlAttributes": "SQL 属性",
-		"pqlAnalyses": "PQL 分析"
+		"pqlAnalyses": "PQL 分析",
+		"remove": "移除 {name}",
+		"createTagMax": "{query}（创建标签 - 最多 {max}）",
+		"itemRange": "{first}-{last}，共 {total} 条",
+		"itemsToTagOf": "共 {count}/{matched} 项待打标签",
+		"itemsToTag": "{count} 项待打标签",
+		"collapseNode": "折叠 {name}",
+		"expandNode": "展开 {name}",
+		"addTagOption": "+ {name}",
+		"about": "关于 {name}",
+		"editName": "编辑 {name}",
+		"colorName": "颜色 {name}"
 	},
 	"connectionsPage": {
 		"back": "返回",
 		"cancel": "取消",
-		"connect": "连接",
 		"connectionSuccessful": "连接成功。",
 		"connectionTestFailed": "连接测试失败。",
 		"create": "创建",
@@ -305,29 +288,16 @@
 		"chatRunsSqlWithEachUserSOwnDatabricksPrivileges": "对话会以各用户自己的 Databricks 权限执行 SQL。",
 		"chatRunsSqlWithThisConnectionSStoredAccessToken": "对话会使用该连接已保存的访问令牌执行 SQL。",
 		"connectTo": "连接到 {name}",
-		"testConnection": "测试连接"
-	},
-	"contexts": {
-		"analysis": "分析",
-		"analytics": "统计分析",
-		"businessGlossary": "业务术语表",
-		"chat": "对话",
-		"connections": "连接",
-		"data": "数据",
-		"discovery": "发现",
-		"exploration": "探索",
-		"importExport": "导入 / 导出",
-		"management": "管理",
-		"rules": "规则",
-		"semanticInput": "语义输入",
-		"settings": "设置",
-		"singleSignOn": "单点登录",
-		"tags": "标签",
-		"users": "用户",
-		"zones": "区域"
+		"testConnection": "测试连接",
+		"editConnection": "编辑 {name}",
+		"mustTestBeforeSaving": "保存前必须先测试连接。",
+		"mustTestBeforeCreating": "创建前必须先测试连接。",
+		"failedToUpdateTheConnection": "更新连接失败。",
+		"failedToCreateTheConnection": "创建连接失败。",
+		"actionsFor": "针对 {name} 的操作",
+		"loadedSize": "已加载 {size} KB"
 	},
 	"data": {
-		"data": "数据",
 		"loadingDataWorkspace": "正在加载数据工作区"
 	},
 	"dataPage": {
@@ -340,7 +310,6 @@
 		"columns": "列",
 		"created": "已创建",
 		"createdAt": "创建时间",
-		"database": "数据库",
 		"datasourceTree": "数据源树",
 		"expandExplorer": "展开浏览器",
 		"failedToCreateTheTag": "创建标签失败。",
@@ -360,7 +329,6 @@
 		"save": "保存",
 		"schema": "Schema",
 		"searchDataConnectors": "搜索数据连接器",
-		"snowflake": "Snowflake",
 		"switchToCardView": "切换到卡片视图",
 		"switchToListView": "切换到列表视图",
 		"table": "表",
@@ -372,11 +340,10 @@
 		"discard": "放弃",
 		"edit": "编辑",
 		"download": "下载",
-		"promise": "Promise",
-		"saving": "正在保存…"
-	},
-	"discovery": {
-		"discovery": "发现"
+		"saving": "正在保存…",
+		"descriptionOf": "{name} 的描述",
+		"searchSchemasIn": "在 {name} 中搜索 schema",
+		"searchTablesIn": "在 {name} 中搜索表"
 	},
 	"discoveryPage": {
 		"aSearchForUntaggedObjectsCannotBeSavedAsARule": "未打标签的对象搜索结果无法保存为规则。",
@@ -395,7 +362,6 @@
 		"findTermsAttributesAnalysesAndCatalogObjectsByNameDescriptio": "按名称、描述或同义词查找术语、属性、分析和目录对象。",
 		"noDatabasesAreConnected": "尚未连接任何数据库",
 		"noResultsMatchYourSearch": "没有符合搜索条件的结果",
-		"none": "无",
 		"objects": "对象",
 		"requestFailed": "请求失败",
 		"resultCountsAreUnavailable": "结果数量不可用。",
@@ -488,7 +454,6 @@
 		"selectAll": "全选",
 		"allDatabases": "全部数据库",
 		"details": "详情",
-		"returntype": "ReturnType",
 		"all": "全部",
 		"filtered": "已筛选",
 		"loadingConnection": "正在加载连接…",
@@ -501,8 +466,6 @@
 		"term2": "术语 2"
 	},
 	"home": {
-		"autoOntologyS": "Auto Ontology - %s",
-		"nvidiaAutoOntology": "NVIDIA Auto Ontology",
 		"title": "Auto Ontology 智能本体工作台",
 		"description": "NVIDIA Auto Ontology 数据本体平台"
 	},
@@ -521,7 +484,9 @@
 		"confirmPassword": "确认密码",
 		"saving": "正在保存…",
 		"setANewPasswordFor": "为 {email} 设置新密码",
-		"setAPasswordFor": "为 {email} 设置密码"
+		"setAPasswordFor": "为 {email} 设置密码",
+		"passwordTooShort": "密码长度至少为 {min} 个字符。",
+		"passwordTooLong": "密码长度最多为 {max} 个字符。"
 	},
 	"login": {
 		"invalidEmailOrPassword": "邮箱或密码错误。",
@@ -566,7 +531,16 @@
 		"sqlQueries": "SQL 查询",
 		"term": "术语",
 		"terms": "术语",
-		"type": "类型"
+		"type": "类型",
+		"openColumnInData": "在数据中打开 {name}",
+		"openTerm": "打开术语 {name}",
+		"queryLabel": "查询 {index}",
+		"closeAria": "关闭 {title}",
+		"loadingAria": "正在加载 {title}",
+		"noCatalogLocation": "{name} 没有可打开的目录位置",
+		"openName": "打开 {name}",
+		"focusOnGraph": "在图中聚焦 {name}",
+		"notOnGraph": "{name} 未显示在当前图中"
 	},
 	"oauth": {
 		"authorizationCancelled": "已取消授权",
@@ -585,13 +559,11 @@
 	"settings": {
 		"actionFailed": "操作失败。",
 		"actions": "操作",
-		"active": "活跃",
 		"addDefinition": "添加定义",
 		"addGlossaryDefinition": "添加术语定义",
 		"addShortDescription": "添加简短描述",
 		"admin": "管理员",
 		"allTypes": "全部类型",
-		"amber": "琥珀色",
 		"apacheOssie": "Apache Ossie",
 		"areYouSureYouWantToDeleteThisAcronymThisActionCannotBeUndone": "确定删除该缩写吗？此操作不可撤销。",
 		"areYouSureYouWantToDeleteThisZoneThisActionCannotBeUndone": "确定删除该区域吗？此操作不可撤销。",
@@ -601,9 +573,7 @@
 		"chooseDataToConnectForThisZone": "为该区域选择要连接的数据。",
 		"collapseSettingsMenu": "收起设置菜单",
 		"color": "颜色",
-		"column": "列",
 		"columnAttribute": "列属性",
-		"connections": "连接",
 		"couldNotDeleteTheGroup": "无法删除该用户组。",
 		"couldNotSaveTheGroup": "无法保存该用户组。",
 		"create": "创建",
@@ -639,7 +609,6 @@
 		"enableSemanticCompilation": "启用语义编译",
 		"everythingAutoOntologyStoresIncludingCatalogObjectsOssieCann": "Auto Ontology 存储的全部内容，包括 Ossie 无法命名的目录对象。",
 		"expandSettingsMenu": "展开设置菜单",
-		"expired": "已过期",
 		"expires": "过期时间",
 		"export": "导出",
 		"exportModel": "导出模型",
@@ -698,14 +667,12 @@
 		"loadingTaggedItems": "正在加载已打标签的项目",
 		"loadingTags": "正在加载标签",
 		"loadingZones": "正在加载区域",
-		"location": "位置",
 		"management": "管理",
 		"members": "成员",
 		"modifiedBy": "修改人",
 		"modifiedDate": "修改日期",
 		"name": "名称",
 		"nativeAutoOntology": "Auto Ontology 原生格式",
-		"never": "永不过期",
 		"next": "下一页",
 		"noDatabasesFound": "未找到数据库。",
 		"noGlossaryDefinitionsCreatedYet": "尚未创建术语定义",
@@ -722,9 +689,7 @@
 		"nothingIsTaggedWithThisTag": "没有对象使用该标签",
 		"openSemanticInterchangeModelPortableToOtherOssieTools": "Open Semantic Interchange 模型，可移植到其他 Ossie 工具。",
 		"optionalDescription": "可选描述",
-		"orange": "橙色",
 		"pickColor": "选择颜色",
-		"pink": "粉色",
 		"pleaseChooseAYamlOrYmlFile": "请选择 .yaml 或 .yml 文件。",
 		"regenerateEmbeddings": "重新生成嵌入",
 		"renameRule": "重命名规则",
@@ -740,20 +705,13 @@
 		"saveChanges": "保存更改",
 		"saveProvider": "保存提供方",
 		"selectAll": "全选",
-		"semanticInput": "语义输入",
-		"settings": "设置",
 		"settingsSections": "设置分区",
-		"singleSignOn": "单点登录",
 		"singleSignOnOidc": "单点登录（OIDC）",
 		"sqlAttribute": "SQL 属性",
 		"ssoProviderSaved": "SSO 提供方已保存。",
 		"status": "状态",
-		"table": "表",
-		"tagged": "已打标签",
 		"taggedBy": "打标签人",
 		"tagsLabelCatalogItemsSoTheyCanBeFoundAndGovernedTogether": "标签用于标注目录对象，便于统一查找与治理。",
-		"teal": "青色",
-		"term": "术语",
 		"termsTablesColumnsColumnAttributesAndSqlAttributesCarryingTh": "带有该标签的术语、表、列、列属性和 SQL 属性将在此列出。",
 		"theLastAdminCannotBeMadeAViewer": "最后一位管理员不能被设为浏览者。",
 		"thisTagCouldNotBeOpened": "无法打开该标签",
@@ -764,7 +722,6 @@
 		"user": "用户",
 		"users": "用户",
 		"viewer": "浏览者",
-		"violet": "紫色",
 		"yamlFilesYamlYml": "YAML 文件（.yaml、.yml）",
 		"youCannotChangeYourOwnRole": "你不能修改自己的角色。",
 		"zoneName": "区域名称",
@@ -808,8 +765,6 @@
 		"failedToUpdateSettingPleaseTryAgain": "更新设置失败，请重试。",
 		"inviting": "正在邀请…",
 		"loadingUsers": "正在加载用户…",
-		"mmmDdYyyyHhMm": "MMM DD YYYY HH:mm",
-		"mmmDdYyyyHhMmZ": "MMM DD YYYY, HH:mm Z",
 		"noDescription": "暂无描述",
 		"readAs": "Read as",
 		"renamingDoesNotChangeWhatTheRuleMatchesOrTheTagsItApplies": "Renaming does not change what the rule matches or the tags it applies",
@@ -827,7 +782,25 @@
 		"thisDeletesTheSemanticLayerAndARebuildWillBeTriggered": "This deletes the semantic layer and arebuild will be triggered",
 		"zoneActions": "区域操作",
 		"uploadANativeAutoOntologyOrApacheOssieModelYamlFileToWriteIt": "上传 Auto Ontology 原生或 Apache Ossie 模型 YAML 文件，将其写入目录与语义层。格式会根据文件自动识别。",
-		"whenEnabledTheIngestionServiceCompilesTheSemanticLayerForEve": "启用后，入库服务会在启动时以及每 24 小时为所有已连接数据库编译一次语义层。启用该选项还会立即触发一次编译。"
+		"whenEnabledTheIngestionServiceCompilesTheSemanticLayerForEve": "启用后，入库服务会在启动时以及每 24 小时为所有已连接数据库编译一次语义层。启用该选项还会立即触发一次编译。",
+		"actionsFor": "针对 {name} 的操作",
+		"deleteUserConfirm": "删除用户 \"{name}\"？这将永久删除该账户及其数据。",
+		"deleteGroupConfirm": "删除组 \"{name}\"？成员将保留其账户。",
+		"deleteRuleConfirm": "确定要删除 \"{name}\" 吗？此操作无法撤销。",
+		"deleteTagConfirm": "确定要删除 \"{name}\" 吗？此操作无法撤销。",
+		"failedToCreateTag": "创建标签失败。",
+		"failedToRenameTag": "重命名标签失败。",
+		"featureFlagEnabled": "{name} 已启用。",
+		"featureFlagDisabled": "{name} 已禁用。",
+		"featureFlagUpdateFailed": "更新 {name} 失败，请重试。",
+		"deleteSsoProviderConfirm": "删除 SSO 提供方 \"{id}\"？用户将无法再使用它登录。",
+		"ssoProviderDeleted": "SSO 提供方 \"{id}\" 已删除。",
+		"disableZone": "禁用 {name}",
+		"enableZone": "启用 {name}",
+		"lastAttempt": "上次尝试：{time}",
+		"lastSemanticCompilation": "上次语义编译：{time}",
+		"taggedCount": "已打标签 {count} 个",
+		"never": "从未"
 	},
 	"termsPage": {
 		"addADescription": "添加描述",
@@ -897,7 +870,12 @@
 		"filtered": "Filtered",
 		"saving": "Saving",
 		"searchTerms": "Search terms",
-		"validating": "Validating"
+		"validating": "Validating",
+		"descriptionOf": "{name} 的描述",
+		"termErrorPrefix": "{name}：{error}",
+		"editTitle": "编辑 {name}",
+		"deleteTitle": "删除 {name}",
+		"termNotFoundSearch": "未找到术语“{query}”"
 	},
 	"nav": {
 		"chat": "对话",
@@ -918,8 +896,7 @@
 		"rules": "规则",
 		"semanticInput": "语义输入",
 		"importExport": "导入 / 导出",
-		"management": "管理",
-		"semanticCompilation": "语义编译"
+		"management": "管理"
 	},
 	"errors": {
 		"unauthorized": "未登录或登录已过期，请重新登录。",
@@ -934,64 +911,16 @@
 		"rateLimited": "请求过于频繁，请稍后再试。",
 		"unknown": "操作失败，请稍后重试。"
 	},
-	"Password": {
-		"": "Password"
-	},
 	"RuleTagPopover": {
 		"tsx.everyItemThisSearchMatchesIsLabelledWithTheseTagsAndSoIsEver": "Tsx.every item this search matches is labelled with these tags and so is ever"
 	},
 	"SinglePageComposer": {
 		"tsx.pressEnterOrCommaToAddBackspaceToRemoveTheLastTagPasteCommaS": "Press Enter or comma to add. Backspace to remove the last tag. Paste comma-separated values to add many at once."
 	},
-	"Submit": {
-		"": "Submit"
-	},
-	"XSS": {
-		"": "XSS"
-	},
-	"a": {
-		"": "A"
-	},
-	"client_id": {
-		"": "Client id"
-	},
-	"colAttr": {
-		"": "Col attr"
-	},
-	"dataId": {
-		"": "Data id"
-	},
-	"focus": {
-		"": "Focus"
-	},
-	"mode": {
-		"": "Mode"
-	},
-	"next": {
-		"": "Next"
-	},
-	"response_type": {
-		"": "Response type"
-	},
-	"scope": {
-		"": "Scope"
-	},
-	"semanticId": {
-		"": "Semantic id"
-	},
-	"sqlAttr": {
-		"": "Sql attr"
-	},
-	"textarea": {
-		"": "Textarea"
-	},
-	"url": {
-		"": "Url"
-	},
-	"view": {
-		"": "View"
-	},
 	"EmptyState": {
 		"weReSorryNoResultsFound": "抱歉，没有找到结果"
+	},
+	"resultChart": {
+		"chartAria": "{type} 图表：{title}"
 	}
 }

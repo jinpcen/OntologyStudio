@@ -54,6 +54,7 @@ import { ActiveDataCard, buildDataGraph } from './ExplorationData';
 import { ExplorationLoader } from './ExplorationLoader';
 import { ActiveTermCard, buildSemanticGraph } from './ExplorationSemantic';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const EMPTY_GRAPH: ExplorationGraph = { nodes: [], links: [] };
 
@@ -349,7 +350,9 @@ export const ExplorationView = () => {
 			if (cancelled) return;
 
 			if (response.error) {
-				setSemanticError(response.message ?? t('explorationPage.failedToLoadTerms'));
+				setSemanticError(
+					localizedServerText(t, response.message, 'explorationPage.failedToLoadTerms'),
+				);
 				setSemanticLoading(false);
 				return;
 			}
@@ -389,7 +392,11 @@ export const ExplorationView = () => {
 				if (cancelled) return;
 				if (response.error) {
 					throw new Error(
-						response.message ?? t('explorationPage.failedToLoadDataObjects'),
+						localizedServerText(
+							t,
+							response.message,
+							'explorationPage.failedToLoadDataObjects',
+						),
 					);
 				}
 				const nextGraph = buildDataGraph(response.data ?? { nodes: [], links: [] });

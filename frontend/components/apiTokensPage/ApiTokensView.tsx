@@ -19,13 +19,14 @@ import { EmptyStateVariant } from '@/enums/emptyState';
 import { ToastVariant } from '@/enums/toast';
 import type { TableColumn } from '@/types/table';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 // `undefined` days = never expires, which is what an unattended script wants.
-const EXPIRY_OPTIONS: { label: string; days?: number }[] = [
-	{ label: 'Never' },
-	{ label: '30 days', days: 30 },
-	{ label: '90 days', days: 90 },
-	{ label: '1 year', days: 365 },
+const EXPIRY_OPTIONS: { labelKey: string; days?: number }[] = [
+	{ labelKey: 'apiTokensPage.expiryNever' },
+	{ labelKey: 'apiTokensPage.expiry30Days', days: 30 },
+	{ labelKey: 'apiTokensPage.expiry90Days', days: 90 },
+	{ labelKey: 'apiTokensPage.expiry1Year', days: 365 },
 ];
 
 const inputClassName =
@@ -58,7 +59,7 @@ export const ApiTokensView = () => {
 
 	const applyList = useCallback((res: ResponseWithError<ApiToken[]>) => {
 		if (res.error) {
-			setError(res.message ?? t('apiTokensPage.failedToLoadApiTokens'));
+			setError(localizedServerText(t, res.message, 'apiTokensPage.failedToLoadApiTokens'));
 			return;
 		}
 		setError(null);
@@ -99,7 +100,9 @@ export const ApiTokensView = () => {
 		setCreating(false);
 
 		if (res.error) {
-			setCreateError(res.message ?? t('apiTokensPage.failedToCreateTheToken'));
+			setCreateError(
+				localizedServerText(t, res.message, 'apiTokensPage.failedToCreateTheToken'),
+			);
 			return;
 		}
 
@@ -116,7 +119,9 @@ export const ApiTokensView = () => {
 		setRevokeBusy(false);
 
 		if (res.error) {
-			setRevokeError(res.message ?? t('apiTokensPage.failedToRevokeTheToken'));
+			setRevokeError(
+				localizedServerText(t, res.message, 'apiTokensPage.failedToRevokeTheToken'),
+			);
 			return;
 		}
 
@@ -139,7 +144,7 @@ export const ApiTokensView = () => {
 		},
 		{
 			key: 'start',
-			header: 'Token',
+			header: t('apiTokensPage.token'),
 			width: 'w-44',
 			nowrap: true,
 			cell: (token) => (
@@ -187,7 +192,9 @@ export const ApiTokensView = () => {
 					theme={ButtonTheme.IconDanger}
 					size={Size.SMALL}
 					iconOnly
-					aria-label={`Revoke ${token.name ?? 'token'}`}
+					aria-label={t('apiTokensPage.revokeAria', {
+						name: token.name ?? t('apiTokensPage.unnamed'),
+					})}
 					onClick={() => {
 						setRevokeError(null);
 						setRevoking(token);
@@ -288,7 +295,7 @@ export const ApiTokensView = () => {
 							className={inputClassName}
 							value={name}
 							maxLength={64}
-							placeholder="nightly-report script"
+							placeholder={t('apiTokensPage.namePlaceholder')}
 							onChange={(event) => setName(event.target.value)}
 						/>
 					</label>
@@ -303,8 +310,8 @@ export const ApiTokensView = () => {
 							onChange={(event) => setExpiryIndex(Number(event.target.value))}
 						>
 							{EXPIRY_OPTIONS.map((option, index) => (
-								<option key={option.label} value={index}>
-									{option.label}
+								<option key={option.labelKey} value={index}>
+									{t(option.labelKey)}
 								</option>
 							))}
 						</select>

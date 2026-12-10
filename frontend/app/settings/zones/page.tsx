@@ -29,6 +29,7 @@ import type { Zone, ZoneCreated, ZoneUpdateInput } from '@/types/zones';
 import { useSession } from '@/auth/auth-client';
 import { Role } from '@/enums/auth';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const ZONE_COLORS: readonly ColorOption[] = [
 	{ value: '#0ea5e9', label: 'Sky', colorClass: 'bg-sky-500' },
@@ -195,7 +196,9 @@ const ZoneCard = ({
 						<Toggle
 							checked={zone.enabled}
 							aria-label={
-								zone.enabled ? `Disable ${zone.name}` : `Enable ${zone.name}`
+								zone.enabled
+									? t('settings.disableZone', { name: zone.name })
+									: t('settings.enableZone', { name: zone.name })
 							}
 							disabled={toggling}
 							onChange={() => onToggleEnabled(zone)}
@@ -385,7 +388,9 @@ export default function ZonesSettingsPage() {
 		setTreeLoading(true);
 		const response = await datasources.getDBs();
 		if (response.error) {
-			setTreeError(response.message ?? t('settings.failedToLoadCatalogData'));
+			setTreeError(
+				localizedServerText(t, response.message, 'settings.failedToLoadCatalogData'),
+			);
 			setTreeDatabases([]);
 			setTreeLoading(false);
 			return [];
@@ -463,7 +468,13 @@ export default function ZonesSettingsPage() {
 		if (modalMode === 'edit' && editingZoneId != null && !editItemsHydrated) {
 			const detailResponse = await zonesApi.getById(editingZoneId, currentUserId);
 			if (detailResponse.error) {
-				setSubmitError(detailResponse.message ?? t('settings.failedToLoadZoneItems'));
+				setSubmitError(
+					localizedServerText(
+						t,
+						detailResponse.message,
+						'settings.failedToLoadZoneItems',
+					),
+				);
 			} else {
 				const itemIds = detailResponse.data?.items.map((item) => item.id) ?? [];
 				effectiveSelectedItems = new Set(itemIds);
@@ -508,7 +519,9 @@ export default function ZonesSettingsPage() {
 
 			if (response.error) {
 				setSubmitting(false);
-				setSubmitError(response.message ?? t('settings.failedToCreateZone'));
+				setSubmitError(
+					localizedServerText(t, response.message, 'settings.failedToCreateZone'),
+				);
 				return;
 			}
 
@@ -562,7 +575,7 @@ export default function ZonesSettingsPage() {
 		setSubmitting(false);
 
 		if (response && response.error) {
-			setSubmitError(response.message ?? t('settings.failedToUpdateZone'));
+			setSubmitError(localizedServerText(t, response.message, 'settings.failedToUpdateZone'));
 			return;
 		}
 
@@ -605,7 +618,7 @@ export default function ZonesSettingsPage() {
 		setDeletingZone(false);
 
 		if (response.error) {
-			setDeleteError(response.message ?? t('settings.failedToDeleteZone'));
+			setDeleteError(localizedServerText(t, response.message, 'settings.failedToDeleteZone'));
 			return;
 		}
 
@@ -629,7 +642,9 @@ export default function ZonesSettingsPage() {
 			await patchZones((prev) =>
 				prev.map((z) => (z.id === zone.id ? { ...z, enabled: zone.enabled } : z)),
 			);
-			setToggleError(response.message ?? t('settings.failedToUpdateZoneStatus'));
+			setToggleError(
+				localizedServerText(t, response.message, 'settings.failedToUpdateZoneStatus'),
+			);
 		}
 	};
 

@@ -64,6 +64,7 @@ import { SqlEditor } from '@/common/SqlBlock';
 import { Toast } from '@/common/Toast';
 import type { ColumnAttribute, SqlAttribute, Term, TermCount, TermDetail } from '@/types/terms';
 import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 const termFocusTrail = ({
 	focusId,
@@ -286,7 +287,10 @@ export const TermsView = () => {
 				skip: skip + offset,
 				limit,
 			});
-			if (res.error) return { error: res.message ?? t('termsPage.failedToLoadTerms') };
+			if (res.error)
+				return {
+					error: localizedServerText(t, res.message, 'termsPage.failedToLoadTerms'),
+				};
 
 			// A newer search may have started while this request was in flight.
 			// `useInfiniteList` already drops a late `items`/`total` response by
@@ -412,7 +416,9 @@ export const TermsView = () => {
 		});
 		setSqlAttrValidating(false);
 		if (res.error) {
-			setSqlAttrValidationMessage(res.message ?? t('termsPage.sqlValidationFailed'));
+			setSqlAttrValidationMessage(
+				localizedServerText(t, res.message, 'termsPage.sqlValidationFailed'),
+			);
 			return;
 		}
 		const isValid = res.data.valid === true;
@@ -435,7 +441,9 @@ export const TermsView = () => {
 		});
 		setSqlAttrSubmitting(false);
 		if (res.error) {
-			setSqlAttrSubmitError(res.message ?? t('termsPage.failedToCreateSqlAttribute'));
+			setSqlAttrSubmitError(
+				localizedServerText(t, res.message, 'termsPage.failedToCreateSqlAttribute'),
+			);
 			return;
 		}
 		handleSqlAttrCreated(res.data);
@@ -456,7 +464,9 @@ export const TermsView = () => {
 		const res = await sqlAttributesApi.delete(deletingSqlAttr.id);
 		setDeletingSqlAttrBusy(false);
 		if (res.error) {
-			setDeleteSqlAttrError(res.message ?? t('termsPage.failedToDeleteSqlAttribute'));
+			setDeleteSqlAttrError(
+				localizedServerText(t, res.message, 'termsPage.failedToDeleteSqlAttribute'),
+			);
 			return;
 		}
 		setSqlAttrs((prev) => prev.filter((attr) => attr.id !== deletingSqlAttr.id));
@@ -524,7 +534,11 @@ export const TermsView = () => {
 			if (res.error) {
 				return {
 					error: true,
-					message: res.message ?? t('termsPage.failedToUpdateSqlAttribute'),
+					message: localizedServerText(
+						t,
+						res.message,
+						'termsPage.failedToUpdateSqlAttribute',
+					),
 				};
 			}
 			setSqlAttrs((prev) =>
@@ -604,7 +618,11 @@ export const TermsView = () => {
 			if (res.error) {
 				return {
 					error: true,
-					message: res.message ?? t('termsPage.failedToUpdateColumnAttribute'),
+					message: localizedServerText(
+						t,
+						res.message,
+						'termsPage.failedToUpdateColumnAttribute',
+					),
 				};
 			}
 			setColumnAttrs((prev) =>
@@ -676,7 +694,10 @@ export const TermsView = () => {
 		if (Object.keys(patch).length > 0) {
 			const res = await termsApi.update(focusId, patch);
 			if (res.error) {
-				return { error: true, message: res.message ?? t('termsPage.failedToUpdateTerm') };
+				return {
+					error: true,
+					message: localizedServerText(t, res.message, 'termsPage.failedToUpdateTerm'),
+				};
 			}
 			patchTerm(focusId, {
 				name: res.data.name,
@@ -723,7 +744,9 @@ export const TermsView = () => {
 			id === 'name' ? { name_certified: certified } : { description_certified: certified };
 		const res = await termsApi.update(focusId, payload);
 		if (res.error) {
-			setWriteError(res.message ?? t('termsPage.failedToUpdateCertification'));
+			setWriteError(
+				localizedServerText(t, res.message, 'termsPage.failedToUpdateCertification'),
+			);
 			return;
 		}
 		setWriteError(null);
@@ -743,7 +766,9 @@ export const TermsView = () => {
 			certified,
 		});
 		if (res.error) {
-			setWriteError(res.message ?? t('termsPage.failedToUpdateCertification'));
+			setWriteError(
+				localizedServerText(t, res.message, 'termsPage.failedToUpdateCertification'),
+			);
 			return;
 		}
 		setWriteError(null);
@@ -765,7 +790,9 @@ export const TermsView = () => {
 		if (focusedSqlAttr == null) return;
 		const res = await sqlAttributesApi.patch(focusedSqlAttr.id, { certified });
 		if (res.error) {
-			setWriteError(res.message ?? t('termsPage.failedToUpdateCertification'));
+			setWriteError(
+				localizedServerText(t, res.message, 'termsPage.failedToUpdateCertification'),
+			);
 			return;
 		}
 		setWriteError(null);
@@ -788,7 +815,9 @@ export const TermsView = () => {
 			if (focusId == null) return;
 			const res = await termsApi.updateColumnAttribute(focusId, rowId, { certified });
 			if (res.error) {
-				setWriteError(res.message ?? t('termsPage.failedToUpdateCertification'));
+				setWriteError(
+					localizedServerText(t, res.message, 'termsPage.failedToUpdateCertification'),
+				);
 				return;
 			}
 			setWriteError(null);
@@ -802,7 +831,9 @@ export const TermsView = () => {
 		} else if (sectionId === 'sql_attributes') {
 			const res = await sqlAttributesApi.patch(rowId, { certified });
 			if (res.error) {
-				setWriteError(res.message ?? t('termsPage.failedToUpdateCertification'));
+				setWriteError(
+					localizedServerText(t, res.message, 'termsPage.failedToUpdateCertification'),
+				);
 				return;
 			}
 			setWriteError(null);
@@ -855,7 +886,9 @@ export const TermsView = () => {
 		});
 		setSqlEditValidating(false);
 		if (res.error) {
-			setSqlEditValidationMessage(res.message ?? t('termsPage.sqlValidationFailed'));
+			setSqlEditValidationMessage(
+				localizedServerText(t, res.message, 'termsPage.sqlValidationFailed'),
+			);
 			return;
 		}
 		const isValid = res.data.valid === true;
@@ -878,7 +911,7 @@ export const TermsView = () => {
 		});
 		setSqlEditSubmitting(false);
 		if (res.error) {
-			setSqlEditError(res.message ?? t('termsPage.failedToSaveSql'));
+			setSqlEditError(localizedServerText(t, res.message, 'termsPage.failedToSaveSql'));
 			return;
 		}
 		resetSqlEditModal();
@@ -1333,7 +1366,9 @@ export const TermsView = () => {
 				if (tagError != null) {
 					tagsFailed = true;
 					failed[termId] = { tags: draft.tags };
-					messages.push(`${term.name}: ${tagError}`);
+					messages.push(
+						t('termsPage.termErrorPrefix', { name: term.name, error: tagError }),
+					);
 				}
 			}
 			const patch: { description?: string; owner_id?: string | null } = {};
@@ -1351,7 +1386,14 @@ export const TermsView = () => {
 					// Keep what did not save; tags that did save are no longer a draft.
 					failed[termId] = tagsFailed ? draft : { ...draft, tags: undefined };
 					messages.push(
-						`${term.name}: ${res.message ?? t('termsPage.failedToUpdateTerm')}`,
+						t('termsPage.termErrorPrefix', {
+							name: term.name,
+							error: localizedServerText(
+								t,
+								res.message,
+								'termsPage.failedToUpdateTerm',
+							),
+						}),
 					);
 					continue;
 				}
@@ -1412,7 +1454,9 @@ export const TermsView = () => {
 												setSqlAttrEditError(null);
 												setSqlAttrEditing(true);
 											}}
-											aria-label={`Edit ${sqlAttrTitle}`}
+											aria-label={t('termsPage.editTitle', {
+												name: sqlAttrTitle,
+											})}
 											title={t('termsPage.edit')}
 											iconPosition="left"
 										>
@@ -1430,7 +1474,9 @@ export const TermsView = () => {
 												});
 												setDeleteSqlAttrError(null);
 											}}
-											aria-label={`Delete ${sqlAttrTitle}`}
+											aria-label={t('termsPage.deleteTitle', {
+												name: sqlAttrTitle,
+											})}
 											title={t('termsPage.delete')}
 											iconPosition="left"
 										>
@@ -1550,7 +1596,9 @@ export const TermsView = () => {
 											setColumnAttrEditError(null);
 											setColumnAttrEditing(true);
 										}}
-										aria-label={`Edit ${colAttrTitle}`}
+										aria-label={t('termsPage.editTitle', {
+											name: colAttrTitle,
+										})}
 										title={t('termsPage.edit')}
 										iconPosition="left"
 									>
@@ -1802,7 +1850,7 @@ export const TermsView = () => {
 						className="flex-1"
 						message={
 							debouncedSearchQuery
-								? `'${debouncedSearchQuery}' Term Not Found`
+								? t('termsPage.termNotFoundSearch', { query: debouncedSearchQuery })
 								: t('termsPage.noTermsMatchTheFilters')
 						}
 					/>
@@ -1877,7 +1925,11 @@ export const TermsView = () => {
 						</PaginationNavigationGroup>
 						<PaginationItemRangeText
 							rangeTextFormatFn={({ firstItemIndex, lastItemIndex, totalItems }) =>
-								`${firstItemIndex}-${lastItemIndex} out of ${totalItems}`
+								t('common.itemRange', {
+									first: firstItemIndex,
+									last: lastItemIndex,
+									total: totalItems,
+								})
 							}
 						/>
 					</PaginationRoot>
