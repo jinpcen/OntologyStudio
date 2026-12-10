@@ -345,6 +345,14 @@ for (const [key, value] of zh) {
 
 // 2) and 3) source scan
 const KEY_RE = /\bt\(\s*['"]([\w.]+)['"]/g;
+/** Placeholders a message expects, so `t('x', ...)` can be checked for arity. */
+const PARAM_RE = /\{\s*([\w.-]+)\s*\}/g;
+const paramsByKey = new Map<string, Set<string>>();
+for (const [key, value] of [...en, ...zh]) {
+	const params = paramsByKey.get(key) ?? new Set<string>();
+	for (const match of value.matchAll(PARAM_RE)) params.add(match[1]);
+	paramsByKey.set(key, params);
+}
 const files = SCAN_DIRS.flatMap((dir) => walk(join(ROOT, dir))).filter(
 	(file) =>
 		!file.startsWith(`${EXCLUDED_DIR}/`) &&
@@ -463,6 +471,63 @@ const scanJsx = (rel: string, source: string): AstFindings => {
 		);
 	};
 
+	// Identifiers this file hands to a translator (`t(error)`), so a key parked
+	// in state is only flagged when nothing translates it on the way out.
+	const translatedIdentifiers = new Set<string>();
+	for (const match of source.matchAll(/\bt\(\s*([A-Za-z_$][\w$]*)\s*[,)]/g)) {
+		translatedIdentifiers.add(match[1]);
+	}
+
+	/** A literal first argument that names an existing key. */
+	const literalKey = (node: ts.Node | undefined): string | undefined => {
+		if (node === undefined) return undefined;
+		if (!ts.isStringLiteral(node) && !ts.isNoSubstitutionTemplateLiteral(node))
+			return undefined;
+		return isKey(node.text) ? node.text : undefined;
+	};
+
+	// `t('key')` must carry every placeholder the message declares; otherwise the
+	// raw `{name}` reaches the screen (the wizard "connect to" regression).
+	const checkPlaceholders = (node: ts.CallExpression, key: string) => {
+		const required = paramsByKey.get(key);
+		if (required === undefined || required.size === 0) return;
+		const params = node.arguments[1];
+		let provided: Set<string> | null;
+		if (params === undefined) provided = new Set();
+		else if (ts.isObjectLiteralExpression(params)) {
+			provided = params.properties.some(ts.isSpreadAssignment)
+				? null
+				: new Set(
+						params.properties.flatMap((prop) => {
+							if (ts.isShorthandPropertyAssignment(prop))
+								return [prop.name.getText(sf)];
+							if (ts.isPropertyAssignment(prop))
+								return [prop.name.getText(sf).replace(/^['"]|['"]$/g, '')];
+							return [];
+						}),
+					);
+		} else provided = null; // computed params object — cannot verify statically
+		if (provided === null) return;
+		const missing = [...required].filter((param) => !provided.has(param));
+		if (missing.length > 0) {
+			bad.push(
+				`${rel}:${lineOf(node)} t('${key}') 未传插值参数: ${missing.map((m) => `{${m}}`).join(', ')}`,
+			);
+		}
+	};
+
+	// A key stored into state (`setX('common.foo')`) only works if the state it
+	// feeds is translated where it is rendered. Ignoring the object/array
+	// allowlist on purpose: this is the sink that leaked a bare key to the UI.
+	const checkSetterArgument = (node: ts.CallExpression, callee: string, key: string) => {
+		const state = callee.slice(3);
+		const identifier = state.charAt(0).toLowerCase() + state.slice(1);
+		if (translatedIdentifiers.has(identifier)) return;
+		bad.push(
+			`${rel}:${lineOf(node)} ${callee}() 存入裸 i18n key 且未在渲染处翻译: ${JSON.stringify(key)}`,
+		);
+	};
+
 	// Literals inside a JSX expression container. Translator calls are skipped;
 	// nested JSX is left to the main walk so text nodes keep their own line.
 	const walkExpression = (node: ts.Node | undefined, reportEnglish: boolean) => {
@@ -482,7 +547,16 @@ const scanJsx = (rel: string, source: string): AstFindings => {
 			if (reportEnglish) reportText(node, node.text);
 			return;
 		}
-		ts.forEachChild(node, (child) => walkExpression(child, false));
+		// Copy chosen by a ternary/`??`/`||` is still literal UI text.
+		const branchLike =
+			ts.isConditionalExpression(node) ||
+			(ts.isBinaryExpression(node) &&
+				(node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ||
+					node.operatorToken.kind === ts.SyntaxKind.BarBarToken ||
+					node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken)) ||
+			ts.isParenthesizedExpression(node) ||
+			ts.isAsExpression(node);
+		ts.forEachChild(node, (child) => walkExpression(child, reportEnglish && branchLike));
 	};
 
 	const visit = (node: ts.Node) => {
@@ -511,7 +585,24 @@ const scanJsx = (rel: string, source: string): AstFindings => {
 				reportKey(expr, expr.text);
 				reportText(expr, expr.text);
 			} else {
-				walkExpression(expr, false);
+				walkExpression(expr, true);
+			}
+		} else if (ts.isCallExpression(node)) {
+			const callee = ts.isIdentifier(node.expression) ? node.expression.text : undefined;
+			if (callee === 't') {
+				const key = literalKey(node.arguments[0]);
+				if (key !== undefined) checkPlaceholders(node, key);
+			} else if (callee !== undefined && /^set[A-Z]/.test(callee)) {
+				const key = literalKey(node.arguments[0]);
+				if (key !== undefined) checkSetterArgument(node, callee, key);
+			}
+		} else if (ts.isParameter(node)) {
+			const init = node.initializer;
+			if (
+				init !== undefined &&
+				(ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init))
+			) {
+				reportBareKeyData(init, init.text);
 			}
 		} else if (ts.isVariableDeclaration(node)) {
 			const init = node.initializer;
