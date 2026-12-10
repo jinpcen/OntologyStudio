@@ -243,7 +243,7 @@ export const ImportExportView = () => {
 											{t(FORMAT_LABEL[value])}
 										</span>
 										<span className="block text-xs text-secondary">
-											{description}
+											{t(description)}
 										</span>
 									</span>
 								</label>
@@ -412,8 +412,10 @@ export const ImportExportView = () => {
 							</li>
 							{createdCountEntries(importSummary.created).map(([key, value]) => (
 								<li key={key}>
-									{t('settings.created')}
-									{value} {key.replace(/_/g, ' ')}
+									{t('settings.created', {
+										count: value,
+										entity: key.replace(/_/g, ' '),
+									})}
 								</li>
 							))}
 							{importSummary.embeddings ? (

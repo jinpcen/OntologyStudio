@@ -23,7 +23,7 @@ import ts from 'typescript';
 
 const ROOT = process.cwd();
 const MESSAGES_DIR = join(ROOT, 'i18n', 'messages');
-const SCAN_DIRS = ['app', 'components', 'common', 'contexts'];
+const SCAN_DIRS = ['app', 'components', 'common', 'contexts', 'lib', 'hooks', 'enums'];
 /** Backend route handlers and OpenAPI builders live under `app/api`; their
  * prose is not part of the UI and is out of scope for this guard. */
 const EXCLUDED_DIR = join(ROOT, 'app', 'api');
@@ -107,6 +107,48 @@ const EXEMPT = new Set([
 	'KeyboardEvent',
 	// Chart captions computed from data, not static copy.
 	'across all',
+]);
+
+/**
+ * Files that intentionally keep message *keys* as data (label maps, table
+ * headers, option lists) and hand them to a component or helper that resolves
+ * them through `t()` / `translateIfKey`. Listing a file here is an explicit
+ * assertion that every key it stores is consumed by such a sink. New files
+ * that put keys in object literals, arrays or variable initialisers are
+ * reported by the bare-key scan until they are either translated at render
+ * time or added here with a matching translating consumer.
+ */
+const KEY_DATA_ALLOWED = new Set<string>([
+	'app/settings/import-export/ImportExportView.tsx',
+	'app/settings/rules/page.tsx',
+	'app/settings/tags/TagDetailView.tsx',
+	'app/settings/users/GroupsSection.tsx',
+	'app/settings/users/UsersManager.tsx',
+	'common/SidePanel.tsx',
+	'common/SinglePageComposer.tsx',
+	'common/SortMenu.tsx',
+	'common/Table.tsx',
+	'common/PopoverMenu.tsx',
+	'common/EmptyState/EmptyState.tsx',
+	'common/EmptyState/NoResults.tsx',
+	'common/modal/ConfirmModal.tsx',
+	'common/modal/ModalCreateNewItem.tsx',
+	'components/termsPage/TermStats.tsx',
+	'components/settings/ColorPicker.tsx',
+	'components/dataPage/CatalogListParts.tsx',
+	'components/dataPage/DataConnectorCards.tsx',
+	'components/connectionsPage/ConnectionModal.tsx',
+	'app/admin/layout.tsx',
+	'app/settings/management/ManagementForm.tsx',
+	'common/CertificationBadge.tsx',
+	'common/globalSearchMeta.ts',
+	'common/NavRail.tsx',
+	'common/UserMenu.tsx',
+	'components/explorationPage/ActiveExpansionCard.tsx',
+	'components/settings/SettingsNav.tsx',
+	'components/termsPage/TermsToolbar.tsx',
+	'contexts/BreadcrumbContext.tsx',
+	'lib/data/tree-focus-page.ts',
 ]);
 
 /** Tailwind-ish utility tokens, so plain class strings are not read as prose. */
@@ -271,6 +313,36 @@ for (const key of en.keys()) if (!zh.has(key)) errors.push(`zh-CN.json 缺少 ke
 for (const key of zh.keys()) if (!en.has(key)) errors.push(`zh-CN.json 多余 key: ${key}`);
 if (en.size !== zh.size) errors.push(`key 数量不一致: en=${en.size} zh-CN=${zh.size}`);
 
+// 1b) zh-CN values must be translated. A value with no CJK character left over
+// from the en pack is untranslated English; brand/technical terms and pure
+// placeholder templates are explicitly allowed to stay in Latin script.
+const CJK = /[\u4e00-\u9fff]/;
+const ZH_ALLOW_ENGLISH = new Set([
+	'API Token',
+	'API Tokens',
+	'Token',
+	'SQL',
+	'PQL',
+	'PQL Analysis',
+	'CSV',
+	'Schema',
+	'SELECT ...',
+	'Auto Ontology',
+	'Apache Ossie',
+	'NVIDIA',
+	'NVIDIA Auto Ontology',
+	'Meta+/ Control+/',
+]);
+for (const [key, value] of zh) {
+	if (CJK.test(value)) continue;
+	const stripped = stripInterpolation(value)
+		.replace(/\{[^}]*\}/g, ' ')
+		.trim();
+	if (!/[A-Za-z]/.test(stripped)) continue;
+	if (ZH_ALLOW_ENGLISH.has(stripped) || ZH_ALLOW_ENGLISH.has(value.trim())) continue;
+	errors.push(`zh-CN.json ${key} 值疑似未翻译（仍为英文）: ${JSON.stringify(value)}`);
+}
+
 // 2) and 3) source scan
 const KEY_RE = /\bt\(\s*['"]([\w.]+)['"]/g;
 const files = SCAN_DIRS.flatMap((dir) => walk(join(ROOT, dir))).filter(
@@ -352,7 +424,8 @@ type AstFindings = { warn: string[]; bad: string[] };
 const scanJsx = (rel: string, source: string): AstFindings => {
 	const warn: string[] = [];
 	const bad: string[] = [];
-	const sf = ts.createSourceFile(rel, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+	const scriptKind = rel.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+	const sf = ts.createSourceFile(rel, source, ts.ScriptTarget.Latest, true, scriptKind);
 	const lineOf = (node: ts.Node): number =>
 		sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
 
@@ -377,6 +450,17 @@ const scanJsx = (rel: string, source: string): AstFindings => {
 		if (!isKey(value)) return;
 		const line = lineOf(node);
 		bad.push(`${rel}:${line} 直接渲染 i18n key（缺少 t()）: ${JSON.stringify(value)}`);
+	};
+
+	// Keys stored as data in object literals, arrays or variable initialisers
+	// are only safe when a translating sink consumes them. Files that legitimately
+	// do so are listed in `KEY_DATA_ALLOWED`; anywhere else is a probable bare key.
+	const reportBareKeyData = (node: ts.Node, value: string) => {
+		if (KEY_DATA_ALLOWED.has(rel)) return;
+		if (!isKey(value)) return;
+		bad.push(
+			`${rel}:${lineOf(node)} 对象/数组中直接存放 i18n key（需由 t()/translateIfKey 消费）: ${JSON.stringify(value)}`,
+		);
 	};
 
 	// Literals inside a JSX expression container. Translator calls are skipped;
@@ -428,6 +512,25 @@ const scanJsx = (rel: string, source: string): AstFindings => {
 				reportText(expr, expr.text);
 			} else {
 				walkExpression(expr, false);
+			}
+		} else if (ts.isVariableDeclaration(node)) {
+			const init = node.initializer;
+			if (
+				init !== undefined &&
+				(ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init))
+			) {
+				reportBareKeyData(init, init.text);
+			}
+		} else if (ts.isPropertyAssignment(node)) {
+			const init = node.initializer;
+			if (ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init)) {
+				reportBareKeyData(init, init.text);
+			}
+		} else if (ts.isArrayLiteralExpression(node)) {
+			for (const element of node.elements) {
+				if (ts.isStringLiteral(element) || ts.isNoSubstitutionTemplateLiteral(element)) {
+					reportBareKeyData(element, element.text);
+				}
 			}
 		}
 		ts.forEachChild(node, visit);

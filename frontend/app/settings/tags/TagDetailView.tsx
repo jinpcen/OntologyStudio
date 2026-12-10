@@ -276,8 +276,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 								{itemsLoading || itemsError != null
 									? null
 									: `${t('settings.taggedCount', { count: total })} · `}
-								{t('settings.created')}
-								{formatDate(tag.created)}
+								{t('settings.createdOn', { date: formatDate(tag.created) })}
 							</span>
 						</>
 					)}

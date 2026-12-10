@@ -250,13 +250,14 @@ export function DataWorkspaceView() {
 				fetchOwnerDirectory(queryClient),
 			]);
 			return buildTreeFocusPageFormat(
+				t,
 				treeFocus,
 				databasesRef.current,
 				tagOptions,
 				ownerDirectory,
 			);
 		},
-		[hydrateBranchForFocus, queryClient],
+		[hydrateBranchForFocus, queryClient, t],
 	);
 
 	const focusedEntityId = useMemo(() => {

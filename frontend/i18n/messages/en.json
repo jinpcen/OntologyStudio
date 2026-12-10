@@ -292,6 +292,7 @@
 		"leaveEmptyToKeepTheStoredValue": "Leave empty to keep the stored value.",
 		"chatRunsSqlWithEachUserSOwnDatabricksPrivileges": "Chat runs SQL with each user’s own Databricks privileges.",
 		"chatRunsSqlWithThisConnectionSStoredAccessToken": "Chat runs SQL with this connection’s stored access token.",
+		"connect": "Connect",
 		"connectTo": "Connect to {name}",
 		"testConnection": "Test connection",
 		"editConnection": "Edit {name}",
@@ -772,7 +773,7 @@
 		"checkingName": "Checking name…",
 		"closeRuleInformation": "Close rule information",
 		"configureASingleOpenidConnectProviderEndpointsAreDiscoveredF": "Configure asingle openid connect provider endpoints are discovered f",
-		"created": "Created {value} {key.replace(/_/g, ' ')}",
+		"created": "Created {count} {entity}",
 		"createsAOneTimeLinkCopyItAndSendItYourselfNoEmailIsSentTheyS": "Creates aone time link copy it and send it yourself no email is sent they s",
 		"deletesTheSemanticLayerForEveryDatabaseAndRebuildItFromScrat": "Deletes the semantic layer for every database and rebuild it from scrat",
 		"deleting": "Deleting…",
@@ -785,6 +786,7 @@
 		"inviting": "Inviting…",
 		"loadingUsers": "Loading users…",
 		"noDescription": "No description",
+		"createdOn": "Created {date}",
 		"readAs": "Read as",
 		"renamingDoesNotChangeWhatTheRuleMatchesOrTheTagsItApplies": "Renaming does not change what the rule matches or the tags it applies",
 		"resetSemanticLayer": "Reset semantic layer",
@@ -953,6 +955,28 @@
 	},
 	"EmptyState": {
 		"weReSorryNoResultsFound": "We’re sorry, no results found"
+	},
+	"treeFocus": {
+		"description": "Description",
+		"information": "Information",
+		"loadingCatalogDetails": "Loading catalog details…",
+		"loading": "Loading…",
+		"catalog": "Catalog",
+		"noDatabasesAvailable": "No databases are available yet.",
+		"chooseADatabase": "Choose a database in the tree or pick one from the table below.",
+		"databasesCount": "Databases ({count})",
+		"schemasCount": "Schemas ({count})",
+		"tablesCount": "Tables ({count})",
+		"columnsCount": "Columns ({count})",
+		"schemas": "Schemas",
+		"sampleValues": "Sample Values",
+		"column": "Column",
+		"dataType": "Data Type",
+		"position": "Position",
+		"tableOwner": "Table Owner",
+		"typeBaseTable": "Base table",
+		"typeView": "View",
+		"typeMaterializedView": "Materialized view"
 	},
 	"resultChart": {
 		"chartAria": "{type} chart: {title}"

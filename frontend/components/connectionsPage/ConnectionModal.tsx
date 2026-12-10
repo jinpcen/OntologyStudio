@@ -22,7 +22,7 @@ import { useI18n } from '@/i18n/useI18n';
 import { localizedServerText } from '@/i18n/serverMessages';
 
 const TYPE_STEP = 'connectionsPage.selectConnector';
-const CONNECT_STEP = 'Connect';
+const CONNECT_STEP = 'connectionsPage.connect';
 const SCHEMA_STEP = 'connectionsPage.selectSchemas';
 
 /**

@@ -10,6 +10,7 @@ import { Size, ButtonTheme } from '@/enums/button';
 import { Icon, IconName } from '@/common/icons';
 import { Modal } from './Modal';
 import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
 
 export type StepperFooterAction = {
 	label: string;
@@ -103,6 +104,7 @@ export const ModalWithSteps = ({
 			>
 				{steps.map((label, index) => {
 					const status = getStepStatus(index, activeStep, disabledSteps);
+					const stepLabel = translateIfKey(t, label);
 					return (
 						<div key={label} className="flex items-center gap-1">
 							<button
@@ -115,7 +117,7 @@ export const ModalWithSteps = ({
 								}}
 								className={`rounded-lg px-2 py-1 text-sm capitalize transition-colors ${stepStatusClass[status]}`}
 							>
-								{label}
+								{stepLabel}
 							</button>
 							{index < steps.length - 1 && (
 								<Icon
@@ -149,6 +151,7 @@ export const ModalWithSteps = ({
 				<div className={`flex flex-1 justify-end gap-2 ${alert == null ? '' : 'shrink-0'}`}>
 					{footerActions.map((action) => {
 						const isPrimary = action.variant !== 'outline';
+						const actionLabel = translateIfKey(t, action.label);
 						return (
 							<Button
 								key={action.label}
@@ -158,7 +161,7 @@ export const ModalWithSteps = ({
 								theme={isPrimary ? ButtonTheme.Primary : ButtonTheme.Outline}
 								size={Size.REGULAR}
 							>
-								{action.loading ? `${action.label}…` : action.label}
+								{action.loading ? `${actionLabel}…` : actionLabel}
 							</Button>
 						);
 					})}
