@@ -15,16 +15,18 @@ import {
 } from 'react';
 import { usePathname } from 'next/navigation';
 import type { BreadcrumbItem, CrumbIconName } from '@/common/Breadcrumbs';
+import type { TranslateFn } from '@/i18n/translate';
+import { useI18n } from '@/i18n/useI18n';
 
 const SECTION_LABELS: Record<string, string> = {
-	'/chat': 'Chat',
-	'/discovery': 'Discovery',
-	'/terms': 'Business Glossary',
-	'/analysis': 'Analysis',
-	'/exploration': 'Exploration',
-	'/data': 'Data',
-	'/analytics': 'Analytics',
-	'/settings': 'Settings',
+	'/chat': 'nav.chat',
+	'/discovery': 'nav.discovery',
+	'/terms': 'nav.glossary',
+	'/analysis': 'nav.analysis',
+	'/exploration': 'nav.exploration',
+	'/data': 'nav.data',
+	'/analytics': 'nav.analytics',
+	'/settings': 'nav.settings',
 };
 
 // Each page's icon, from the design library, on its crumb.
@@ -40,34 +42,34 @@ const SECTION_ICONS: Record<string, CrumbIconName> = {
 };
 
 const SETTINGS_SECTION_LABELS: Record<string, string> = {
-	connections: 'Connections',
-	zones: 'Zones',
-	tags: 'Tags',
-	rules: 'Rules',
-	'semantic-input': 'Semantic Input',
-	users: 'Users',
-	sso: 'Single Sign-On',
-	'import-export': 'Import / Export',
-	management: 'Management',
+	connections: 'nav.connections',
+	zones: 'nav.zones',
+	tags: 'nav.tags',
+	rules: 'nav.rules',
+	'semantic-input': 'nav.semanticInput',
+	users: 'nav.users',
+	sso: 'nav.singleSignOn',
+	'import-export': 'nav.importExport',
+	management: 'nav.management',
 };
 
 const EMPTY_TRAIL: BreadcrumbItem[] = [];
 
-const sectionForPath = (path: string): BreadcrumbItem | null => {
+const sectionForPath = (path: string, t: TranslateFn): BreadcrumbItem | null => {
 	const href = Object.keys(SECTION_LABELS).find(
 		(prefix) => path === prefix || path.startsWith(`${prefix}/`),
 	);
-	const label = href == null ? undefined : SECTION_LABELS[href];
+	const label = href == null ? undefined : t(SECTION_LABELS[href]);
 	return href != null && label != null ? { label, href, icon: SECTION_ICONS[href] } : null;
 };
 
-const crumbsForPath = (path: string): BreadcrumbItem[] => {
-	const section = sectionForPath(path);
+const crumbsForPath = (path: string, t: TranslateFn): BreadcrumbItem[] => {
+	const section = sectionForPath(path, t);
 	if (section == null) return EMPTY_TRAIL;
 	if (section.href !== '/settings') return [section];
 
 	const slug = path.split('/')[2];
-	const label = slug == null ? undefined : SETTINGS_SECTION_LABELS[slug];
+	const label = slug == null ? undefined : t(SETTINGS_SECTION_LABELS[slug]);
 	return label == null ? [section] : [section, { label, href: `/settings/${slug}` }];
 };
 
@@ -89,6 +91,7 @@ const BreadcrumbContext = createContext<BreadcrumbContextValue>({
 });
 
 export const BreadcrumbProvider = ({ children }: { children: ReactNode }) => {
+	const { t } = useI18n();
 	const pathname = usePathname();
 	const [prevPath, setPrevPath] = useState<string | null>(null);
 	const [routeCrumbs, setRouteCrumbs] = useState<BreadcrumbItem[]>(EMPTY_TRAIL);
@@ -104,7 +107,7 @@ export const BreadcrumbProvider = ({ children }: { children: ReactNode }) => {
 	// The trail names the page you are on, and whatever you have zoomed into on
 	// it (a database, a term). Where you came from is not part of it.
 	if (pathname !== prevPath) {
-		setRouteCrumbs(crumbsForPath(pathname));
+		setRouteCrumbs(crumbsForPath(pathname, t));
 		setTrailRaw(EMPTY_TRAIL);
 		setPrevPath(pathname);
 	}

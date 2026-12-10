@@ -2,14 +2,17 @@
 // All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
+'use client';
+
+import { useI18n } from '@/i18n/useI18n';
 import { Icon, IconName } from '@/common/icons';
 import { CertificationStatus } from '@/enums/certification';
 
 /** Status text the badge shows, which a control wrapping one names itself with. */
 export const CERTIFICATION_LABEL: Record<CertificationStatus, string> = {
-	[CertificationStatus.Pending]: 'Pending Approval',
-	[CertificationStatus.Partial]: 'Partially Certified',
-	[CertificationStatus.Certified]: 'Certified',
+	[CertificationStatus.Pending]: 'common.pendingApproval',
+	[CertificationStatus.Partial]: 'common.partiallyCertified',
+	[CertificationStatus.Certified]: 'common.certified',
 };
 
 const PILL_CLASS: Record<CertificationStatus, string> = {
@@ -90,7 +93,8 @@ export const CertificationBadge = ({
 	focusable = true,
 	className = '',
 }: CertificationBadgeProps) => {
-	const title = CERTIFICATION_LABEL[status];
+	const { t } = useI18n();
+	const title = t(CERTIFICATION_LABEL[status]);
 
 	if (iconOnly) {
 		// Named, so only a hover on this icon shows the tooltip: a plain `group` would

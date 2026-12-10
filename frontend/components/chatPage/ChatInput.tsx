@@ -16,6 +16,7 @@ import { Button } from '@/common/Button';
 import { Size, ButtonTheme } from '@/enums/button';
 import { Icon, IconName } from '@/common/icons';
 import { isImeComposing } from '@/lib/imeComposition';
+import { useI18n } from '@/i18n/useI18n';
 
 type ChatInputProps = {
 	/** Resolves false when the question was refused, so the text can be restored. */
@@ -25,6 +26,7 @@ type ChatInputProps = {
 };
 
 export const ChatInput = ({ onSend, onStop, isLoading }: ChatInputProps) => {
+	const { t } = useI18n();
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	// Track whether the textarea currently has any non-whitespace text so the
 	// Send button can be disabled/greyed-out when there's nothing to send.
@@ -99,7 +101,7 @@ export const ChatInput = ({ onSend, onStop, isLoading }: ChatInputProps) => {
 				<textarea
 					ref={textareaRef}
 					rows={1}
-					placeholder="Ask a Question…"
+					placeholder={t('chatPage.askAQuestion')}
 					onInput={handleInput}
 					onKeyDown={handleKeyDown}
 					className="flex-1 resize-none rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-sm text-heading outline-none transition-colors placeholder:text-secondary focus:border-action focus:ring-1 focus:ring-action dark:border-zinc-700 dark:bg-zinc-800"
@@ -113,7 +115,7 @@ export const ChatInput = ({ onSend, onStop, isLoading }: ChatInputProps) => {
 						iconOnly
 						type="button"
 						onClick={handleStop}
-						aria-label="Stop generation"
+						aria-label={t('chatPage.stopGeneration')}
 					>
 						<Icon name={IconName.Stop} className="h-4 w-4" />
 					</Button>
@@ -125,7 +127,7 @@ export const ChatInput = ({ onSend, onStop, isLoading }: ChatInputProps) => {
 						iconOnly
 						type="submit"
 						disabled={!hasText}
-						aria-label="Send message"
+						aria-label={t('chatPage.sendMessage')}
 					>
 						<Icon name={IconName.Send} className="h-4 w-4" />
 					</Button>

@@ -14,6 +14,7 @@ import { SkeletonBlock } from '@/common/Skeleton';
 import { GLOBAL_SEARCH_ALL_TAB } from '@/constants/search';
 import { SearchObjectType } from '@/enums/search';
 import { SkeletonVariant } from '@/enums/skeleton';
+import { useI18n } from '@/i18n/useI18n';
 
 type GlobalSearchTabsProps = {
 	counts: Record<string, number>;
@@ -31,19 +32,22 @@ export const totalGlobalSearchCount = (counts: Record<string, number>): number =
 
 const TAB_SKELETON_WIDTHS = ['w-16', 'w-20', 'w-28', 'w-24', 'w-16', 'w-20'] as const;
 
-export const GlobalSearchTabsSkeleton = () => (
-	<div className="flex flex-wrap gap-2 px-2 pb-2" aria-hidden>
-		{TAB_SKELETON_WIDTHS.map((width, index) => (
-			<SkeletonBlock
-				key={`${width}-${index}`}
-				variant={SkeletonVariant.RECTANGLE}
-				className={`h-8 ${width}`}
-			/>
-		))}
-	</div>
-);
+export const GlobalSearchTabsSkeleton = () => {
+	return (
+		<div className="flex flex-wrap gap-2 px-2 pb-2" aria-hidden>
+			{TAB_SKELETON_WIDTHS.map((width, index) => (
+				<SkeletonBlock
+					key={`${width}-${index}`}
+					variant={SkeletonVariant.RECTANGLE}
+					className={`h-8 ${width}`}
+				/>
+			))}
+		</div>
+	);
+};
 
 export const GlobalSearchTabs = ({ counts, selected, onSelect }: GlobalSearchTabsProps) => {
+	const { t } = useI18n();
 	const allCount = totalGlobalSearchCount(counts);
 	const typeTabs = SEARCH_TYPE_TAB_ORDER.filter((type) => (counts[type] ?? 0) > 0);
 
@@ -52,7 +56,7 @@ export const GlobalSearchTabs = ({ counts, selected, onSelect }: GlobalSearchTab
 	return (
 		<div
 			role="tablist"
-			aria-label="Search result types"
+			aria-label={t('common.searchResultTypes')}
 			className="flex flex-wrap gap-2 px-2 pb-2"
 		>
 			<button
@@ -63,7 +67,7 @@ export const GlobalSearchTabs = ({ counts, selected, onSelect }: GlobalSearchTab
 				className={tabClass(selected === GLOBAL_SEARCH_ALL_TAB)}
 			>
 				<Icon name={IconName.Exploration} className="h-3.5 w-3.5 shrink-0" />
-				<span className="text-sm font-semibold">All</span>
+				<span className="text-sm font-semibold">{t('common.all')}</span>
 				<span className="text-sm font-normal">{allCount.toLocaleString()}</span>
 			</button>
 			{typeTabs.map((type) => {

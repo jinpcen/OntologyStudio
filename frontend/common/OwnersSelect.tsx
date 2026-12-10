@@ -10,6 +10,7 @@ import { initials } from '@/common/OwnerLabel';
 import { Popover } from '@/common/Popover';
 import { PopoverAlign } from '@/enums/popover';
 import type { OwnerKind } from '@/types/owners';
+import { useI18n } from '@/i18n/useI18n';
 
 export type OwnerOption = {
 	id: string;
@@ -42,9 +43,9 @@ const Avatar = ({ owner }: { owner: OwnerOption | null }) => {
 	);
 };
 
-const SectionHeading = ({ children }: { children: string }) => (
-	<p className="pt-2.5 pb-1.5 pl-4 text-sm leading-5 text-secondary">{children}</p>
-);
+const SectionHeading = ({ children }: { children: string }) => {
+	return <p className="pt-2.5 pb-1.5 pl-4 text-sm leading-5 text-secondary">{children}</p>;
+};
 
 const OwnerItem = ({
 	owner,
@@ -54,26 +55,29 @@ const OwnerItem = ({
 	owner: OwnerOption | null;
 	selected: boolean;
 	onSelect: () => void;
-}) => (
-	<button
-		type="button"
-		role="option"
-		aria-selected={selected}
-		onClick={onSelect}
-		// Selected and hover are the design's "Action/Action Selected" and
-		// "Action/Action Light Hover" fills with the brand-green text.
-		className={`${ITEM_BASE} ${
-			selected
-				? 'bg-action-selected text-action'
-				: 'text-body hover:bg-action-light-hover hover:text-action'
-		}`}
-	>
-		<span className="flex min-w-0 items-center gap-1">
-			<Avatar owner={owner} />
-			<span className="truncate">{owner?.name ?? UNASSIGNED_LABEL}</span>
-		</span>
-	</button>
-);
+}) => {
+	const { t } = useI18n();
+	return (
+		<button
+			type="button"
+			role="option"
+			aria-selected={selected}
+			onClick={onSelect}
+			// Selected and hover are the design's "Action/Action Selected" and
+			// "Action/Action Light Hover" fills with the brand-green text.
+			className={`${ITEM_BASE} ${
+				selected
+					? 'bg-action-selected text-action'
+					: 'text-body hover:bg-action-light-hover hover:text-action'
+			}`}
+		>
+			<span className="flex min-w-0 items-center gap-1">
+				<Avatar owner={owner} />
+				<span className="truncate">{owner?.name ?? t('common.unassigned')}</span>
+			</span>
+		</button>
+	);
+};
 
 // Moves focus between the option buttons of a listbox, as Up and Down do in the
 // listbox pattern; the browser scrolls the focused option into view.
@@ -94,6 +98,7 @@ const OwnersMenu = ({
 	value: string;
 	onSelect: (ownerId: string) => void;
 }) => {
+	const { t } = useI18n();
 	const [query, setQuery] = useState('');
 	const needle = query.trim().toLowerCase();
 	const matches = (name: string): boolean => needle === '' || name.toLowerCase().includes(needle);
@@ -130,8 +135,8 @@ const OwnersMenu = ({
 							if (list != null) moveOptionFocus(list, null, 1);
 						}
 					}}
-					placeholder="Search"
-					aria-label="Search owners"
+					placeholder={t('common.search')}
+					aria-label={t('common.searchOwners')}
 					className="min-w-0 flex-1 bg-transparent text-sm leading-5 text-body outline-none placeholder:text-secondary"
 				/>
 				{query === '' ? (
@@ -140,7 +145,7 @@ const OwnersMenu = ({
 					// The search icon turns into a clear button once there is text.
 					<button
 						type="button"
-						aria-label="Clear search"
+						aria-label={t('common.clearSearch')}
 						onClick={() => setQuery('')}
 						className="shrink-0 text-body"
 					>
@@ -150,7 +155,7 @@ const OwnersMenu = ({
 			</div>
 			<div
 				role="listbox"
-				aria-label="Owner"
+				aria-label={t('common.owner')}
 				className="min-h-0 overflow-y-auto pb-1.5"
 				onKeyDown={(event) => {
 					if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -164,7 +169,7 @@ const OwnersMenu = ({
 			>
 				{(showUnassigned || users.length > 0) && (
 					<>
-						<SectionHeading>Users</SectionHeading>
+						<SectionHeading>{t('common.users')}</SectionHeading>
 						{showUnassigned && (
 							<OwnerItem
 								owner={null}
@@ -172,14 +177,16 @@ const OwnersMenu = ({
 								onSelect={() => onSelect('')}
 							/>
 						)}
-						{users.map((owner) => (
-							<OwnerItem
-								key={owner.id}
-								owner={owner}
-								selected={owner.id === value}
-								onSelect={() => onSelect(owner.id)}
-							/>
-						))}
+						{users.map((owner) => {
+							return (
+								<OwnerItem
+									key={owner.id}
+									owner={owner}
+									selected={owner.id === value}
+									onSelect={() => onSelect(owner.id)}
+								/>
+							);
+						})}
 					</>
 				)}
 				{groups.length > 0 && (
@@ -189,19 +196,23 @@ const OwnersMenu = ({
 								<div className="h-px bg-zinc-200 dark:bg-zinc-800" />
 							</div>
 						)}
-						<SectionHeading>Groups</SectionHeading>
-						{groups.map((owner) => (
-							<OwnerItem
-								key={owner.id}
-								owner={owner}
-								selected={owner.id === value}
-								onSelect={() => onSelect(owner.id)}
-							/>
-						))}
+						<SectionHeading>{t('common.groups')}</SectionHeading>
+						{groups.map((owner) => {
+							return (
+								<OwnerItem
+									key={owner.id}
+									owner={owner}
+									selected={owner.id === value}
+									onSelect={() => onSelect(owner.id)}
+								/>
+							);
+						})}
 					</>
 				)}
 				{empty && (
-					<p className="py-1.5 pl-4 text-sm leading-5 text-secondary">No owners found</p>
+					<p className="py-1.5 pl-4 text-sm leading-5 text-secondary">
+						{t('common.noOwnersFound')}
+					</p>
 				)}
 			</div>
 		</div>
@@ -233,6 +244,7 @@ export const OwnersSelect = ({
 	 */
 	variant?: 'field' | 'cell' | 'plain';
 }) => {
+	const { t } = useI18n();
 	const cell = variant === 'cell';
 	const stretch = variant !== 'field';
 	const selected = owners.find((owner) => owner.id === value) ?? null;
@@ -252,7 +264,7 @@ export const OwnersSelect = ({
 					type="button"
 					onClick={toggle}
 					disabled={disabled}
-					aria-label="Owner"
+					aria-label={t('common.owner')}
 					aria-haspopup="listbox"
 					aria-expanded={open}
 					// "AO-IL Inputs and Dropdowns": 36px, 8px radius, divider border; the
@@ -275,7 +287,7 @@ export const OwnersSelect = ({
 				>
 					<span className="flex min-w-0 items-center gap-1">
 						<Avatar owner={selected} />
-						<span className="truncate">{selected?.name ?? UNASSIGNED_LABEL}</span>
+						<span className="truncate">{selected?.name ?? t('common.unassigned')}</span>
 					</span>
 					{/* The full down arrow; it takes the trigger's text colour. */}
 					<Icon name={IconName.ArrowDownFull} className="h-6 w-6 shrink-0" />

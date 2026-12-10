@@ -11,6 +11,7 @@ import { Icon } from '@/common/icons';
 import { catalogNodeInfo } from '@/components/dataPage/catalog-node-utils';
 import { getTableType } from '@/components/dataPage/get-table-type';
 import { Text } from '@/common/Text';
+import { useI18n } from '@/i18n/useI18n';
 
 const treeRowClassName =
 	'flex min-h-9 items-center gap-2 rounded-lg px-2 text-sm text-heading hover:bg-zinc-100/90 dark:hover:bg-zinc-800/70';
@@ -89,6 +90,7 @@ export const DataTreeSelect = ({
 	selectionName,
 	framed = true,
 }: DataTreeSelectProps) => {
+	const { t } = useI18n();
 	const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
 	const [loadingIds, setLoadingIds] = useState<Record<string, boolean>>({});
 	const [appliedExpandKey, setAppliedExpandKey] = useState<number | undefined>(undefined);
@@ -330,38 +332,48 @@ export const DataTreeSelect = ({
 		selectionState: SelectionState;
 		onSelectionChange: () => void;
 		onToggle: () => void | Promise<void>;
-	}) => (
-		<div key={id} className={treeRowClassName} style={{ paddingLeft: 8 + depth * 14 }}>
-			<button
-				type="button"
-				onClick={() => {
-					void onToggle();
-				}}
-				className="inline-flex w-4 shrink-0 cursor-pointer items-center justify-center rounded text-xs text-secondary hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80"
-				aria-label={isOpen ? 'Collapse' : 'Expand'}
-			>
-				{loadingIds[id] ? '…' : hasChildren ? (isOpen ? '▼' : '▶') : '·'}
-			</button>
-			<input
-				type={singleSelect ? 'radio' : 'checkbox'}
-				name={singleSelect ? selectionName : undefined}
-				checked={selectionState.checked}
-				ref={(element) => {
-					if (element && !singleSelect) {
-						element.indeterminate = selectionState.indeterminate;
+	}) => {
+		return (
+			<div key={id} className={treeRowClassName} style={{ paddingLeft: 8 + depth * 14 }}>
+				<button
+					type="button"
+					onClick={() => {
+						void onToggle();
+					}}
+					className="inline-flex w-4 shrink-0 cursor-pointer items-center justify-center rounded text-xs text-secondary hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80"
+					aria-label={
+						isOpen
+							? t('DataTreeSelect.datatreeselectCollapse')
+							: t('DataTreeSelect.datatreeselectExpand')
 					}
-				}}
-				onChange={onSelectionChange}
-				className={`h-4 w-4 cursor-pointer border-zinc-200 text-action focus:ring-action/40 dark:border-zinc-700 ${
-					singleSelect ? '' : 'rounded'
-				}`}
-			/>
-			<span className="inline-flex shrink-0" title={catalogNodeInfo[node].title} aria-hidden>
-				<Icon name={catalogNodeInfo[node].icon} className="h-4 w-4 text-secondary" />
-			</span>
-			<Text text={label} />
-		</div>
-	);
+				>
+					{loadingIds[id] ? '…' : hasChildren ? (isOpen ? '▼' : '▶') : '·'}
+				</button>
+				<input
+					type={singleSelect ? 'radio' : 'checkbox'}
+					name={singleSelect ? selectionName : undefined}
+					checked={selectionState.checked}
+					ref={(element) => {
+						if (element && !singleSelect) {
+							element.indeterminate = selectionState.indeterminate;
+						}
+					}}
+					onChange={onSelectionChange}
+					className={`h-4 w-4 cursor-pointer border-zinc-200 text-action focus:ring-action/40 dark:border-zinc-700 ${
+						singleSelect ? '' : 'rounded'
+					}`}
+				/>
+				<span
+					className="inline-flex shrink-0"
+					title={catalogNodeInfo[node].title}
+					aria-hidden
+				>
+					<Icon name={catalogNodeInfo[node].icon} className="h-4 w-4 text-secondary" />
+				</span>
+				<Text text={label} />
+			</div>
+		);
+	};
 
 	const renderTableRow = (table: Table, depth: number) => {
 		const tableSelectionState = getSelectionState(table.id, []);

@@ -22,6 +22,7 @@ import { ExplorationLayer } from '@/enums/exploration';
 import type { ExplorationGraph } from '@/types/exploration';
 import { NODE_TYPE_ACCENT_COLOR } from './nodeTypeColors';
 import type { NodeType } from './nodeTypeColors';
+import { useI18n } from '@/i18n/useI18n';
 
 export type HoveredNode = {
 	id: string;
@@ -627,6 +628,7 @@ export const GraphCanvas = ({
 	onHoverNode,
 	onControllerChange,
 }: GraphCanvasProps) => {
+	const { t } = useI18n();
 	const containerRef = useRef<HTMLDivElement>(null);
 	const activeNodeIdRef = useRef<string | null>(activeNodeId);
 	const highlightedPathRef = useRef<{ nodeIds: Set<string>; edgeKeys: Set<string> } | null>(null);
@@ -1706,5 +1708,11 @@ export const GraphCanvas = ({
 		onSelectNode,
 	]);
 
-	return <div ref={containerRef} className="h-full w-full" aria-label="Exploration graph" />;
+	return (
+		<div
+			ref={containerRef}
+			className="h-full w-full"
+			aria-label={t('explorationPage.explorationGraph')}
+		/>
+	);
 };

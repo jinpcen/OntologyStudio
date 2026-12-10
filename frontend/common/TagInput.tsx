@@ -17,6 +17,7 @@ import {
 import { Icon, IconName } from '@/common/icons';
 import { Text } from '@/common/Text';
 import { isImeComposing } from '@/lib/imeComposition';
+import { useI18n } from '@/i18n/useI18n';
 
 export type TagInputHandle = {
 	/** Forces any pending text in the input to be committed as a tag. */
@@ -68,7 +69,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 	{
 		value,
 		onChange,
-		placeholder = 'Type and press Enter',
+		placeholder = 'common.typeAndPressEnter',
 		commitKeys = DEFAULT_COMMIT_KEYS,
 		splitPattern = DEFAULT_SPLIT,
 		id,
@@ -81,6 +82,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 	},
 	ref,
 ) {
+	const { t } = useI18n();
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [draft, setDraft] = useState('');
 
@@ -122,9 +124,8 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 		return true;
 	}, [draft, addTags]);
 
-	useImperativeHandle(
-		ref,
-		() => ({
+	useImperativeHandle(ref, () => {
+		return {
 			flush: () => {
 				const trimmed = normalize(draft);
 				if (trimmed.length === 0) return value;
@@ -133,9 +134,8 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 				return next;
 			},
 			focus: () => inputRef.current?.focus(),
-		}),
-		[draft, value, addTags],
-	);
+		};
+	}, [draft, value, addTags]);
 
 	const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
 		if (isImeComposing(e)) return;
@@ -198,7 +198,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 						<button
 							type="button"
 							disabled={disabled}
-							aria-label={`Remove ${tag}`}
+							aria-label={t('common.remove', { name: tag })}
 							onClick={(ev) => {
 								ev.stopPropagation();
 								removeAt(idx);
@@ -223,7 +223,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 									ev.stopPropagation();
 									removeAt(idx);
 								}}
-								aria-label={`Remove ${tag}`}
+								aria-label={t('common.remove', { name: tag })}
 								className="-mr-1 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-[#3f6b00] transition-colors hover:bg-[#76b900]/25 hover:text-[#2c4d00] dark:text-[#cdeb86] dark:hover:bg-[#76b900]/30"
 							>
 								<svg
@@ -256,8 +256,8 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 				onKeyDown={handleKeyDown}
 				onPaste={handlePaste}
 				onBlur={handleBlur}
-				placeholder={value.length === 0 ? placeholder : ''}
-				aria-label={ariaLabel ?? 'Add tag'}
+				placeholder={value.length === 0 ? t(placeholder) : ''}
+				aria-label={ariaLabel ?? t('common.addTag')}
 				className="min-w-[6rem] flex-1 border-0 bg-transparent px-1 py-0.5 text-sm text-heading outline-none placeholder:text-secondary disabled:cursor-not-allowed"
 			/>
 		</div>

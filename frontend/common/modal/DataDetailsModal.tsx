@@ -25,6 +25,8 @@ import { Text } from '@/common/Text';
 import { TextVariant } from '@/enums/text';
 import { usePagination } from '@/hooks/usePagination';
 import { Modal } from './Modal';
+import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 export type DataDetailsType = 'columns' | 'queries' | 'terms';
 
@@ -44,6 +46,7 @@ type DataDetailsModalProps = {
 
 /** Generic modal for a Table/View's columns, SQL queries, or related Terms. */
 export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProps) => {
+	const { t } = useI18n();
 	const [columns, setColumns] = useState<Column[]>([]);
 	const [details, setDetails] = useState<TableExplorationDetails>({
 		queries: [],
@@ -78,7 +81,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'Failed to load columns');
+				setError(localizedServerText(t, response.message, 'modal.failedToLoadColumns'));
 			} else {
 				setColumns(response.data ?? []);
 				setColumnsTotal(response.total ?? 0);
@@ -105,7 +108,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 			});
 			if (cancelled) return;
 			if (response.error) {
-				setError(response.message ?? 'Failed to load details');
+				setError(localizedServerText(t, response.message, 'modal.failedToLoadDetails'));
 			} else {
 				setDetails(response.data);
 			}
@@ -118,12 +121,17 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 		};
 	}, [type, target, termsPage.skip, termsPage.pageSize]);
 
-	const title = type === 'columns' ? 'Columns' : type === 'queries' ? 'SQL Queries' : 'Terms';
+	const title =
+		type === 'columns'
+			? t('modal.columns')
+			: type === 'queries'
+				? t('modal.sqlQueries')
+				: t('modal.terms');
 
 	const tableColumns: TableColumn<Column>[] = [
 		{
 			key: 'column',
-			header: 'Name',
+			header: t('modal.name'),
 			cell: (row) => row.column_name,
 			title: (row) => row.column_name,
 			truncate: true,
@@ -139,8 +147,8 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 							`${target.databaseId}|${target.schemaId}|${target.id}|${row.id}`,
 						)}
 						className="flex h-6 w-6 items-center justify-center rounded text-secondary transition-colors hover:bg-zinc-100 hover:text-action dark:hover:bg-zinc-700"
-						aria-label={`Open ${row.column_name} in Data`}
-						title={`Open ${row.column_name} in Data`}
+						aria-label={t('modal.openColumnInData', { name: row.column_name })}
+						title={t('modal.openColumnInData', { name: row.column_name })}
 					>
 						<Icon name={IconName.ExternalLink} className="h-3.5 w-3.5" />
 					</NextLink>
@@ -149,11 +157,11 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 	];
 
 	const termTableColumns: TableColumn<TableExplorationDetails['terms'][number]>[] = [
-		{ key: 'name', header: 'Name', width: 'w-48', cell: (row) => row.name },
+		{ key: 'name', header: t('modal.name'), width: 'w-48', cell: (row) => row.name },
 		{
 			key: 'description',
-			header: 'Description',
-			cell: (row) => row.description || 'No Description',
+			header: t('modal.description'),
+			cell: (row) => row.description || t('modal.noDescription'),
 			title: (row) => row.description ?? '',
 			truncate: true,
 		},
@@ -161,16 +169,18 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 			key: 'link',
 			header: '',
 			width: 'w-10',
-			cell: (row) => (
-				<NextLink
-					href={`/terms?focus=${encodeURIComponent(row.id)}`}
-					className="flex h-6 w-6 items-center justify-center rounded text-secondary transition-colors hover:bg-zinc-100 hover:text-action dark:hover:bg-zinc-700"
-					aria-label={`Open ${row.name} term`}
-					title={`Open ${row.name} term`}
-				>
-					<Icon name={IconName.ExternalLink} className="h-3.5 w-3.5" />
-				</NextLink>
-			),
+			cell: (row) => {
+				return (
+					<NextLink
+						href={`/terms?focus=${encodeURIComponent(row.id)}`}
+						className="flex h-6 w-6 items-center justify-center rounded text-secondary transition-colors hover:bg-zinc-100 hover:text-action dark:hover:bg-zinc-700"
+						aria-label={t('modal.openTerm', { name: row.name })}
+						title={t('modal.openTerm', { name: row.name })}
+					>
+						<Icon name={IconName.ExternalLink} className="h-3.5 w-3.5" />
+					</NextLink>
+				);
+			},
 		},
 	];
 
@@ -183,20 +193,28 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 					rowKey={(row) => row.id}
 					pagination={columnsPage.pagination}
 					containerClassName="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700"
-					emptyMessage="No Columns"
+					emptyMessage={t('modal.noColumns')}
 				/>
 			);
 		}
 
 		if (type === 'queries') {
 			if (details.queries.length === 0) {
-				return <EmptyState variant={EmptyStateVariant.Inline} title="No SQL Queries" />;
+				return (
+					<EmptyState
+						variant={EmptyStateVariant.Inline}
+						title={t('modal.noSqlQueries')}
+					/>
+				);
 			}
 			return (
 				<ul className="space-y-4">
 					{details.queries.map((query, index) => (
 						<li key={query.id || `${index}`}>
-							<SqlBlock sql={query.sql} label={`Query ${index + 1}`} />
+							<SqlBlock
+								sql={query.sql}
+								label={t('modal.queryLabel', { index: index + 1 })}
+							/>
 						</li>
 					))}
 				</ul>
@@ -210,7 +228,7 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 				rowKey={(row) => row.id}
 				pagination={termsPage.pagination}
 				containerClassName="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700"
-				emptyMessage="No Terms"
+				emptyMessage={t('modal.noTerms')}
 			/>
 		);
 	};
@@ -250,14 +268,14 @@ export const DataDetailsModal = ({ target, type, onClose }: DataDetailsModalProp
 					iconOnly
 					type="button"
 					onClick={onClose}
-					aria-label={`Close ${title}`}
+					aria-label={t('modal.closeAria', { title })}
 				>
 					<Icon name={IconName.Close} className="h-4 w-4" />
 				</Button>
 			</header>
 			<div className="max-h-[70dvh] overflow-y-auto p-5">
 				{loading ? (
-					<div role="status" aria-label={`Loading ${title}`}>
+					<div role="status" aria-label={t('modal.loadingAria', { title })}>
 						{renderSkeleton()}
 					</div>
 				) : error != null ? (

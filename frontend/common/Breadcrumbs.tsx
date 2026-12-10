@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Fragment } from 'react';
 import { HeaderIcon } from '@/common/HeaderIcon';
 import { Text } from '@/common/Text';
+import { useI18n } from '@/i18n/useI18n';
 
 /** Icons from the design system's icon library (AO-IL System), by name. */
 export type CrumbIconName =
@@ -80,8 +81,12 @@ const CRUMB_HOVER =
 	'hover:rounded-lg hover:bg-action-light-hover hover:text-action dark:hover:bg-action-light-hover';
 
 export const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
+	const { t } = useI18n();
 	return (
-		<nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-0.5 pl-1 pr-5">
+		<nav
+			aria-label={t('common.breadcrumb')}
+			className="flex min-w-0 items-center gap-0.5 pl-1 pr-5"
+		>
 			{items.map((item, i) => {
 				const isLast = i === items.length - 1;
 				const label = <Text text={item.label} />;

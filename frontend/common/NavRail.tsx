@@ -7,6 +7,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon, IconName } from '@/common/icons';
+import { useI18n } from '@/i18n/useI18n';
 
 /** Menu icons the design ships, each in default, hover and selected versions. */
 type DesignIconName =
@@ -23,24 +24,24 @@ type NavItem = {
 	designIcon?: DesignIconName;
 	icon?: IconName;
 	href: string;
-	label: string;
+	labelKey: string;
 	adminOnly?: boolean;
 };
 
 const navItems: NavItem[] = [
-	{ designIcon: 'chat', href: '/chat', label: 'Chat' },
-	{ designIcon: 'discovery', href: '/discovery', label: 'Discovery' },
-	{ designIcon: 'glossary', href: '/terms', label: 'Glossary' },
-	{ designIcon: 'observability', href: '/analysis', label: 'Analysis' },
-	{ designIcon: 'exploration', href: '/exploration', label: 'Exploration' },
-	{ designIcon: 'data', href: '/data', label: 'Data' },
-	{ icon: IconName.ChartLine, href: '/analytics', label: 'Analytics', adminOnly: true },
+	{ designIcon: 'chat', href: '/chat', labelKey: 'nav.chat' },
+	{ designIcon: 'discovery', href: '/discovery', labelKey: 'nav.discovery' },
+	{ designIcon: 'glossary', href: '/terms', labelKey: 'nav.glossary' },
+	{ designIcon: 'observability', href: '/analysis', labelKey: 'nav.analysis' },
+	{ designIcon: 'exploration', href: '/exploration', labelKey: 'nav.exploration' },
+	{ designIcon: 'data', href: '/data', labelKey: 'nav.data' },
+	{ icon: IconName.ChartLine, href: '/analytics', labelKey: 'nav.analytics', adminOnly: true },
 	// Settings is admin-only and now also contains Users and Single Sign-On
 	// (see app/settings/*). Viewers don't see it.
 	{
 		designIcon: 'settings',
 		href: '/settings',
-		label: 'Settings',
+		labelKey: 'nav.settings',
 		adminOnly: true,
 	},
 ];
@@ -138,16 +139,18 @@ const IconStates = ({
 };
 /* eslint-enable @next/next/no-img-element */
 
-const DesignIcon = ({ name, active }: { name: DesignIconName; active: boolean }) => (
-	<>
-		<span className={`${TILE_CLIP} dark:hidden`}>
-			<IconStates name={name} active={active} theme="light" />
-		</span>
-		<span className={`${TILE_CLIP} hidden dark:block`}>
-			<IconStates name={name} active={active} theme="dark" />
-		</span>
-	</>
-);
+const DesignIcon = ({ name, active }: { name: DesignIconName; active: boolean }) => {
+	return (
+		<>
+			<span className={`${TILE_CLIP} dark:hidden`}>
+				<IconStates name={name} active={active} theme="light" />
+			</span>
+			<span className={`${TILE_CLIP} hidden dark:block`}>
+				<IconStates name={name} active={active} theme="dark" />
+			</span>
+		</>
+	);
+};
 
 // The rail opens on hover with CSS alone (`group/rail`), not state, and with no
 // animation: the width, the row highlight, the label and the icon's hover then
@@ -161,6 +164,7 @@ export const NavRail = ({
 	/** False when no kind of analysis is enabled, so the page is not offered. */
 	showAnalysis?: boolean;
 }) => {
+	const { t } = useI18n();
 	const pathname = usePathname();
 	const visibleItems = navItems.filter(
 		(item) => (!item.adminOnly || isAdmin) && (showAnalysis || item.href !== '/analysis'),
@@ -202,7 +206,7 @@ export const NavRail = ({
 				>
 					<span aria-hidden className={`${NOTCH} ${NOTCH_TOP}`} />
 					<span aria-hidden className={`${NOTCH} ${NOTCH_BOTTOM}`} />
-					<span className="truncate">{item.label}</span>
+					<span className="truncate">{t(item.labelKey)}</span>
 				</span>
 			</Link>
 		);

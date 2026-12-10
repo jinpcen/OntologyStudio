@@ -24,6 +24,8 @@ import { analyses } from '@/api/analyses';
 import { pqlAnalyses } from '@/api/pqlAnalyses';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { DEFAULT_PAGE_SIZE, useInfiniteList } from '@/hooks/useInfiniteList';
+import { useI18n } from '@/i18n/useI18n';
+import { localizedServerText } from '@/i18n/serverMessages';
 
 export type AnalysisViewProps = {
 	/** The `custom_analysis_enabled` flag: SQL analyses. */
@@ -66,6 +68,7 @@ const getLoadingSkeletonCount = () =>
 	);
 
 export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: AnalysisViewProps) => {
+	const { t } = useI18n();
 	const searchParams = useSearchParams();
 	const focusId = searchParams.get('focus');
 	// With only one kind on there is only one mode, whatever the URL asks for.
@@ -130,7 +133,14 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			};
 			if (isPql) {
 				const res = await pqlAnalyses.list(params);
-				if (res.error) return { error: res.message ?? 'Failed to load PQL analyses' };
+				if (res.error)
+					return {
+						error: localizedServerText(
+							t,
+							res.message,
+							'analysisPage.failedToLoadPqlAnalyses',
+						),
+					};
 				setHasLoaded(true);
 				return {
 					items: (res.data ?? []).map((a) => ({
@@ -143,7 +153,14 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				};
 			}
 			const res = await analyses.list(params);
-			if (res.error) return { error: res.message ?? 'Failed to load custom analyses' };
+			if (res.error)
+				return {
+					error: localizedServerText(
+						t,
+						res.message,
+						'analysisPage.failedToLoadCustomAnalyses',
+					),
+				};
 			setHasLoaded(true);
 			return {
 				items: (res.data ?? []).map((a) => ({
@@ -244,7 +261,11 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			: await analyses.delete(deletingItem.id);
 		setDeleting(false);
 		if (res.error) {
-			setDeleteError(res.message ?? `Failed to delete ${MODE_LABEL[mode]} analysis`);
+			setDeleteError(
+				res.message
+					? localizedServerText(t, res.message)
+					: t('analysisPage.failedToDeleteAnalysis', { mode: MODE_LABEL[mode] }),
+			);
 			return;
 		}
 		// Not a client-side filter: the next page is read from the count of
@@ -274,12 +295,16 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 		const res = await analyses.validate(trimmedCode);
 		setValidating(false);
 		if (res.error) {
-			setValidationMessage(res.message ?? 'SQL validation failed');
+			setValidationMessage(
+				localizedServerText(t, res.message, 'analysisPage.sqlValidationFailed'),
+			);
 			return;
 		}
 		const isValid = res.data.valid === true;
 		setSqlValidated(isValid);
-		setValidationMessage(isValid ? 'SQL is valid.' : 'SQL validation failed');
+		setValidationMessage(
+			isValid ? t('analysisPage.sqlIsValid') : t('analysisPage.sqlValidationFailed'),
+		);
 	};
 
 	const handleSubmit = async () => {
@@ -301,7 +326,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 					? await pqlAnalyses.update(editingId, payload)
 					: await pqlAnalyses.create(payload);
 			if (res.error) {
-				failure = res.message ?? null;
+				failure = res.message ? localizedServerText(t, res.message) : null;
 			} else {
 				savedItem = {
 					id: res.data.id,
@@ -321,7 +346,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 					? await analyses.update(editingId, payload)
 					: await analyses.create(payload);
 			if (res.error) {
-				failure = res.message ?? null;
+				failure = res.message ? localizedServerText(t, res.message) : null;
 			} else {
 				savedItem = {
 					id: res.data.id,
@@ -338,8 +363,8 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			setSubmitError(
 				failure ??
 					(editingId !== null
-						? `Failed to update ${MODE_LABEL[mode]} analysis`
-						: `Failed to create ${MODE_LABEL[mode]} analysis`),
+						? t('analysisPage.failedToUpdateAnalysis', { mode: MODE_LABEL[mode] })
+						: t('analysisPage.failedToCreateAnalysis', { mode: MODE_LABEL[mode] })),
 			);
 			return;
 		}
@@ -363,7 +388,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 			<header className="flex items-center gap-3 border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
 				<Icon name={IconName.ChartBar} className="h-5 w-5 text-body" />
 				<h1 className="text-xl font-semibold text-heading">
-					{isPql ? 'PQL Analyses' : 'Custom Analyses'}
+					{isPql ? t('analysisPage.pqlAnalyses') : t('analysisPage.customAnalyses')}
 				</h1>
 				{customAnalysisEnabled && pqlAnalysisEnabled && (
 					<div className="ml-4 flex items-center gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
@@ -372,14 +397,14 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 							selected={mode === 'sql'}
 							onClick={() => setMode('sql')}
 						>
-							SQL
+							{t('analysisPage.sql')}
 						</SelectButton>
 						<SelectButton
 							theme={SelectButtonTheme.Switcher}
 							selected={mode === 'pql'}
 							onClick={() => setMode('pql')}
 						>
-							PQL
+							{t('analysisPage.pql')}
 						</SelectButton>
 					</div>
 				)}
@@ -392,7 +417,8 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 						shadow
 					>
 						<Icon name={IconName.Plus} className="h-4 w-4" />
-						Create New {MODE_LABEL[mode]} Analysis
+						{t('analysisPage.createNew')}
+						{MODE_LABEL[mode]} {t('analysisPage.analysis')}
 					</Button>
 				</div>
 			</header>
@@ -408,8 +434,12 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 					<InputsSearch
 						value={searchQuery}
 						onChange={setSearchQuery}
-						placeholder={`Search ${MODE_LABEL[mode]} Analyses…`}
-						aria-label={`Search ${MODE_LABEL[mode]} analyses`}
+						placeholder={t('analysisPage.searchAnalysesPlaceholder', {
+							mode: MODE_LABEL[mode],
+						})}
+						aria-label={t('analysisPage.searchAnalysesAria', {
+							mode: MODE_LABEL[mode],
+						})}
 						className="mb-6 w-full"
 					/>
 				)}
@@ -418,7 +448,9 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 					<div
 						className="flex min-h-[calc(100dvh-7rem)] flex-col gap-4"
 						role="status"
-						aria-label={`Loading ${MODE_LABEL[mode]} analyses`}
+						aria-label={t('analysisPage.loadingAnalysesAria', {
+							mode: MODE_LABEL[mode],
+						})}
 					>
 						{Array.from({ length: loadingSkeletonCount }).map((_, index) => (
 							<SkeletonCard key={index} rows={4} />
@@ -429,7 +461,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				{!loading && error != null && items.length === 0 && (
 					<div className="mx-auto max-w-lg rounded-2xl border border-error-bg bg-surface-default/90 px-8 py-10 text-center shadow-xl shadow-error-bg dark:border-error-bg dark:bg-zinc-950/80 dark:shadow-none">
 						<h2 className="text-xl font-semibold text-error-text">
-							Couldn&apos;t load {MODE_LABEL[mode]} analyses
+							{t('analysisPage.couldNotLoadAnalyses', { mode: MODE_LABEL[mode] })}
 						</h2>
 						<pre className="mt-4 max-w-full overflow-x-auto rounded-lg border border-error-bg bg-error-bg p-3 text-left text-xs text-error-text dark:border-error-bg dark:bg-error-bg">
 							{error}
@@ -444,7 +476,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 								type="button"
 								onClick={reload}
 							>
-								Retry
+								{t('analysisPage.retry')}
 							</Button>
 						</div>
 					</div>
@@ -455,98 +487,104 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 						variant={EmptyStateVariant.Borderless}
 						title={
 							debouncedSearchQuery
-								? `No ${MODE_LABEL[mode]} Analyses Match Your Search`
-								: `No ${MODE_LABEL[mode]} Analyses Created Yet`
+								? t('analysisPage.noAnalysesMatchSearch', {
+										mode: MODE_LABEL[mode],
+									})
+								: t('analysisPage.noAnalysesCreated', { mode: MODE_LABEL[mode] })
 						}
 					/>
 				)}
 
 				{!loading && items.length > 0 && (
 					<ul className="flex flex-col gap-4">
-						{items.map((a) => (
-							<li
-								key={a.id}
-								id={`analysis-${a.id}`}
-								className={`rounded-2xl border bg-surface-default p-5 shadow-sm dark:bg-zinc-900 ${
-									a.id === focusId
-										? 'border-action ring-2 ring-action/30 dark:border-action'
-										: 'border-zinc-200 dark:border-zinc-800'
-								}`}
-							>
-								<div className="flex items-start justify-between gap-3">
-									<div className="flex min-w-0 flex-1 items-center gap-2">
-										<Icon
-											name={IconName.ChartBar}
-											className="h-4 w-4 shrink-0 text-body"
-										/>
-										<Text
-											as="h2"
-											text={a.name}
-											variant={TextVariant.CardTitle}
-											fill
+						{items.map((a) => {
+							return (
+								<li
+									key={a.id}
+									id={`analysis-${a.id}`}
+									className={`rounded-2xl border bg-surface-default p-5 shadow-sm dark:bg-zinc-900 ${
+										a.id === focusId
+											? 'border-action ring-2 ring-action/30 dark:border-action'
+											: 'border-zinc-200 dark:border-zinc-800'
+									}`}
+								>
+									<div className="flex items-start justify-between gap-3">
+										<div className="flex min-w-0 flex-1 items-center gap-2">
+											<Icon
+												name={IconName.ChartBar}
+												className="h-4 w-4 shrink-0 text-body"
+											/>
+											<Text
+												as="h2"
+												text={a.name}
+												variant={TextVariant.CardTitle}
+												fill
+											/>
+										</div>
+										<PopoverMenu
+											className="shrink-0"
+											items={[
+												{
+													label: t('analysisPage.edit'),
+													icon: (
+														<Icon
+															name={IconName.Pencil}
+															className="h-3.5 w-3.5"
+														/>
+													),
+													onClick: () => openEditModal(a),
+												},
+												{
+													label: 'Delete',
+													icon: (
+														<Icon
+															name={IconName.Trash}
+															className="h-3.5 w-3.5"
+														/>
+													),
+													onClick: () => openDeleteModal(a),
+													danger: true,
+												},
+											]}
+											trigger={({ toggle }) => (
+												<Button
+													theme={ButtonTheme.IconNeutral}
+													size={Size.SMALL}
+													iconOnly
+													type="button"
+													onClick={toggle}
+													aria-label={t('analysisPage.actionsFor', {
+														name: a.name,
+													})}
+												>
+													<Icon
+														name={IconName.DotsVertical}
+														className="h-4 w-4"
+													/>
+												</Button>
+											)}
 										/>
 									</div>
-									<PopoverMenu
-										className="shrink-0"
-										items={[
-											{
-												label: 'Edit',
-												icon: (
-													<Icon
-														name={IconName.Pencil}
-														className="h-3.5 w-3.5"
-													/>
-												),
-												onClick: () => openEditModal(a),
-											},
-											{
-												label: 'Delete',
-												icon: (
-													<Icon
-														name={IconName.Trash}
-														className="h-3.5 w-3.5"
-													/>
-												),
-												onClick: () => openDeleteModal(a),
-												danger: true,
-											},
-										]}
-										trigger={({ toggle }) => (
-											<Button
-												theme={ButtonTheme.IconNeutral}
-												size={Size.SMALL}
-												iconOnly
-												type="button"
-												onClick={toggle}
-												aria-label={`Actions for ${a.name}`}
-											>
-												<Icon
-													name={IconName.DotsVertical}
-													className="h-4 w-4"
-												/>
-											</Button>
-										)}
-									/>
-								</div>
-								{a.description.trim() !== '' && (
-									<div className="mt-2">
-										<Text
-											as="p"
-											text={a.description}
-											lines={3}
-											variant={TextVariant.Body}
+									{a.description.trim() !== '' && (
+										<div className="mt-2">
+											<Text
+												as="p"
+												text={a.description}
+												lines={3}
+												variant={TextVariant.Body}
+											/>
+										</div>
+									)}
+									{a.code.trim() !== '' && (
+										<SqlBlock
+											sql={a.code}
+											label={MODE_LABEL[mode]}
+											className="mt-4"
 										/>
-									</div>
-								)}
-								{a.code.trim() !== '' && (
-									<SqlBlock
-										sql={a.code}
-										label={MODE_LABEL[mode]}
-										className="mt-4"
-									/>
-								)}
-							</li>
-						))}
+									)}
+								</li>
+							);
+						})}
 					</ul>
 				)}
 			</InfiniteScroll>
@@ -556,39 +594,43 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				onClose={handleClose}
 				title={
 					isEditing
-						? `Edit ${MODE_LABEL[mode]} Analysis`
-						: `Create New ${MODE_LABEL[mode]} Analysis`
+						? t('analysisPage.editAnalysisTitle', { mode: MODE_LABEL[mode] })
+						: t('analysisPage.createAnalysisTitle', { mode: MODE_LABEL[mode] })
 				}
-				submitLabel={submitting ? 'Saving…' : 'Save'}
+				submitLabel={submitting ? t('analysisPage.saving') : t('analysisPage.save')}
 				onSubmit={handleSubmit}
 				canSubmit={canSubmit}
 				secondaryAction={
 					isPql
 						? undefined
 						: {
-								label: validating ? 'Validating…' : 'Validate SQL',
+								label: validating
+									? t('analysisPage.validating')
+									: t('analysisPage.validateSql'),
 								onClick: handleValidateSql,
 								disabled: trimmedCode.length === 0 || validating,
 							}
 				}
 			>
 				<div>
-					<label className={FIELD_LABEL_CLASSNAME}>Name</label>
+					<label className={FIELD_LABEL_CLASSNAME}>{t('analysisPage.name')}</label>
 					<input
 						type="text"
 						value={name}
 						onChange={(e) => setName(e.target.value)}
-						placeholder={`${MODE_LABEL[mode]} Analysis Name`}
+						placeholder={t('analysisPage.analysisNamePlaceholder', {
+							mode: MODE_LABEL[mode],
+						})}
 						className={FIELD_INPUT_CLASSNAME}
 					/>
 				</div>
 
 				<div>
-					<label className={FIELD_LABEL_CLASSNAME}>Description</label>
+					<label className={FIELD_LABEL_CLASSNAME}>{t('analysisPage.description')}</label>
 					<textarea
 						value={description}
 						onChange={(e) => setDescription(e.target.value)}
-						placeholder="Add Short Description"
+						placeholder={t('analysisPage.addShortDescription')}
 						rows={3}
 						className={`resize-y ${FIELD_INPUT_CLASSNAME}`}
 					/>
@@ -599,7 +641,7 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 						value={code}
 						onChange={handleCodeChange}
 						label={MODE_LABEL[mode]}
-						placeholder={isPql ? 'PREDICT ...' : 'SELECT ...'}
+						placeholder={isPql ? t('analysisPage.predict') : t('analysisPage.select')}
 					/>
 				</div>
 
@@ -620,11 +662,12 @@ export const AnalysisView = ({ customAnalysisEnabled, pqlAnalysisEnabled }: Anal
 				open={deletingItem !== null}
 				onCancel={handleDeleteClose}
 				onConfirm={handleDeleteConfirm}
-				title={`Delete ${MODE_LABEL[mode]} Analysis`}
+				title={t('analysisPage.deleteAnalysisTitle', { mode: MODE_LABEL[mode] })}
 				message={
 					<>
-						Are you sure you want to delete <strong>{deletingItem?.name}</strong>? This
-						action cannot be undone.
+						{t('analysisPage.areYouSureYouWantToDelete')}{' '}
+						<strong>{deletingItem?.name}</strong>
+						{t('analysisPage.thisActionCannotBeUndone')}
 					</>
 				}
 				confirming={deleting}

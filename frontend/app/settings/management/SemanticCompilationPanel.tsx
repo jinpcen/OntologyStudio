@@ -10,6 +10,7 @@ import { formatDate } from '@/common/date';
 import { Icon, IconName } from '@/common/icons';
 import { ConfirmModal } from '@/common/modal';
 import { Spinner } from '@/common/Spinner';
+import { useI18n } from '@/i18n/useI18n';
 
 /**
  * What goes with the `semantic_compilation_enabled` toggle: whether a run is
@@ -33,6 +34,7 @@ export const SemanticCompilationPanel = ({
 	onError: (message: string) => void;
 	children: ReactNode;
 }) => {
+	const { t } = useI18n();
 	const [confirmModalOpen, setConfirmModalOpen] = useState(false);
 	const [running, setRunning] = useState(false);
 	const [lastSuccessAt, setLastSuccessAt] = useState<string | null>(null);
@@ -69,9 +71,9 @@ export const SemanticCompilationPanel = ({
 		// The ingestion service deletes in the background and answers 202, so the
 		// request only starts the reset. Nothing here depends on the response, so
 		// it is left unawaited and only a failure to reach the API is surfaced.
-		onMessage('Semantic layer reset started — it runs in the background.');
+		onMessage(t('settings.semanticLayerResetStartedItRunsInTheBackground'));
 		semanticCompilationApi.reset().catch(() => {
-			onError('Failed to reset the semantic layer. Please try again.');
+			onError(t('settings.failedToResetTheSemanticLayerPleaseTryAgain'));
 		});
 	};
 
@@ -79,7 +81,7 @@ export const SemanticCompilationPanel = ({
 		return (
 			<div className="flex items-center rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-700">
 				<span className="text-sm font-medium text-heading dark:text-zinc-100">
-					Please connect any data source
+					{t('settings.pleaseConnectAnyDataSource')}
 				</span>
 			</div>
 		);
@@ -91,35 +93,40 @@ export const SemanticCompilationPanel = ({
 				<div className="flex items-center justify-between rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-700">
 					<div className="flex flex-col">
 						<span className="text-sm font-medium text-heading dark:text-zinc-100">
-							{running && 'Semantic compilation is running'}
-							{!running && failed && 'Semantic compilation failed'}
-							{!running && !failed && 'Semantic compilation is ready'}
+							{running && t('settings.semanticCompilationIsRunning')}
+							{!running && failed && t('settings.semanticCompilationFailed')}
+							{!running && !failed && t('settings.semanticCompilationIsReady')}
 						</span>
 						<span className="text-xs text-secondary">
 							{failed && !running
-								? `Last attempt: ${formatDate(lastFailureAt as string, 'MMM DD YYYY, HH:mm Z')}`
-								: `Last semantic compilation: ${
-										lastSuccessAt
-											? formatDate(lastSuccessAt, 'MMM DD YYYY, HH:mm Z')
-											: '—'
-									}`}
+								? t('settings.lastAttempt', {
+										time: formatDate(
+											lastFailureAt as string,
+											'YYYY-MM-DD HH:mm',
+										),
+									})
+								: t('settings.lastSemanticCompilation', {
+										time: lastSuccessAt
+											? formatDate(lastSuccessAt, 'YYYY-MM-DD HH:mm')
+											: '—',
+									})}
 						</span>
 					</div>
 					{running ? (
-						<span title="Semantic Compilation Is Running">
+						<span title={t('settings.semanticCompilationIsRunning')}>
 							<Spinner className="h-4 w-4 shrink-0 text-[#76b900]" />
 						</span>
 					) : failed ? (
 						<span
 							className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-red-500/15 text-red-600 dark:text-red-400"
-							title="Semantic Compilation Failed"
+							title={t('settings.semanticCompilationFailed')}
 						>
 							<Icon name={IconName.Close} className="h-3 w-3" />
 						</span>
 					) : (
 						<span
 							className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#76b900]/15 text-[#76b900]"
-							title="Semantic Compilation Is Ready"
+							title={t('settings.semanticCompilationIsReady')}
 						>
 							<Icon name={IconName.Check} className="h-3 w-3" />
 						</span>
@@ -133,11 +140,12 @@ export const SemanticCompilationPanel = ({
 				<div className="flex items-center justify-between rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-700">
 					<div className="flex flex-col pr-4">
 						<span className="text-sm font-medium text-heading dark:text-zinc-100">
-							Reset Semantic Layer
+							{t('settings.resetSemanticLayer')}
 						</span>
 						<span className="text-xs text-secondary">
-							Deletes the semantic layer for every database, and rebuild it from
-							scratch.
+							{t(
+								'settings.deletesTheSemanticLayerForEveryDatabaseAndRebuildItFromScrat',
+							)}
 						</span>
 					</div>
 					<button
@@ -145,16 +153,16 @@ export const SemanticCompilationPanel = ({
 						onClick={() => setConfirmModalOpen(true)}
 						className="cursor-pointer rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 dark:border-red-900/60 dark:text-red-300 dark:hover:bg-red-950/40"
 					>
-						Reset
+						{t('settings.reset')}
 					</button>
 				</div>
 			)}
 
 			<ConfirmModal
 				open={confirmModalOpen}
-				title="Reset Semantic Layer"
-				message="This deletes the semantic layer and a rebuild will be triggered."
-				confirmLabel="Reset"
+				title={t('settings.resetSemanticLayer')}
+				message={t('settings.thisDeletesTheSemanticLayerAndARebuildWillBeTriggered')}
+				confirmLabel={t('settings.reset')}
 				onConfirm={handleReset}
 				onCancel={() => setConfirmModalOpen(false)}
 			/>

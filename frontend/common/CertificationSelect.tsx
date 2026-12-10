@@ -5,6 +5,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useI18n } from '@/i18n/useI18n';
 import { CertificationBadge, CERTIFICATION_LABEL } from '@/common/CertificationBadge';
 import { Popover } from '@/common/Popover';
 import { CertificationStatus } from '@/enums/certification';
@@ -32,6 +33,7 @@ export const CertificationSelect = ({
 	disabled = false,
 	showLabel = false,
 }: CertificationSelectProps) => {
+	const { t } = useI18n();
 	const [saving, setSaving] = useState(false);
 	const status = fieldStatus(certified);
 
@@ -75,8 +77,10 @@ export const CertificationSelect = ({
 					// status it is about to change as well as the action.
 					title={
 						saving
-							? 'Saving Certification…'
-							: `Set Certification (${CERTIFICATION_LABEL[status]})`
+							? t('common.savingCertification')
+							: t('common.setCertification', {
+									status: t(CERTIFICATION_LABEL[status]),
+								})
 					}
 					className={`group inline-flex items-center gap-1 rounded-lg transition-colors ${saving ? '' : 'hover:bg-[#f1f8e5] dark:hover:bg-[#8ad21a]/12'} ${saving ? 'cursor-default opacity-70' : 'cursor-pointer'}`}
 				>
@@ -105,7 +109,7 @@ export const CertificationSelect = ({
 						>
 							<span className="flex items-center gap-1">
 								<CertificationBadge status={choice.status} iconOnly decorative />
-								{CERTIFICATION_LABEL[choice.status]}
+								{t(CERTIFICATION_LABEL[choice.status])}
 							</span>
 							{certified === choice.certified ? (
 								<Icon name={IconName.Checked} className="h-6 w-6 shrink-0" />
