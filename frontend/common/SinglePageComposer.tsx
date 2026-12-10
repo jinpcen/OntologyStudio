@@ -67,6 +67,7 @@ import { Size, ButtonTheme } from '@/enums/button';
 import { TextVariant } from '@/enums/text';
 import { ToastVariant } from '@/enums/toast';
 import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
 import { localizedServerText } from '@/i18n/serverMessages';
 import type { TranslateFn } from '@/i18n/translate';
 
@@ -260,7 +261,7 @@ const CatalogCard = ({
  */
 const RIBBON: Record<CertificationStatus, { label: string; tone: string }> = {
 	[CertificationStatus.Certified]: {
-		label: 'Certified',
+		label: 'common.certified',
 		tone: 'bg-[#00b9ad]/20 text-[#00b9ad] dark:bg-[#1ad1c5]/20 dark:text-[#1ad1c5]',
 	},
 	[CertificationStatus.Partial]: {
@@ -274,12 +275,13 @@ const RIBBON: Record<CertificationStatus, { label: string; tone: string }> = {
 };
 
 const StatusRibbon = ({ status }: { status: CertificationStatus }) => {
+	const { t } = useI18n();
 	return (
 		<span
 			className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-lg pr-2 pl-1 text-sm font-semibold ${RIBBON[status].tone}`}
 		>
 			<CertificationBadge status={status} iconOnly decorative />
-			{RIBBON[status].label}
+			{translateIfKey(t, RIBBON[status].label)}
 		</span>
 	);
 };
@@ -765,8 +767,8 @@ const EditableEntityTagsCard = ({
 						unassigned.length === 0 ? (
 							<p className="px-3 py-1.5 text-xs text-secondary">
 								{section.options.length === 0
-									? 'common.noTagsExistYet'
-									: 'common.everyTagIsAlreadyApplied'}
+									? t('common.noTagsExistYet')
+									: t('common.everyTagIsAlreadyApplied')}
 							</p>
 						) : undefined
 					}
@@ -1158,7 +1160,7 @@ function renderComposerSection(
 										// The design's disabled text colour: there is nothing to show.
 										return (
 											<span className="text-[#8d9096] dark:text-[#8a8a94]">
-												None
+												{t('common.none')}
 											</span>
 										);
 									}
@@ -1628,7 +1630,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 									<span className="font-semibold">
 										{isComposerSection(s)
 											? composerSectionHeading(s)
-											: 'common.section'}
+											: t('common.section')}
 									</span>
 								</li>
 							);
@@ -1717,7 +1719,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 											className="h-6 w-6"
 										/>
 									) : null}
-									{saving ? 'common.saving' : 'common.save'}
+									{saving ? t('common.saving') : t('common.save')}
 								</button>
 							)}
 						</div>
@@ -1910,7 +1912,7 @@ export const SinglePageComposer = forwardRef<HTMLDivElement, SinglePageComposerP
 													typeof (section as { title: unknown }).title ===
 														'string'
 														? (section as { title: string }).title
-														: 'common.section'}
+														: t('common.section')}
 												</h2>
 												<pre className="mt-2 max-h-40 overflow-auto rounded bg-zinc-100 p-2 text-xs text-body dark:bg-zinc-900">
 													{JSON.stringify(section, null, 2)}

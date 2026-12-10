@@ -33,12 +33,12 @@ import type { TranslateFn } from '@/i18n/translate';
 import { localizedServerText } from '@/i18n/serverMessages';
 
 const invitationStatusLabel: Record<InvitationStatus, string> = {
-	[InvitationStatus.Active]: 'Active',
-	[InvitationStatus.Expired]: 'Expired',
+	[InvitationStatus.Active]: 'settings.active',
+	[InvitationStatus.Expired]: 'settings.expired',
 };
 
 const invitationKindLabel: Record<InvitationKind, string> = {
-	[InvitationKind.Invite]: 'Invite',
+	[InvitationKind.Invite]: 'settings.invite',
 	[InvitationKind.Reset]: 'settings.resetPassword',
 };
 
@@ -72,9 +72,9 @@ export const UsersManager = () => {
 	const adminCount = users.filter((user) => user.role === Role.Admin).length;
 	const editingRoleLockedReason =
 		editingUser?.id === currentUserId
-			? 'settings.youCannotChangeYourOwnRole'
+			? t('settings.youCannotChangeYourOwnRole')
 			: editingUser?.role === Role.Admin && adminCount <= 1
-				? 'settings.theLastAdminCannotBeMadeAViewer'
+				? t('settings.theLastAdminCannotBeMadeAViewer')
 				: null;
 
 	useEffect(() => {
@@ -125,11 +125,11 @@ export const UsersManager = () => {
 
 	const editUser = async (user: User, input: UpdateUserInput) => {
 		if (user.id === currentUserId && input.role !== user.role) {
-			setEditError('settings.youCannotChangeYourOwnRole');
+			setEditError(t('settings.youCannotChangeYourOwnRole'));
 			return;
 		}
 		if (user.role === Role.Admin && adminCount <= 1 && input.role !== Role.Admin) {
-			setEditError('settings.theLastAdminCannotBeMadeAViewer');
+			setEditError(t('settings.theLastAdminCannotBeMadeAViewer'));
 			return;
 		}
 		setEditing(true);
@@ -239,7 +239,7 @@ export const UsersManager = () => {
 						<PopoverMenu
 							items={[
 								{
-									label: 'settings.edit',
+									label: t('settings.edit'),
 									icon: <Icon name={IconName.Pencil} className="h-3.5 w-3.5" />,
 									onClick: () => {
 										setEditError(null);
@@ -247,13 +247,13 @@ export const UsersManager = () => {
 									},
 								},
 								{
-									label: 'settings.resetPassword',
+									label: t('settings.resetPassword'),
 									icon: <Icon name={IconName.Key} className="h-3.5 w-3.5" />,
 									onClick: () => resetPassword(user),
 									disabled: isSelf,
 								},
 								{
-									label: 'Delete',
+									label: t('settings.delete'),
 									icon: <Icon name={IconName.Trash} className="h-3.5 w-3.5" />,
 									onClick: () => void deleteUser(user),
 									disabled: isLastAdmin,
@@ -370,7 +370,7 @@ export const UsersManager = () => {
 						{t('settings.users')}
 					</h1>
 					<p className="text-xs text-secondary">
-						Admins manage users; viewers can read the other pages and use chat.
+						{t('settings.adminsManageUsersViewersCanReadTheOtherPagesAndUseChat')}
 					</p>
 				</div>
 
@@ -397,9 +397,9 @@ export const UsersManager = () => {
 								{t('settings.invitations')}
 							</h2>
 							<p className="text-xs text-secondary">
-								Invite by email. Copy the link and send it yourself — they set a
-								password on it. A join invite creates the account; a reset invite
-								only changes the password.
+								{t(
+									'settings.inviteByEmailCopyTheLinkAndSendItYourselfTheySetAPasswordOnItAJoinIn',
+								)}
 							</p>
 						</div>
 						<Button

@@ -19,6 +19,7 @@
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import ts from 'typescript';
 
 const ROOT = process.cwd();
 const MESSAGES_DIR = join(ROOT, 'i18n', 'messages');
@@ -104,7 +105,6 @@ const EXEMPT = new Set([
 	'Pick',
 	'ReturnType',
 	'KeyboardEvent',
-	'None',
 	// Chart captions computed from data, not static copy.
 	'across all',
 ]);
@@ -331,6 +331,123 @@ for (const file of files) {
 	}
 }
 
+// 2b) AST scan: multi-line JSX text and i18n keys rendered literally.
+//
+// The regex pass above only sees a single line and deliberately skips literals
+// that happen to equal a message key, which is exactly how a missing `t()` used
+// to slip through. TypeScript's JSX AST gives the real text nodes (however many
+// lines), attributes and expression containers, so we can tell "a key that is
+// passed to t()" from "a key that is rendered as-is".
+const UI_ATTR_SET = new Set(UI_ATTRS);
+const TRANSLATOR_CALLS = new Set([
+	't',
+	'translateIfKey',
+	'localizedServerText',
+	'localizeServerMessage',
+]);
+const isKey = (value: string): boolean => en.has(value) || zh.has(value);
+
+type AstFindings = { warn: string[]; bad: string[] };
+
+const scanJsx = (rel: string, source: string): AstFindings => {
+	const warn: string[] = [];
+	const bad: string[] = [];
+	const sf = ts.createSourceFile(rel, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+	const lineOf = (node: ts.Node): number =>
+		sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+
+	const reportText = (node: ts.Node, raw: string) => {
+		const value = stripInterpolation(raw.replace(/&[a-z]+;/gi, ' ')).trim();
+		if (!/[A-Za-z]/.test(value) || EXEMPT.has(value)) return;
+		if (isKey(value)) {
+			reportKey(node, value);
+			return;
+		}
+		if (ALLOWED_PATTERNS.some((re) => re.test(value))) return;
+		if (CODE_LIKE.test(value)) return;
+		if (TS_FRAGMENT.test(value) && value.length < 4) return;
+		const words = value.split(/\s+/).filter(isEnglishWord);
+		if (words.length === 0) return;
+		if (words.length === 1 && !/^[A-Z]/.test(value)) return;
+		if (words.length >= 2 && words.every((word) => isUtilityToken(word))) return;
+		warn.push(`${rel}:${lineOf(node)} 疑似未翻译的界面文案: ${JSON.stringify(value)}`);
+	};
+
+	const reportKey = (node: ts.Node, value: string) => {
+		if (!isKey(value)) return;
+		const line = lineOf(node);
+		bad.push(`${rel}:${line} 直接渲染 i18n key（缺少 t()）: ${JSON.stringify(value)}`);
+	};
+
+	// Literals inside a JSX expression container. Translator calls are skipped;
+	// nested JSX is left to the main walk so text nodes keep their own line.
+	const walkExpression = (node: ts.Node | undefined, reportEnglish: boolean) => {
+		if (node === undefined) return;
+		if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) {
+			return;
+		}
+		if (
+			ts.isCallExpression(node) &&
+			ts.isIdentifier(node.expression) &&
+			TRANSLATOR_CALLS.has(node.expression.text)
+		) {
+			return;
+		}
+		if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+			reportKey(node, node.text);
+			if (reportEnglish) reportText(node, node.text);
+			return;
+		}
+		ts.forEachChild(node, (child) => walkExpression(child, false));
+	};
+
+	const visit = (node: ts.Node) => {
+		if (ts.isJsxText(node)) {
+			reportText(node, node.getText(sf));
+		} else if (ts.isJsxAttribute(node)) {
+			const attr = node.name.getText(sf);
+			const init = node.initializer;
+			if (init !== undefined) {
+				if (ts.isStringLiteral(init)) {
+					reportKey(init, init.text);
+					if (UI_ATTR_SET.has(attr)) reportText(init, init.text);
+				} else if (ts.isJsxExpression(init) && init.expression !== undefined) {
+					const expr = init.expression;
+					if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) {
+						reportKey(expr, expr.text);
+						if (UI_ATTR_SET.has(attr)) reportText(expr, expr.text);
+					} else {
+						walkExpression(expr, false);
+					}
+				}
+			}
+		} else if (ts.isJsxExpression(node) && node.expression !== undefined) {
+			const expr = node.expression;
+			if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) {
+				reportKey(expr, expr.text);
+				reportText(expr, expr.text);
+			} else {
+				walkExpression(expr, false);
+			}
+		}
+		ts.forEachChild(node, visit);
+	};
+
+	visit(sf);
+	return { warn, bad };
+};
+
+for (const file of files) {
+	const rel = relative(ROOT, file);
+	try {
+		const { warn: w, bad: b } = scanJsx(rel, readFileSync(file, 'utf8'));
+		warnings.push(...w);
+		errors.push(...b);
+	} catch (error) {
+		errors.push(`${rel}: JSX AST 解析失败: ${(error as Error).message}`);
+	}
+}
+
 // 3) unused-key report (dead keys accumulate without this)
 for (const key of en.keys()) {
 	if (!usedKeys.has(key)) errors.push(`en.json 中未被引用的死 key: ${key}`);
@@ -340,16 +457,17 @@ for (const key of zh.keys()) {
 }
 
 const uniqueWarnings = [...new Set(warnings)];
+const uniqueErrors = [...new Set(errors)];
 if (uniqueWarnings.length > 0) {
 	console.error(`\n✗ 发现 ${uniqueWarnings.length} 处疑似未翻译的界面文案：`);
 	for (const warning of uniqueWarnings.slice(0, 200)) console.error(`  - ${warning}`);
 }
-if (errors.length > 0) {
-	console.error(`\n✗ 发现 ${errors.length} 处 i18n key 问题：`);
-	for (const error of errors.slice(0, 200)) console.error(`  - ${error}`);
+if (uniqueErrors.length > 0) {
+	console.error(`\n✗ 发现 ${uniqueErrors.length} 处 i18n key 问题：`);
+	for (const error of uniqueErrors.slice(0, 200)) console.error(`  - ${error}`);
 }
 
-if (errors.length === 0 && uniqueWarnings.length === 0) {
+if (uniqueErrors.length === 0 && uniqueWarnings.length === 0) {
 	console.log(`✓ i18n 检查通过：en/zh-CN 各 ${en.size} 个 key，扫描 ${files.length} 个文件`);
 	process.exit(0);
 }

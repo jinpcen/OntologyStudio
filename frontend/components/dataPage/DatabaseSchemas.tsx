@@ -377,7 +377,7 @@ export const DatabaseSchemas = ({
 					role="alert"
 					className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-[#2b3036] dark:text-[#f0f0f3]"
 				>
-					<p>Couldn&apos;t load schemas.</p>
+					<p>{t('dataPage.couldNotLoadSchemas')}</p>
 					<button
 						type="button"
 						onClick={retry}

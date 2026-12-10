@@ -85,7 +85,7 @@ export const ActiveTermCard = ({
 						<Text as="h2" text={node.name} variant={TextVariant.Heading} />
 						{node.synonyms.length > 0 && (
 							<Text as="p" variant={TextVariant.Caption}>
-								Synonyms: {node.synonyms.join(', ')}
+								{t('common.synonyms')} {node.synonyms.join(', ')}
 							</Text>
 						)}
 					</div>
@@ -110,7 +110,7 @@ export const ActiveTermCard = ({
 				</div>
 				<div className="grid grid-cols-2 gap-2">
 					<span className="flex items-center justify-between gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs text-body dark:border-zinc-700">
-						Related Terms: {node.relationshipCount}
+						{t('explorationPage.relatedTerms')}: {node.relationshipCount}
 						<DetailLinkButton
 							count={node.relationshipCount}
 							onClick={onShowRelationships}
@@ -118,7 +118,7 @@ export const ActiveTermCard = ({
 						/>
 					</span>
 					<span className="flex items-center justify-between gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs text-body dark:border-zinc-700">
-						Attribute Columns: {node.columnAttributesCount}
+						{t('explorationPage.attributeColumns')}: {node.columnAttributesCount}
 						<DetailLinkButton
 							count={node.columnAttributesCount}
 							onClick={onShowColumnAttributes}
@@ -126,7 +126,7 @@ export const ActiveTermCard = ({
 						/>
 					</span>
 					<span className="flex items-center justify-between gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs text-body dark:border-zinc-700">
-						SQL Attributes: {node.sqlAttributesCount}
+						{t('explorationPage.sqlAttributes')}: {node.sqlAttributesCount}
 						<DetailLinkButton
 							count={node.sqlAttributesCount}
 							onClick={onShowSqlAttributes}

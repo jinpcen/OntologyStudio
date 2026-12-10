@@ -105,7 +105,7 @@ export const ColumnAttributesModal = ({ term, onClose }: ColumnAttributesModalPr
 				<div className="flex min-w-0 items-center gap-2">
 					<Icon name={IconName.Column} className="h-5 w-5 shrink-0 text-body" />
 					<Text as="h2" variant={TextVariant.Heading}>
-						{term?.name} — Attribute Columns ({total})
+						{t('modal.attributeColumnsTitle', { name: term?.name ?? '', count: total })}
 					</Text>
 				</div>
 				<Button

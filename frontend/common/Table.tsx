@@ -4,6 +4,7 @@
 
 'use client';
 
+import type { ReactNode } from 'react';
 import {
 	PaginationArrowButton,
 	PaginationItemRangeText,
@@ -17,6 +18,13 @@ import { Text } from '@/common/Text';
 import { EmptyStateVariant } from '@/enums/emptyState';
 import type { TableColumn, TableProps } from '@/types/table';
 import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
+
+/** Translates a bare message key so a column never renders one literally. */
+const localize = (t: (key: string) => string, node: ReactNode): ReactNode => {
+	if (typeof node === 'string') return translateIfKey(t, node);
+	return node;
+};
 
 const DEFAULT_CONTAINER =
 	'overflow-hidden rounded-2xl border border-zinc-200 bg-surface-default shadow-sm dark:border-zinc-800 dark:bg-zinc-900';
@@ -87,7 +95,10 @@ export const Table = <T,>({
 	if (rows.length === 0) {
 		return (
 			<div className={cx(containerClassName ?? DEFAULT_CONTAINER, className)}>
-				<EmptyState variant={EmptyStateVariant.Inline} title={emptyMessage ?? '—'} />
+				<EmptyState
+					variant={EmptyStateVariant.Inline}
+					title={emptyMessage == null ? '—' : localize(t, emptyMessage)}
+				/>
 			</div>
 		);
 	}
@@ -113,7 +124,7 @@ export const Table = <T,>({
 								column.headerClassName,
 							)}
 						>
-							{column.header}
+							{localize(t, column.header)}
 						</th>
 					))}
 				</tr>
@@ -163,10 +174,10 @@ export const Table = <T,>({
 								>
 									{column.truncate ? (
 										<Text text={column.title?.(row)} focusable>
-											{column.cell(row)}
+											{localize(t, column.cell(row))}
 										</Text>
 									) : (
-										column.cell(row)
+										localize(t, column.cell(row))
 									)}
 								</td>
 							))}

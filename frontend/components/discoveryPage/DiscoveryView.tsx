@@ -505,9 +505,9 @@ export const DiscoveryView = ({
 							)}
 						{showLimitBanner && (
 							<p className="shrink-0 px-6 py-2 text-sm text-secondary">
-								{t('discoveryPage.viewingTheTop')}
-								{GLOBAL_SEARCH_LIST_LIMIT} results. Try filtering for more accurate
-								results.
+								{t('discoveryPage.viewingLimitMoreAccurateResults', {
+									limit: GLOBAL_SEARCH_LIST_LIMIT,
+								})}
 							</p>
 						)}
 						<div className="min-h-0 flex-1 overflow-y-auto px-3" aria-busy={loading}>

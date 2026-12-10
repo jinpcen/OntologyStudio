@@ -9,6 +9,7 @@ import { Button } from '@/common/Button';
 import { Size, ButtonTheme } from '@/enums/button';
 import { Modal } from './Modal';
 import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
 
 type Tone = 'danger' | 'default';
 
@@ -49,7 +50,7 @@ export const ConfirmModal = ({
 	return (
 		<Modal open={open} onClose={onCancel} className={className}>
 			<div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-700">
-				<h3 className="text-base font-semibold text-heading">{title}</h3>
+				<h3 className="text-base font-semibold text-heading">{translateIfKey(t, title)}</h3>
 				<Button
 					onClick={onCancel}
 					disabled={confirming}

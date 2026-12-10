@@ -147,7 +147,7 @@ export const FileUpload = ({
 						<span className="font-semibold text-action-fill dark:text-action">
 							{t(label)}
 						</span>{' '}
-						or drag and drop
+						{t('common.orDragAndDrop')}
 					</p>
 					{description ? <p className="text-xs text-secondary">{description}</p> : null}
 				</>

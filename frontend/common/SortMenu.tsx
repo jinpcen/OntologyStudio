@@ -8,6 +8,7 @@ import { Icon, IconName } from '@/common/icons';
 import { Popover } from '@/common/Popover';
 import type { SortDirection, SortMenuOption } from '@/types/sortMenu';
 import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
 
 type SortMenuProps<K extends string> = {
 	/** What can be sorted by, in the order they are listed. */
@@ -91,7 +92,7 @@ export const SortMenu = <K extends string>({
 									className={ITEM}
 									onClick={() => onChange(sortBy, item.key)}
 								>
-									{item.label}
+									{translateIfKey(t, item.label)}
 									{direction === item.key ? (
 										<Icon name={IconName.Checked} className="h-6 w-6" />
 									) : null}
@@ -114,7 +115,7 @@ export const SortMenu = <K extends string>({
 									className={ITEM}
 									onClick={() => onChange(item.key, direction)}
 								>
-									{item.label}
+									{translateIfKey(t, item.label)}
 									{sortBy === item.key ? (
 										<Icon name={IconName.Checked} className="h-6 w-6" />
 									) : null}

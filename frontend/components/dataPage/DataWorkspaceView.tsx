@@ -523,7 +523,7 @@ export function DataWorkspaceView() {
 						⚠
 					</div>
 					<h2 className="text-xl font-semibold text-error-text">
-						Couldn&apos;t load databases
+						{t('dataPage.couldNotLoadDatabases')}
 					</h2>
 					<pre className="mt-4 max-w-full overflow-x-auto rounded-lg border border-error-bg bg-error-bg p-3 text-left text-xs text-error-text dark:border-error-bg dark:bg-error-bg">
 						{loadError}

@@ -33,6 +33,7 @@ import type {
 } from '@/types/dataConnectors';
 import type { Database } from '@/types/datasources';
 import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
 
 const CARD_DATE_FORMAT = 'DD MMM, YYYY';
 
@@ -56,7 +57,7 @@ const connectorIcon = (database: Database): IconName =>
 
 /** The connector's type as text, for assistive technology. */
 const connectorTypeLabel = (database: Database): string =>
-	database.dialect === ConnectionType.SNOWFLAKE ? 'Snowflake' : 'Database';
+	database.dialect === ConnectionType.SNOWFLAKE ? 'Snowflake' : 'dataPage.database';
 
 /** One connector: its icon and name, then owner, created and last-pulled. */
 const ConnectorCard = ({ database, owners }: ConnectorCardProps) => {
@@ -115,7 +116,9 @@ const ConnectorList = ({ databases, owners }: ConnectorListProps) => {
 									className="mx-auto h-6 w-6"
 									aria-hidden
 								/>
-								<span className="sr-only">{connectorTypeLabel(database)}</span>
+								<span className="sr-only">
+									{translateIfKey(t, connectorTypeLabel(database))}
+								</span>
 							</td>
 							<td className={TABLE_CELL}>
 								<Link

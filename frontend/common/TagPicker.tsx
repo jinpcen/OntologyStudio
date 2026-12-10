@@ -10,6 +10,7 @@ import { InputsSearch } from '@/common/InputsSearch';
 import { Popover } from '@/common/Popover';
 import { Text } from '@/common/Text';
 import type { TagChip } from '@/types/tags';
+import { MAX_TAG_NAME_LENGTH } from '@/constants/tags';
 import { useI18n } from '@/i18n/useI18n';
 
 type TagPickerProps = {
@@ -203,7 +204,10 @@ export const TagPicker = ({
 								>
 									<Icon name={IconName.AddPlus} className="h-6 w-6 shrink-0" />
 									<span className="min-w-0 truncate">
-										{query.trim()} (Create Tag- Max. 25 Characters)
+										{t('common.createTagMax', {
+											query: query.trim(),
+											max: MAX_TAG_NAME_LENGTH,
+										})}
 									</span>
 								</button>
 							) : null}

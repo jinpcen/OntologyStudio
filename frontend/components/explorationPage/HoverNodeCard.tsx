@@ -57,7 +57,7 @@ export const HoverNodeCard = ({ node, x, y }: HoverNodeCardProps) => {
 					)}
 					{node.layer === ExplorationLayer.Semantic && node.synonyms.length > 0 && (
 						<p className="mt-0.5 truncate text-xs text-secondary">
-							Synonyms: {node.synonyms.join(', ')}
+							{t('common.synonyms')} {node.synonyms.join(', ')}
 						</p>
 					)}
 					<p className="mt-1 line-clamp-2 text-xs text-secondary">

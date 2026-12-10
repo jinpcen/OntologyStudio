@@ -8,6 +8,7 @@ import { Popover } from '@/common/Popover';
 import { ColorSwatch } from '@/components/settings/ColorSwatch';
 import { Size } from '@/enums/button';
 import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
 
 export type ColorOption = {
 	value: string;
@@ -57,8 +58,10 @@ export const ColorPicker = ({
 								onChange(color.value);
 								close();
 							}}
-							title={color.label}
-							aria-label={t('common.colorName', { name: color.label })}
+							title={translateIfKey(t, color.label)}
+							aria-label={t('common.colorName', {
+								name: translateIfKey(t, color.label),
+							})}
 						/>
 					))}
 				</div>

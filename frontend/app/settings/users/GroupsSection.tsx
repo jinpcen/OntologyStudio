@@ -24,12 +24,12 @@ import { invalidateOwners } from '@/lib/queries/owners';
 import { useI18n } from '@/i18n/useI18n';
 
 const GROUP_COLORS: readonly ColorOption[] = [
-	{ value: '#0ea5e9', label: 'Sky', colorClass: 'bg-sky-500' },
-	{ value: '#8b5cf6', label: 'Violet', colorClass: 'bg-violet-500' },
-	{ value: '#ec4899', label: 'Pink', colorClass: 'bg-pink-500' },
-	{ value: '#f97316', label: 'Orange', colorClass: 'bg-orange-500' },
-	{ value: '#14b8a6', label: 'Teal', colorClass: 'bg-teal-500' },
-	{ value: '#eab308', label: 'Amber', colorClass: 'bg-yellow-500' },
+	{ value: '#0ea5e9', label: 'settings.colorSky', colorClass: 'bg-sky-500' },
+	{ value: '#8b5cf6', label: 'settings.colorViolet', colorClass: 'bg-violet-500' },
+	{ value: '#ec4899', label: 'settings.colorPink', colorClass: 'bg-pink-500' },
+	{ value: '#f97316', label: 'settings.colorOrange', colorClass: 'bg-orange-500' },
+	{ value: '#14b8a6', label: 'settings.colorTeal', colorClass: 'bg-teal-500' },
+	{ value: '#eab308', label: 'settings.colorAmber', colorClass: 'bg-yellow-500' },
 ];
 
 const DEFAULT_GROUP_COLOR = GROUP_COLORS[0].value;
@@ -269,7 +269,7 @@ export const GroupsSection = ({ users, usersLoading, refreshToken }: GroupsSecti
 									onClick: () => openEdit(group),
 								},
 								{
-									label: 'Delete',
+									label: t('settings.delete'),
 									icon: <Icon name={IconName.Trash} className="h-3.5 w-3.5" />,
 									onClick: () => {
 										setDeleteError(null);

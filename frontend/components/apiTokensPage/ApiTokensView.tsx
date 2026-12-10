@@ -349,8 +349,8 @@ export const ApiTokensView = () => {
 				message={
 					<>
 						{t('apiTokensPage.anyScriptUsing')}{' '}
-						<strong>{revoking?.name ?? 'this token'}</strong> will stop working
-						immediately. This cannot be undone.
+						<strong>{revoking?.name ?? t('apiTokensPage.thisToken')}</strong>{' '}
+						{t('apiTokensPage.willStopWorkingImmediately')}
 					</>
 				}
 				confirmLabel={t('apiTokensPage.revoke')}

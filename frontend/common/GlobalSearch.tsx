@@ -89,8 +89,7 @@ const GlobalSearchLimitBanner = () => {
 	const { t } = useI18n();
 	return (
 		<p className="shrink-0 px-3 py-2 text-sm text-secondary">
-			{t('common.viewingTop')}
-			{GLOBAL_SEARCH_LIST_LIMIT} results - Try filtering to get a more accurate search results
+			{t('common.viewingLimitMoreAccurateResults', { limit: GLOBAL_SEARCH_LIST_LIMIT })}
 		</p>
 	);
 };

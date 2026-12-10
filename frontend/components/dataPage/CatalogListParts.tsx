@@ -19,6 +19,7 @@ import type {
 	ToolbarIconButtonProps,
 } from '@/types/dataConnectors';
 import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
 
 /**
  * The surface of a clickable card: a Grey 200 stroke, a menu shadow on hover, and in dark mode a
@@ -29,7 +30,6 @@ export const CARD_SURFACE =
 
 /** "AO-IL Tags": a tag as a pill, in the design system's action colours. */
 export const TagPill = ({ tag }: { tag: TagChip }) => {
-	const { t } = useI18n();
 	return (
 		<span className="inline-flex h-6 max-w-full min-w-0 shrink items-center rounded-lg bg-[var(--color-action-selected)] px-2 text-sm text-[var(--color-action)]">
 			<Text text={tag.name} />
@@ -205,21 +205,22 @@ export const CatalogToolbar = ({
 
 /** "AO-IL Pagination": the range text, pinned to the bottom of the page. */
 export const RangeFooter = ({ count }: { count: number }) => {
+	const { t } = useI18n();
 	return (
 		<p className="text-sm text-[#2b3036] dark:text-[#f0f0f3]" data-testid="range-footer">
-			<span className="font-semibold">1-{count}</span> out of{' '}
-			<span className="font-semibold">{count}</span>
+			{t('common.itemRange', { first: 1, last: count, total: count })}
 		</p>
 	);
 };
 
 /** A labelled value box, as in the design's data card ("Tables", "Added", "Columns"). */
 export const StatBox = ({ icon, label, children }: StatBoxProps) => {
+	const { t } = useI18n();
 	return (
 		<div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-[#e9eaea] bg-white dark:border-[#2e2e33] dark:bg-[#18181b] dark:group-hover:bg-[var(--color-surface-default)] dark:group-focus-visible:bg-[var(--color-surface-default)]">
 			<div className="flex h-8 items-center gap-1 border-b border-[#e9eaea] py-1 pr-[30px] pl-3 text-sm font-semibold text-[#2b3036] dark:border-[#2e2e33] dark:text-[#f0f0f3]">
 				<Icon name={icon} className="h-6 w-6" />
-				{label}
+				{translateIfKey(t, label)}
 			</div>
 			<div className="px-4 py-2.5 text-sm text-[#2b3036] dark:text-[#f0f0f3]">{children}</div>
 		</div>

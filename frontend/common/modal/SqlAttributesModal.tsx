@@ -88,7 +88,7 @@ export const SqlAttributesModal = ({ term, onClose }: SqlAttributesModalProps) =
 				<div className="flex min-w-0 items-center gap-2">
 					<Icon name={IconName.Link} className="h-5 w-5 shrink-0 text-body" />
 					<Text as="h2" variant={TextVariant.Heading}>
-						{term?.name} — SQL Attributes ({total})
+						{t('modal.sqlAttributesTitle', { name: term?.name ?? '', count: total })}
 					</Text>
 				</div>
 				<Button

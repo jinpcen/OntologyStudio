@@ -20,6 +20,31 @@ export const MESSAGES: Record<Locale, Messages> = {
 	'zh-CN': zhCN as Messages,
 };
 
+const KEY_LIKE = /^[A-Za-z][\w-]*(?:\.[\w-]+)+$/;
+
+const flatten = (tree: Messages, prefix = '', out = new Set<string>()): Set<string> => {
+	for (const [key, value] of Object.entries(tree)) {
+		const path = prefix ? `${prefix}.${key}` : key;
+		if (typeof value === 'string') out.add(path);
+		else flatten(value, path, out);
+	}
+	return out;
+};
+
+const knownKeys = new Set<string>([...flatten(MESSAGES.en), ...flatten(MESSAGES['zh-CN'])]);
+
+/**
+ * True when `value` is a dotted key that both language packs define. Used by the
+ * shared display components to translate a key a caller passed straight through,
+ * so a string such as `settings.user` never reaches the screen as a bare key.
+ */
+export const isMessageKey = (value: string): boolean =>
+	KEY_LIKE.test(value) && knownKeys.has(value);
+
+/** Translates `value` when it is a message key; leaves ordinary copy untouched. */
+export const translateIfKey = (t: TranslateFn, value: string): string =>
+	isMessageKey(value) ? t(value) : value;
+
 const lookup = (tree: Messages, key: string): string | undefined => {
 	const segments = key.split('.');
 	let node: string | MessageTree | undefined = tree;

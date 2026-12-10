@@ -554,7 +554,7 @@ export const SchemaTables = ({
 						role="alert"
 						className="flex flex-1 flex-col items-center justify-center gap-3 text-sm text-[#2b3036] dark:text-[#f0f0f3]"
 					>
-						<p>Couldn&apos;t load tables.</p>
+						<p>{t('dataPage.couldNotLoadTables')}</p>
 						<button
 							type="button"
 							onClick={retry}

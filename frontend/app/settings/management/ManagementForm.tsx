@@ -202,8 +202,8 @@ export const ManagementForm = ({
 									</span>
 									<span className="text-xs text-secondary">
 										{flags[SEMANTIC_COMPILATION_KEY]
-											? 'settings.runningOnThe24hSchedule'
-											: 'settings.currentlyOff'}
+											? t('settings.runningOnThe24hSchedule')
+											: t('settings.currentlyOff')}
 									</span>
 								</div>
 								<Toggle

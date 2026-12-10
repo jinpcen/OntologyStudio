@@ -238,7 +238,7 @@ export const TagDetailView = ({ tagId }: TagDetailViewProps) => {
 					title={t('settings.thisTagCouldNotBeOpened')}
 					description={error}
 					action={{
-						label: 'settings.backToTags',
+						label: t('settings.backToTags'),
 						onClick: () => router.push(TAGS_PATH),
 					}}
 				/>

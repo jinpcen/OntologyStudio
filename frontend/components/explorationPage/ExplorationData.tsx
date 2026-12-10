@@ -142,7 +142,7 @@ export const ActiveDataCard = ({
 				</div>
 				<div className="grid grid-cols-2 gap-2">
 					<span className="flex items-center justify-between gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs text-body dark:border-zinc-700">
-						Columns: {node.columnsCount}
+						{t('explorationPage.columns')}: {node.columnsCount}
 						<DetailLinkButton
 							count={node.columnsCount}
 							onClick={onShowColumns}
@@ -150,7 +150,7 @@ export const ActiveDataCard = ({
 						/>
 					</span>
 					<span className="flex items-center justify-between gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs text-body dark:border-zinc-700">
-						SQL Queries: {node.sqlCount}
+						{t('explorationPage.sqlQueries')}: {node.sqlCount}
 						<DetailLinkButton
 							count={node.sqlCount}
 							onClick={onShowQueries}
@@ -158,7 +158,7 @@ export const ActiveDataCard = ({
 						/>
 					</span>
 					<span className="flex items-center justify-between gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs text-body dark:border-zinc-700">
-						Terms: {node.termsCount}
+						{t('explorationPage.terms')}: {node.termsCount}
 						<DetailLinkButton
 							count={node.termsCount}
 							onClick={onShowTerms}
@@ -166,7 +166,7 @@ export const ActiveDataCard = ({
 						/>
 					</span>
 					<span className="flex items-center justify-between gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs text-body dark:border-zinc-700">
-						Related Tables: {node.relationshipCount}
+						{t('explorationPage.relatedTables')}: {node.relationshipCount}
 						<DetailLinkButton
 							count={node.relationshipCount}
 							onClick={onShowRelationships}

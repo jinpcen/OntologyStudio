@@ -426,7 +426,7 @@ export const DiscoveryFiltersPanel = ({
 						type="button"
 						onClick={onReset}
 					>
-						Reset All ({changedCount})
+						{t('discoveryPage.resetAll', { count: changedCount })}
 					</Button>
 				)}
 			</div>

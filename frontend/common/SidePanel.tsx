@@ -36,6 +36,7 @@ import type { TagAuthor } from '@/types/tags';
 import type { GlossaryActivity } from '@/types/terms';
 import { useI18n } from '@/i18n/useI18n';
 import { localizedServerText } from '@/i18n/serverMessages';
+import { translateIfKey } from '@/i18n/translate';
 
 export const SIDE_PANEL_WIDTH = '280px';
 
@@ -147,12 +148,13 @@ const PanelBlock = ({
 	action?: ReactNode;
 	children: ReactNode;
 }) => {
+	const { t } = useI18n();
 	const catalog = useContext(CatalogPanelContext);
 	if (catalog) {
 		return (
 			<section className="min-w-0 overflow-hidden rounded-lg border border-[#e9eaea] bg-surface-default dark:border-[#2e2e33] dark:bg-[#18181b]">
 				<div className="flex h-9 items-center justify-between gap-2 border-b border-[#e9eaea] px-3 py-0.5 dark:border-[#2e2e33]">
-					<h2 className="text-sm font-semibold text-body">{title}</h2>
+					<h2 className="text-sm font-semibold text-body">{translateIfKey(t, title)}</h2>
 					{action}
 				</div>
 				<div className={`min-w-0 ${bodyClassName}`}>{children}</div>
@@ -161,7 +163,7 @@ const PanelBlock = ({
 	}
 	return (
 		<section className="min-w-0">
-			<h2 className="mb-2 text-sm font-semibold text-heading">{title}</h2>
+			<h2 className="mb-2 text-sm font-semibold text-heading">{translateIfKey(t, title)}</h2>
 			<div
 				className={`min-w-0 rounded-lg border bg-surface-default p-3.5 dark:bg-zinc-950 ${
 					editing
@@ -197,8 +199,8 @@ const CalendarIcon = () => {
 const ActivityBody = ({ bulk }: { bulk: SidePanelActivity }) => {
 	const { t } = useI18n();
 	const name = bulk.author?.name || bulk.author?.email || '';
-	const neverModified =
-		bulk.title === t('common.lastModified') && name === '' && bulk.date == null;
+	const title = translateIfKey(t, bulk.title);
+	const neverModified = title === t('common.lastModified') && name === '' && bulk.date == null;
 	if (neverModified) {
 		return <p className="text-sm text-secondary">—</p>;
 	}

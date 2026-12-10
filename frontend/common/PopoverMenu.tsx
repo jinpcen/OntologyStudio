@@ -9,6 +9,7 @@ import { SelectButton } from '@/common/Button';
 import { Popover } from '@/common/Popover';
 import { SelectButtonTheme } from '@/enums/button';
 import { useI18n } from '@/i18n/useI18n';
+import { translateIfKey } from '@/i18n/translate';
 
 export type PopoverMenuItem = {
 	label: string;
@@ -35,6 +36,7 @@ type PopoverMenuProps = {
  * for the positioning and dismissal it is built on.
  */
 export const PopoverMenu = ({ items, trigger, header, className = '' }: PopoverMenuProps) => {
+	const { t } = useI18n();
 	return (
 		<Popover
 			trigger={trigger}
@@ -60,7 +62,7 @@ export const PopoverMenu = ({ items, trigger, header, className = '' }: PopoverM
 							}}
 						>
 							{item.icon}
-							{item.label}
+							{translateIfKey(t, item.label)}
 						</SelectButton>
 					))}
 				</>

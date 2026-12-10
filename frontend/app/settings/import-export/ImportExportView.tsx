@@ -290,7 +290,7 @@ export const ImportExportView = () => {
 								className={checkboxClassName}
 							/>
 							<span className="text-sm font-semibold text-heading">
-								{allSelected ? 'settings.deselectAll' : 'settings.selectAll'}
+								{allSelected ? t('settings.deselectAll') : t('settings.selectAll')}
 							</span>
 						</label>
 						<div className="max-h-56 overflow-y-auto rounded-md border border-zinc-100 dark:border-zinc-800">
@@ -339,7 +339,7 @@ export const ImportExportView = () => {
 						iconPosition="left"
 					>
 						<Icon name={IconName.Download} className="h-4 w-4" />
-						{exporting ? 'settings.exporting' : 'settings.export'}
+						{exporting ? t('settings.exporting') : t('settings.export')}
 					</Button>
 				</div>
 			</section>
@@ -374,8 +374,7 @@ export const ImportExportView = () => {
 							{t('settings.replaceExistingData')}
 						</span>
 						<span className="text-xs text-secondary">
-							Deletes semantic-layer data for the imported databases that isn&apos;t
-							in this file.
+							{t('settings.deletesSemanticLayerDataForImportedDatabasesNotInFile')}
 						</span>
 					</div>
 					<Toggle
@@ -452,14 +451,15 @@ export const ImportExportView = () => {
 				title={t('settings.importModel')}
 				message={
 					<>
-						{t('settings.thisWrites')} <strong>{importFile?.name}</strong> into the
-						catalog and semantic layer.
+						{t('settings.thisWrites')} <strong>{importFile?.name}</strong>{' '}
+						{t('settings.intoTheCatalogAndSemanticLayer')}
 						{replace ? (
 							<>
 								{t('settings.because')}{' '}
-								<strong>{t('settings.replaceExistingData')} </strong> is on,
-								semantic-layer data for the imported databases that isn&apos;t in
-								this file will be deleted. This action cannot be undone.
+								<strong>{t('settings.replaceExistingData')}</strong>{' '}
+								{t(
+									'settings.isOnSemanticLayerDataForImportedDatabasesWillBeDeletedThisCannotBeUndone',
+								)}
 							</>
 						) : null}
 					</>

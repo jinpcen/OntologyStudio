@@ -108,7 +108,9 @@
 		"callTheAutoOntologyApiFromScriptsWithoutSigningInATokenActsA": "无需登录即可在脚本中调用 Auto Ontology API。Token 代表你的身份，权限不超过你的账户。",
 		"token": "Token",
 		"revokeAria": "吊销 {name}",
-		"namePlaceholder": "每夜报告脚本"
+		"namePlaceholder": "每夜报告脚本",
+		"willStopWorkingImmediately": "将立即停止工作。此操作无法撤销。",
+		"thisToken": "此 Token"
 	},
 	"chatPage": {
 		"autoOntologyAgent": "Auto Ontology 智能体",
@@ -234,7 +236,6 @@
 		"searchOwners": "搜索所有者",
 		"selectOrSearchToAddATag": "选择或搜索以添加标签……",
 		"typeAValueAndPressEnter": "输入值后按 Enter",
-		"viewingTop": "仅显示前 {limit} 条结果，试试筛选。",
 		"metaControl": "Meta+/ Control+/",
 		"synonyms": "同义词：",
 		"term": "术语：",
@@ -256,7 +257,11 @@
 		"addTagOption": "+ {name}",
 		"about": "关于 {name}",
 		"editName": "编辑 {name}",
-		"colorName": "颜色 {name}"
+		"colorName": "颜色 {name}",
+		"delete": "删除",
+		"result": "结果",
+		"orDragAndDrop": "或拖拽文件到此处",
+		"viewingLimitMoreAccurateResults": "显示前 {limit} 条结果 - 尝试筛选以获得更准确的搜索结果"
 	},
 	"connectionsPage": {
 		"back": "返回",
@@ -295,7 +300,8 @@
 		"failedToUpdateTheConnection": "更新连接失败。",
 		"failedToCreateTheConnection": "创建连接失败。",
 		"actionsFor": "针对 {name} 的操作",
-		"loadedSize": "已加载 {size} KB"
+		"loadedSize": "已加载 {size} KB",
+		"theConnectionGoesAwayImmediately": "连接会立即移除；已摄取的数据将在后台清理。此操作无法撤销。"
 	},
 	"data": {
 		"loadingDataWorkspace": "正在加载数据工作区"
@@ -343,7 +349,11 @@
 		"saving": "正在保存…",
 		"descriptionOf": "{name} 的描述",
 		"searchSchemasIn": "在 {name} 中搜索 schema",
-		"searchTablesIn": "在 {name} 中搜索表"
+		"searchTablesIn": "在 {name} 中搜索表",
+		"couldNotLoadDatabases": "无法加载数据库",
+		"couldNotLoadSchemas": "无法加载 Schema。",
+		"database": "数据库",
+		"couldNotLoadTables": "无法加载表。"
 	},
 	"discoveryPage": {
 		"aSearchForUntaggedObjectsCannotBeSavedAsARule": "未打标签的对象搜索结果无法保存为规则。",
@@ -386,8 +396,9 @@
 		"search": "搜索 Auto Ontology",
 		"searchTags": "搜索标签",
 		"theseResultsCannotCarryTagsSoARuleCannotBeSavedFromThem": "These results cannot carry tags so arule cannot be saved from them",
-		"viewingTheTop": "仅显示前 {limit} 条结果，试试筛选。",
-		"selectedCount": "已选择（{count} 项）"
+		"selectedCount": "已选择（{count} 项）",
+		"resetAll": "重置全部（{count}）",
+		"viewingLimitMoreAccurateResults": "显示前 {limit} 条结果。尝试筛选以获得更准确的结果。"
 	},
 	"explorationPage": {
 		"attributeColumns": "属性列",
@@ -463,7 +474,9 @@
 		"sqlQuery": "SQL 查询",
 		"switchTo": "数据对象",
 		"term1": "术语 1",
-		"term2": "术语 2"
+		"term2": "术语 2",
+		"couldNotLoadExploration": "无法加载探索：{error}",
+		"viewing": "查看："
 	},
 	"home": {
 		"title": "Auto Ontology 智能本体工作台",
@@ -540,7 +553,10 @@
 		"noCatalogLocation": "{name} 没有可打开的目录位置",
 		"openName": "打开 {name}",
 		"focusOnGraph": "在图中聚焦 {name}",
-		"notOnGraph": "{name} 未显示在当前图中"
+		"notOnGraph": "{name} 未显示在当前图中",
+		"attributeColumnsTitle": "{name} — 属性列（{count}）",
+		"relatedEntitiesTitle": "{name} — 关联实体（{count}）",
+		"sqlAttributesTitle": "{name} — SQL 属性（{count}）"
 	},
 	"oauth": {
 		"authorizationCancelled": "已取消授权",
@@ -554,7 +570,10 @@
 		"requestedAccess": "请求的访问权限",
 		"cancel": "取消",
 		"autoOntology": "Auto Ontology",
-		"authorizing": "正在授权…"
+		"authorizing": "正在授权…",
+		"youCanCloseThisPageAndReturnToTheApplicationThatStartedSignIn": "你可以关闭此页面并返回发起登录的应用。",
+		"isRequestingAccessToAutoOntology": "{client} 正在请求以你的账户身份访问 Auto Ontology。",
+		"theMcpClient": "MCP 客户端"
 	},
 	"settings": {
 		"actionFailed": "操作失败。",
@@ -800,7 +819,21 @@
 		"lastAttempt": "上次尝试：{time}",
 		"lastSemanticCompilation": "上次语义编译：{time}",
 		"taggedCount": "已打标签 {count} 个",
-		"never": "从未"
+		"never": "从未",
+		"active": "活跃",
+		"expired": "已过期",
+		"adminsManageUsersViewersCanReadTheOtherPagesAndUseChat": "管理员可管理用户；查看者可以浏览其他页面并使用聊天功能。",
+		"inviteByEmailCopyTheLinkAndSendItYourselfTheySetAPasswordOnItAJoinIn": "通过电子邮件邀请。复制链接后自行发送——对方在链接上设置密码。加入邀请会创建账户；重置邀请只会更改密码。",
+		"deletesSemanticLayerDataForImportedDatabasesNotInFile": "会删除此文件中不包含的、已导入数据库的语义层数据。",
+		"intoTheCatalogAndSemanticLayer": "写入目录和语义层。",
+		"isOnSemanticLayerDataForImportedDatabasesWillBeDeletedThisCannotBeUndone": "已开启，此文件中不包含的已导入数据库的语义层数据将被删除。此操作无法撤销。",
+		"colorSky": "天蓝",
+		"colorViolet": "紫罗兰",
+		"colorPink": "粉色",
+		"colorOrange": "橙色",
+		"colorTeal": "青色",
+		"colorAmber": "琥珀色",
+		"sqlQueryTimeoutDescription": "智能体生成的查询在被取消前可运行的秒数（{min}–{max}，默认 {default}）。"
 	},
 	"termsPage": {
 		"addADescription": "添加描述",
@@ -875,7 +908,8 @@
 		"termErrorPrefix": "{name}：{error}",
 		"editTitle": "编辑 {name}",
 		"deleteTitle": "删除 {name}",
-		"termNotFoundSearch": "未找到术语“{query}”"
+		"termNotFoundSearch": "未找到术语“{query}”",
+		"couldNotLoadTerms": "无法加载术语"
 	},
 	"nav": {
 		"chat": "对话",

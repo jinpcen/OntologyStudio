@@ -251,8 +251,8 @@ export default function RulesSettingsPage() {
 							illustration={<Placeholders.NoRules />}
 							title={
 								debouncedQuery
-									? 'settings.noRulesMatchYourSearch'
-									: 'settings.noRulesCreatedYet'
+									? t('settings.noRulesMatchYourSearch')
+									: t('settings.noRulesCreatedYet')
 							}
 							description={
 								debouncedQuery
@@ -265,7 +265,7 @@ export default function RulesSettingsPage() {
 								debouncedQuery
 									? undefined
 									: {
-											label: 'settings.goToDiscovery',
+											label: t('settings.goToDiscovery'),
 											onClick: () => router.push('/discovery'),
 										}
 							}
@@ -292,7 +292,7 @@ export default function RulesSettingsPage() {
 												<PopoverMenu
 													items={[
 														{
-															label: 'settings.information',
+															label: t('settings.information'),
 															icon: (
 																<Icon
 																	name={IconName.Exploration}
@@ -302,7 +302,7 @@ export default function RulesSettingsPage() {
 															onClick: () => setInformation(rule),
 														},
 														{
-															label: 'settings.renameRule',
+															label: t('settings.renameRule'),
 															icon: (
 																<Icon
 																	name={IconName.Pencil}
@@ -312,7 +312,7 @@ export default function RulesSettingsPage() {
 															onClick: () => openRename(rule),
 														},
 														{
-															label: 'settings.deleteRule',
+															label: t('settings.deleteRule'),
 															icon: (
 																<Icon
 																	name={IconName.Trash}
@@ -381,7 +381,7 @@ export default function RulesSettingsPage() {
 				open={renaming !== null}
 				onClose={closeRename}
 				title={t('settings.renameRule')}
-				submitLabel={renamingSaving ? 'settings.saving' : 'settings.save'}
+				submitLabel={renamingSaving ? t('settings.saving') : t('settings.save')}
 				canSubmit={canRename}
 				onSubmit={handleRename}
 				className="w-[520px] max-w-full"
@@ -459,7 +459,7 @@ export default function RulesSettingsPage() {
 													{t(option.label)}
 												</span>
 												<span className="block text-xs text-secondary">
-													{option.description}
+													{t(option.description)}
 												</span>
 											</span>
 										</label>
@@ -471,7 +471,7 @@ export default function RulesSettingsPage() {
 				}
 				// The button says which of the two is about to happen, so the last
 				// thing read before pressing it is the choice that was made.
-				confirmLabel={keepTags ? 'settings.deleteRuleOnly' : 'settings.deleteAll'}
+				confirmLabel={keepTags ? t('settings.deleteRuleOnly') : t('settings.deleteAll')}
 				onConfirm={handleConfirmDelete}
 				onCancel={() => {
 					if (deleting) return;

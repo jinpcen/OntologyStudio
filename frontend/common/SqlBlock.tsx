@@ -57,7 +57,7 @@ export const SqlEditor = ({
 			<textarea
 				value={value}
 				onChange={(e) => onChange(e.target.value)}
-				placeholder={placeholder}
+				placeholder={t(placeholder)}
 				rows={rows}
 				spellCheck={false}
 				aria-label={label}

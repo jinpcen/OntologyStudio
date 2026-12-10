@@ -195,7 +195,7 @@ export const RelationshipsModal = ({
 				<div className="flex min-w-0 items-center gap-2">
 					<Icon name={IconName.Link} className="h-5 w-5 shrink-0 text-body" />
 					<Text as="h2" variant={TextVariant.Heading}>
-						{node?.name} — Related Entities ({total})
+						{t('modal.relatedEntitiesTitle', { name: node?.name ?? '', count: total })}
 					</Text>
 				</div>
 				<Button

@@ -137,7 +137,7 @@ export const DataFilter = ({ selected, onChange }: DataFilterProps) => {
 		selected === null
 			? t('discoveryPage.all')
 			: selected.length === 0
-				? 'None'
+				? t('common.none')
 				: t('discoveryPage.filtered');
 
 	const emptyMessage = failed

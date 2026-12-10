@@ -210,9 +210,8 @@ export const ConnectionsView = () => {
 					deletingConnection ? (
 						<>
 							{t('connectionsPage.areYouSureYouWantToRemove')}{' '}
-							<strong>{deletingConnection}</strong>? The connection goes away
-							immediately; its ingested data is cleaned up in the background. This
-							action cannot be undone.
+							<strong>{deletingConnection}</strong>?{' '}
+							{t('connectionsPage.theConnectionGoesAwayImmediately')}
 						</>
 					) : null
 				}

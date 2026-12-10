@@ -25,7 +25,7 @@ const ConsentForm = () => {
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [outcome, setOutcome] = useState<'granted' | 'denied' | null>(null);
-	const clientId = params.get('client_id') ?? 'the MCP client';
+	const clientId = params.get('client_id') ?? t('oauth.theMcpClient');
 	const scopes = (params.get('scope') ?? '')
 		.split(' ')
 		.map((scope) => scope.trim())
@@ -68,7 +68,7 @@ const ConsentForm = () => {
 	if (outcome === 'denied') {
 		return (
 			<OauthStatus title={t('oauth.authorizationCancelled')}>
-				You can close this page and return to the application that started sign-in.
+				{t('oauth.youCanCloseThisPageAndReturnToTheApplicationThatStartedSignIn')}
 			</OauthStatus>
 		);
 	}
@@ -80,7 +80,7 @@ const ConsentForm = () => {
 					{t('oauth.authorizeMcpAccess')}
 				</h1>
 				<p className="text-sm text-body dark:text-secondary">
-					{clientId} is requesting access to Auto Ontology as your account.
+					{t('oauth.isRequestingAccessToAutoOntology', { client: clientId })}
 				</p>
 			</div>
 

@@ -108,7 +108,9 @@
 		"callTheAutoOntologyApiFromScriptsWithoutSigningInATokenActsA": "Call the Auto Ontology API from scripts without signing in. A token acts as you — it can do exactly what your account can, and nothing more.",
 		"token": "Token",
 		"revokeAria": "Revoke {name}",
-		"namePlaceholder": "nightly-report script"
+		"namePlaceholder": "nightly-report script",
+		"willStopWorkingImmediately": "will stop working immediately. This cannot be undone.",
+		"thisToken": "this token"
 	},
 	"chatPage": {
 		"autoOntologyAgent": "Auto Ontology Agent",
@@ -234,7 +236,6 @@
 		"searchOwners": "Search owners",
 		"selectOrSearchToAddATag": "Select or search to add a tag…",
 		"typeAValueAndPressEnter": "Type a value and press Enter",
-		"viewingTop": "Viewing the top {limit} results. Try filtering.",
 		"metaControl": "Meta+/ Control+/",
 		"synonyms": "Synonyms:",
 		"term": "Term:",
@@ -256,7 +257,11 @@
 		"addTagOption": "+ {name}",
 		"about": "About {name}",
 		"editName": "Edit {name}",
-		"colorName": "Color {name}"
+		"colorName": "Color {name}",
+		"delete": "Delete",
+		"result": "Result",
+		"orDragAndDrop": "or drag and drop",
+		"viewingLimitMoreAccurateResults": "Viewing the top {limit} results - Try filtering to get a more accurate search results"
 	},
 	"connectionsPage": {
 		"back": "Back",
@@ -295,7 +300,8 @@
 		"failedToUpdateTheConnection": "Failed to update the connection.",
 		"failedToCreateTheConnection": "Failed to create the connection.",
 		"actionsFor": "Actions for {name}",
-		"loadedSize": "Loaded {size} KB"
+		"loadedSize": "Loaded {size} KB",
+		"theConnectionGoesAwayImmediately": "The connection goes away immediately; its ingested data is cleaned up in the background. This action cannot be undone."
 	},
 	"data": {
 		"loadingDataWorkspace": "Loading data workspace"
@@ -343,7 +349,11 @@
 		"saving": "Saving…",
 		"descriptionOf": "Description of {name}",
 		"searchSchemasIn": "Search schemas in {name}",
-		"searchTablesIn": "Search tables in {name}"
+		"searchTablesIn": "Search tables in {name}",
+		"couldNotLoadDatabases": "Couldn't load databases",
+		"couldNotLoadSchemas": "Couldn't load schemas.",
+		"database": "Database",
+		"couldNotLoadTables": "Couldn't load tables."
 	},
 	"discoveryPage": {
 		"aSearchForUntaggedObjectsCannotBeSavedAsARule": "A search for untagged objects cannot be saved as a rule.",
@@ -386,8 +396,9 @@
 		"search": "Search Auto Ontology",
 		"searchTags": "Search tags",
 		"theseResultsCannotCarryTagsSoARuleCannotBeSavedFromThem": "These results cannot carry tags so arule cannot be saved from them",
-		"viewingTheTop": "Viewing the top {limit} results. Try filtering.",
-		"selectedCount": "Selected ({count})"
+		"selectedCount": "Selected ({count})",
+		"resetAll": "Reset All ({count})",
+		"viewingLimitMoreAccurateResults": "Viewing the top {limit} results. Try filtering for more accurate results."
 	},
 	"explorationPage": {
 		"attributeColumns": "Attribute Columns",
@@ -463,7 +474,9 @@
 		"sqlQuery": "SQL query",
 		"switchTo": "Data objects",
 		"term1": "Term 1",
-		"term2": "Term 2"
+		"term2": "Term 2",
+		"couldNotLoadExploration": "Couldn't load exploration: {error}",
+		"viewing": "Viewing:"
 	},
 	"home": {
 		"title": "Auto Ontology Workspace",
@@ -540,7 +553,10 @@
 		"noCatalogLocation": "{name} has no catalog location to open",
 		"openName": "Open {name}",
 		"focusOnGraph": "Focus {name} on the graph",
-		"notOnGraph": "{name} is not shown on the current graph"
+		"notOnGraph": "{name} is not shown on the current graph",
+		"attributeColumnsTitle": "{name} — Attribute Columns ({count})",
+		"relatedEntitiesTitle": "{name} — Related Entities ({count})",
+		"sqlAttributesTitle": "{name} — SQL Attributes ({count})"
 	},
 	"oauth": {
 		"authorizationCancelled": "Authorization Cancelled",
@@ -554,7 +570,10 @@
 		"requestedAccess": "Requested access",
 		"cancel": "Cancel",
 		"autoOntology": "Auto Ontology",
-		"authorizing": "Authorizing…"
+		"authorizing": "Authorizing…",
+		"youCanCloseThisPageAndReturnToTheApplicationThatStartedSignIn": "You can close this page and return to the application that started sign-in.",
+		"isRequestingAccessToAutoOntology": "{client} is requesting access to Auto Ontology as your account.",
+		"theMcpClient": "the MCP client"
 	},
 	"settings": {
 		"actionFailed": "Action failed.",
@@ -800,7 +819,21 @@
 		"lastAttempt": "Last attempt: {time}",
 		"lastSemanticCompilation": "Last semantic compilation: {time}",
 		"taggedCount": "{count} tagged",
-		"never": "Never"
+		"never": "Never",
+		"active": "Active",
+		"expired": "Expired",
+		"adminsManageUsersViewersCanReadTheOtherPagesAndUseChat": "Admins manage users; viewers can read the other pages and use chat.",
+		"inviteByEmailCopyTheLinkAndSendItYourselfTheySetAPasswordOnItAJoinIn": "Invite by email. Copy the link and send it yourself — they set a password on it. A join invite creates the account; a reset invite only changes the password.",
+		"deletesSemanticLayerDataForImportedDatabasesNotInFile": "Deletes semantic-layer data for the imported databases that isn't in this file.",
+		"intoTheCatalogAndSemanticLayer": "into the catalog and semantic layer.",
+		"isOnSemanticLayerDataForImportedDatabasesWillBeDeletedThisCannotBeUndone": "is on, semantic-layer data for the imported databases that isn't in this file will be deleted. This action cannot be undone.",
+		"colorSky": "Sky",
+		"colorViolet": "Violet",
+		"colorPink": "Pink",
+		"colorOrange": "Orange",
+		"colorTeal": "Teal",
+		"colorAmber": "Amber",
+		"sqlQueryTimeoutDescription": "Seconds a query generated by the agent may run before it is cancelled ({min}–{max}, default {default})."
 	},
 	"termsPage": {
 		"addADescription": "Add a description",
@@ -875,7 +908,8 @@
 		"termErrorPrefix": "{name}: {error}",
 		"editTitle": "Edit {name}",
 		"deleteTitle": "Delete {name}",
-		"termNotFoundSearch": "'{query}' Term Not Found"
+		"termNotFoundSearch": "'{query}' Term Not Found",
+		"couldNotLoadTerms": "Couldn't load terms"
 	},
 	"nav": {
 		"chat": "Chat",
