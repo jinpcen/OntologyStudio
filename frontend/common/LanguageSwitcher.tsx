@@ -17,7 +17,9 @@ export const LanguageSwitcher = ({ compact = false }: { compact?: boolean }) => 
 
 	return (
 		<label className="inline-flex items-center gap-2 text-sm text-body">
-			<span className={compact ? 'sr-only' : 'sr-only'}>{t('common.language')}</span>
+			<span className={compact ? 'sr-only' : 'text-sm text-body'}>
+				{t('common.language')}
+			</span>
 			<select
 				value={locale}
 				onChange={(event) => {

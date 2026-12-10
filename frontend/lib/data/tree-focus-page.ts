@@ -339,7 +339,7 @@ export function buildTreeFocusPageFormat(
 						table.owner_id,
 						owners,
 						OwnerPermission.catalog,
-						undefined,
+						true,
 						t('treeFocus.tableOwner'),
 					),
 					tags: entityTagsSection(table.tags, tagOptions),

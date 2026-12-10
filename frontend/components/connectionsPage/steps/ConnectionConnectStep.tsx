@@ -63,8 +63,7 @@ export const ConnectionConnectStep = ({
 	return (
 		<div className="flex flex-1 flex-col gap-4 p-2">
 			<p className="text-sm text-body dark:text-secondary">
-				{t('connectionsPage.connectTo')}
-				{connectionDisplayName[connectionType]}
+				{t('connectionsPage.connectTo', { name: connectionDisplayName[connectionType] })}
 			</p>
 			<div className="flex w-full flex-col gap-3">
 				{fields.map((field) => {

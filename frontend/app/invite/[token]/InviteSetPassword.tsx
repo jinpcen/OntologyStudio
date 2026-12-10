@@ -73,6 +73,14 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 		router.refresh();
 	};
 
+	const sentence =
+		kind === InvitationKind.Reset
+			? t('invite.setANewPasswordFor', { email })
+			: t('invite.setAPasswordFor', { email });
+	// The address stays emphasised: split the translated sentence on the address
+	// itself instead of concatenating hardcoded fragments around it.
+	const emailStart = email === '' ? -1 : sentence.indexOf(email);
+
 	return (
 		<div className="flex h-full w-full items-center justify-center bg-surface-default p-6 dark:bg-zinc-950">
 			<div className="flex w-full max-w-sm flex-col items-center gap-6">
@@ -104,11 +112,15 @@ export const InviteSetPassword = ({ token, email, kind }: InviteSetPasswordProps
 						className="flex w-full flex-col gap-4"
 					>
 						<p className="text-xs text-secondary">
-							{kind === InvitationKind.Reset
-								? t('invite.setANewPasswordFor')
-								: t('invite.setAPasswordFor')}
-							<span className="font-semibold text-body">{email}</span>
-							{kind === InvitationKind.Reset ? '.' : ' to finish joining.'}
+							{emailStart < 0 ? (
+								sentence
+							) : (
+								<>
+									{sentence.slice(0, emailStart)}
+									<span className="font-semibold text-body">{email}</span>
+									{sentence.slice(emailStart + email.length)}
+								</>
+							)}
 						</p>
 						<div className="flex flex-col gap-1.5">
 							<label

@@ -466,7 +466,9 @@ const DescriptionSuggestion = ({
 					) : suggestion != null ? (
 						suggestion
 					) : (
-						<span className="text-[#5a5e64] dark:text-[#b8b8c1]">{error}</span>
+						<span className="text-[#5a5e64] dark:text-[#b8b8c1]">
+							{error != null ? t(error) : null}
+						</span>
 					)}
 				</div>
 			</div>
@@ -502,7 +504,9 @@ const DescriptionSuggestion = ({
 				) : suggestion != null ? (
 					suggestion
 				) : (
-					<span className="italic text-action-fill/70 dark:text-action/70">{error}</span>
+					<span className="italic text-action-fill/70 dark:text-action/70">
+						{error != null ? t(error) : null}
+					</span>
 				)}
 			</div>
 		</div>

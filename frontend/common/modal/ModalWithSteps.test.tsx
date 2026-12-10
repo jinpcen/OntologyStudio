@@ -58,7 +58,7 @@ describe('ModalWithSteps resolves the labels it is handed', () => {
 		// word "Connect" that used to be hardcoded in the connection wizard.
 		expect(html).toContain('连接');
 		expect(html).toContain('取消');
-		expect(html).toContain('下一页');
+		expect(html).toContain('下一步');
 	});
 
 	it('leaves copy that is not a message key untouched', () => {

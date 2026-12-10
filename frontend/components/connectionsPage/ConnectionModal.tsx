@@ -281,11 +281,11 @@ export const ConnectionModal = ({
 		}
 
 		setIsConnectionTested(true);
-		setTestSuccessMessage('connectionsPage.connectionSuccessful');
+		setTestSuccessMessage(t('connectionsPage.connectionSuccessful'));
 		// The test response carries the connection's schemas — feed the picker.
 		setAvailableSchemas(res.schemas);
 		setAlert(null);
-	}, [buildConnection, connection]);
+	}, [buildConnection, connection, t]);
 
 	const handleSubmit = useCallback(async (): Promise<void> => {
 		if (!isConnectionTested) {

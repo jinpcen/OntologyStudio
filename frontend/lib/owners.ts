@@ -115,8 +115,8 @@ export const entityOwnerSection = (
 	ownerId: string | null | undefined,
 	owners: Owner[],
 	permission: string,
-	editable = true,
-	title = 'dataPage.owner',
+	editable: boolean,
+	title: string,
 ): ComposerOwnerSection => ({
 	type: ComposerSectionKind.OWNER,
 	id: OWNER_SECTION_ID,

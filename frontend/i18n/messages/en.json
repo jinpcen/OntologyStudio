@@ -497,8 +497,8 @@
 		"password": "Password",
 		"confirmPassword": "Confirm password",
 		"saving": "Saving…",
-		"setANewPasswordFor": "Set a new password for {email}",
-		"setAPasswordFor": "Set a password for {email}",
+		"setANewPasswordFor": "Set a new password for {email}.",
+		"setAPasswordFor": "Set a password for {email} to finish joining.",
 		"passwordTooShort": "Password must be at least {min} characters.",
 		"passwordTooLong": "Password must be at most {max} characters."
 	},
