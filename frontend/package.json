@@ -14,7 +14,8 @@
 		"lint": "eslint .",
 		"openapi": "tsx scripts/generate-openapi.ts",
 		"format": "prettier --write .",
-		"format:check": "prettier --check ."
+		"format:check": "prettier --check .",
+		"i18n:check": "tsx scripts/check-i18n.ts"
 	},
 	"dependencies": {
 		"@better-auth/api-key": "1.7.4",
